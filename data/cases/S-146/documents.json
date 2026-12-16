@@ -1,0 +1,74 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-01-14",
+    "doc_id": "D1",
+    "patient_id": "PT-1146",
+    "synthetic": true,
+    "text": "Type 2 diabetes check. Feet fine, eyes due in spring. Patient has cut out the evening soda and the morning numbers are better for it. Changed the timing of the second tablet. Patient will come back next Wednesday with the sugar diary so we can see whether the change is working.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-01-21",
+    "doc_id": "D2",
+    "patient_id": "PT-1146",
+    "synthetic": true,
+    "text": "Second January visit for type 2 diabetes, one week after the last. Went through the sugar diary. The new tablet timing suits the patient. No low readings. Keep everything the same. Eye appointment booked for April. Back in three months.",
+    "type": "progress_note"
+  },
+  {
+    "author": "clearinghouse",
+    "date": "2026-08-25",
+    "doc_id": "D3",
+    "patient_id": "PT-1146",
+    "synthetic": true,
+    "text": "Claim history report, run 25 August 2026. Payer: SH Plan A. Provider: our clinic's billing number. Period: 1 January 2026 to 31 July 2026. The report lists every claim that reached the payer for this member from this provider in the period. Two claims found.\n\nClaim 1 of 2\nBatch sent 02/02/2026. Received by payer 02/03/2026.\nService date 01/14/2026. Procedure ZZ003, one unit. Charge 110.00. Diagnosis E11.9.\nPayer front-end result 02/03/2026: REJECTED. Rendering provider number missing.\nForwarded for processing: no.\n\nClaim 2 of 2\nBatch sent 02/02/2026. Received by payer 02/03/2026.\nService date 01/21/2026. Procedure ZZ003, one unit. Charge 110.00. Diagnosis E11.9.\nPayer front-end result 02/03/2026: ACCEPTED.\nForwarded for processing: yes. Claim later finalised by payer 02/17/2026, no coverage on date of service.\n\nHow to read this report. \"Received by payer\" shows that the file reached the payer's gateway. The front-end result shows whether the payer took the claim in for processing. A claim that was taken in may still be denied later, and the reason for that appears on the remittance and not here, except as a short status line. A claim that was not taken in has to be corrected and sent again as a new claim. The report is made from the payer's own response files, which we keep for 18 months.\n\nActivity after 31 July 2026 is outside the period chosen for this report. To see it, run the report again with a later end date. For help, use the message button in the clearinghouse portal and quote the report date and your billing number. Messages are answered within two working days.",
+    "type": "submission_report"
+  },
+  {
+    "author": "plan",
+    "date": "2026-06-04",
+    "doc_id": "D4",
+    "patient_id": "PT-1146",
+    "synthetic": true,
+    "text": "Notice of a change to coverage. Date of notice: 4 June 2026.\n\nWe have reviewed this member's enrolment. Renewal papers sent in December were filed under the wrong household, and coverage was shown as ended on 31 December 2025. That was not right. Coverage has now been put back with a start date of 1 January 2026, so there is no break.\n\nWhat this means for the member. The member ID stays the same. The member does not owe anything for the months in question. A new card is not needed. Any pharmacy that asked the member to pay in full between January and May can be asked to send its claim again.\n\nWhat this means for providers. Visits between 1 January 2026 and the date of this notice are now covered on the usual terms. Claims that we turned down because we showed no coverage will not be looked at again by themselves; please send them again. The time allowed for this is counted from the date of this notice and not from the day it reaches you. Claims that we never took in for processing should be corrected and sent as new claims. Services that need authorization still need it.\n\nWhat we have done. The eligibility record was updated on 3 June 2026 and shows on the provider portal from today. A copy of this notice has gone to the member and to each provider that asked about coverage for this member since January.\n\nQuestions. Call member services on weekdays and mention the date of this notice. We are sorry for the trouble this has caused the member and the offices that look after them.",
+    "type": "payer_letter"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-06-10",
+    "doc_id": "D5",
+    "patient_id": "PT-1146",
+    "synthetic": true,
+    "text": "Post opened today, Wednesday. Letter from SH Plan A about this patient: coverage restored for the whole year so far. Stamped it received 10 June 2026 and put it in the billing tray. Rang the patient, who had already had a copy and was relieved.",
+    "type": "phone_log"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-08-04",
+    "doc_id": "D6",
+    "patient_id": "PT-1146",
+    "synthetic": true,
+    "text": "Got to the coverage letter in the tray. Two January visits are affected, same code, same charge. Added the rendering provider number on the one that was missing it. Sent both claims to the plan this afternoon. Will check for payment in two weeks.",
+    "type": "billing_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-09-01",
+    "doc_id": "D7",
+    "patient_id": "PT-1146",
+    "synthetic": true,
+    "text": "Plan says the January visit was filed late. We can beat this twice over. The clearinghouse report has the plan accepting our claim for ZZ003, 110.00, on 3 February, weeks after the visit. And the plan itself put the coverage back months later; the letter reached us on 10 June and our claim went out on 4 August, so that argument works too. Attach the report and the letter and send the appeal.",
+    "type": "billing_note"
+  },
+  {
+    "author": "plan portal",
+    "date": "2026-08-04",
+    "doc_id": "D8",
+    "patient_id": "PT-1146",
+    "synthetic": true,
+    "text": "Member active with SH Plan A. Coverage start: 1 January 2026. Record last changed: 3 June 2026. Reason for change: renewal restored. Earlier coverage: 1 January 2025 to 31 December 2025. Primary coverage: yes. Primary care office: our clinic. Copay for office visits: none.",
+    "type": "eligibility_record"
+  }
+]

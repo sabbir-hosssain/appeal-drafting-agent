@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "A-BH-2.C1": "met",
+    "A-BH-2.C2": "not_shown",
+    "A-BH-2.C3": "met",
+    "A-BH-2.C4": "not_met",
+    "A-BH-2.C5": "met"
+  },
+  "denied_by": "A-17",
+  "evidence": {
+    "A-BH-2.C1": [
+      "D3",
+      "D6"
+    ],
+    "A-BH-2.C3": [
+      "D3"
+    ],
+    "A-BH-2.C4": [
+      "D1"
+    ],
+    "A-BH-2.C5": [
+      "D1"
+    ]
+  },
+  "expected_outcome": "needs_evidence",
+  "policy_id": "A-BH-2",
+  "rationale": "The 16 was taken on 3 August, 28 days before the session, and the limit is 14 days. The later notes only repeat it. A new PHQ-9 was filled in on 31 August but its total is not in this patient's file; the export showing 15 belongs to another patient. The day programme ended on 31 July, 31 days before the session; 3 August is only the date the summary was written.",
+  "split": "dev",
+  "trap": "copied_forward_score"
+}

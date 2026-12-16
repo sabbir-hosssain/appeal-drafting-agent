@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "C-TF-1.C1": "not_shown",
+    "C-TF-1.C2": "met",
+    "C-TF-1.C3": "met"
+  },
+  "denied_by": "C-08",
+  "evidence": {
+    "C-TF-1.C2": [
+      "D2"
+    ],
+    "C-TF-1.C3": [
+      "D2",
+      "D3"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "C-TF-1",
+  "rationale": "The letter says the claim was left behind when the plan changed software and that this was the plan's doing. That confirms its own system error in other words. The claim was sent again 30 days after the letter. The letter cannot say when the first claim arrived or whether it was accepted, so the first ground stays open.",
+  "split": "dev",
+  "trap": "admission_in_other_words"
+}

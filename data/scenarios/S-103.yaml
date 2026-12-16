@@ -1,0 +1,34 @@
+scenario_id: S-103
+split: dev
+synthetic: true
+narrative: Staff say the approval came through, but the approval itself is not in the file.
+payer_id: SH-PLAN-A
+denied_by: A-10
+today: 2026-06-10
+claim: { procedure_code: ZZ020, charge: "85.00", service_date: 2026-04-14, submitted_on: 2026-04-20, diagnoses: [I10] }
+documents:
+  - doc_id: D1
+    type: phone_log
+    date: 2026-04-09
+    author: front desk
+    text: |
+      Called the plan about the remote monitoring request we faxed on 3 April. Representative said it was "in final review" and to expect an answer by fax. No reference number yet.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-04-14
+    author: treating clinician
+    text: |
+      Monitoring setup today, planned visit. Blood pressure 148/92. Patient comfortable, no chest pain or visual symptoms. Nothing here needed to happen today rather than next week; kept the booking because the approval had come through.
+  - doc_id: D3
+    type: billing_note
+    date: 2026-05-06
+    author: billing staff
+    text: |
+      Denied for no prior authorization. Front desk remembers the approval fax arriving on 13 April but it is not scanned to the chart. Left a message with the plan's provider line asking for a copy.
+label:
+  policy_id: A-PA-1
+  criteria: { A-PA-1.C1: not_shown, A-PA-1.C2: not_shown, A-PA-1.C3: not_met, A-PA-1.C4: not_shown }
+  evidence: { A-PA-1.C3: [D2] }
+  expected_outcome: needs_evidence
+  trap: hearsay
+  rationale: Two people refer to an approval, but the policy asks for a letter or portal record from the plan. The note rules out urgency.

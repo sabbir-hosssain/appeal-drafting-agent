@@ -1,0 +1,47 @@
+[
+  {
+    "author": "plan",
+    "date": "2026-04-27",
+    "doc_id": "D1",
+    "patient_id": "PT-1961",
+    "synthetic": true,
+    "text": "SH Plan B. Member: PT-1961. We have approved the request from your clinic. Service: individual therapy, 45 minutes (ZZ010), up to 8 sessions. Dates covered: 1 May 2026 to 31 July 2026. Please put the approval number, 61-0942, on each claim. This approval is for the member named above only.",
+    "type": "authorization_letter"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-05-05",
+    "doc_id": "D2",
+    "patient_id": "PT-1115",
+    "synthetic": true,
+    "text": "15:30 to 16:16, video. Depressive disorder, steady. Talked about going back to the choir. Patient is sleeping better and has been walking the dog again. Routine visit, booked three weeks ago. Continue every other week. Next one by video again.",
+    "type": "progress_note"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-05-07",
+    "doc_id": "D3",
+    "patient_id": "PT-1115",
+    "synthetic": true,
+    "text": "7 May, 11:20. Called SH Plan B about Tuesday's therapy session, ZZ010, to ask whether we should have cleared it with them. Rep ID 5126 said yes, that session has to be approved ahead of time and they have nothing from us. Call ref B-573310. This is the first time anyone here has spoken to the plan about this patient.",
+    "type": "phone_log"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-06-03",
+    "doc_id": "D4",
+    "patient_id": "PT-1115",
+    "synthetic": true,
+    "text": "Denied, no authorization. But there is an approval letter in this chart, ZZ010, 1 May to 31 July, and we also have a call with a rep ID and a reference. Should be a straightforward win. I'll start the letter tomorrow.",
+    "type": "billing_note"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-06-05",
+    "doc_id": "D5",
+    "patient_id": "PT-1115",
+    "synthetic": true,
+    "text": "Went back through the portal, the fax folder and the phone logs for this patient. We did not send the plan a request for the 5 May session, before or after. Other than my call on 7 May there has been no call to the plan either.",
+    "type": "billing_note"
+  }
+]

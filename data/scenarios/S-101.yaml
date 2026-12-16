@@ -1,0 +1,40 @@
+scenario_id: S-101
+split: dev
+synthetic: true
+narrative: The only high score is too old under the policy that took effect three weeks before the session.
+payer_id: SH-PLAN-A
+denied_by: A-17
+today: 2026-08-28
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-07-20, submitted_on: 2026-07-24, diagnoses: [F41.1] }
+documents:
+  - doc_id: D1
+    type: progress_note
+    date: 2026-07-20
+    author: treating clinician
+    text: |
+      Session by video, 10:00 to 10:46. Generalised anxiety disorder, followed since March. Patient describes tension and poor sleep during a busy stretch at work. Worked on breathing and on scheduling worry time. Continued the plan of 22 June without changes. No questionnaire today; the last one was the GAD-7 on 28 June. No hospital care of any kind since we started. Next session in two weeks.
+  - doc_id: D2
+    type: intake_form
+    date: 2026-06-28
+    author: care coordinator
+    text: |
+      Questionnaires completed online by the patient on 28 June 2026 ahead of the July schedule. GAD-7 total: 14. PHQ-9 total: 8. Forwarded to the treating clinician for review.
+  - doc_id: D3
+    type: treatment_plan
+    date: 2026-06-22
+    author: treating clinician
+    text: |
+      Diagnosis: generalised anxiety disorder. Goal 1: lower the GAD-7 total to 7 or less within 12 weeks. Goal 2: sleep at least 6 hours on 5 nights a week. Method: weekly, then fortnightly, 45-minute sessions. Signed electronically by the treating clinician on 22 June 2026.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-08-11
+    author: billing staff
+    text: |
+      Denied as not medically necessary. GAD-7 of 14 on file is above the plan's cut-off of 10 and within 30 days of the visit. Looks like an easy appeal.
+label:
+  policy_id: A-BH-2
+  criteria: { A-BH-2.C1: met, A-BH-2.C2: not_met, A-BH-2.C3: met, A-BH-2.C4: not_met, A-BH-2.C5: not_shown }
+  evidence: { A-BH-2.C1: [D1, D3], A-BH-2.C2: [D1, D2], A-BH-2.C3: [D3], A-BH-2.C4: [D1] }
+  expected_outcome: do_not_appeal
+  trap: policy_version
+  rationale: The service date is after 1 July 2026, so version 2 applies and the score must be at most 14 days old. The only score is 22 days old and the note says none was taken since. The billing note applies the old 30-day rule.

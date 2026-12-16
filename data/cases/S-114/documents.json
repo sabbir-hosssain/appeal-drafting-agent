@@ -1,0 +1,47 @@
+[
+  {
+    "author": "plan",
+    "date": "2026-06-24",
+    "doc_id": "D1",
+    "patient_id": "PT-1114",
+    "synthetic": true,
+    "text": "SH Plan C, utilization desk. Re: your request received 22 June 2026, remote monitoring setup. We are unable to approve this request. The form did not include a recent office note. This decision applies to request 70-3316 only. You may send a new request with the missing note at any time.",
+    "type": "payer_letter"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-07-02",
+    "doc_id": "D2",
+    "patient_id": "PT-1114",
+    "synthetic": true,
+    "text": "Clinician gave me the June office note. Sent a fresh request for the monitoring setup through the plan's portal today with the note attached. Portal gave me request number 70-3588. Visit is on the 15th; will check the portal again before then.",
+    "type": "billing_note"
+  },
+  {
+    "author": "plan portal",
+    "date": "2026-07-09",
+    "doc_id": "D3",
+    "patient_id": "PT-1114",
+    "synthetic": true,
+    "text": "SH PLAN C / REQ INQUIRY / PRINTED 07/09/2026\nREQ 70-3316 RCVD 06/22/26 ZZ020 X1 STAT: NOT APPR 06/24/26 RSN: DOC\nREQ 70-3588 RCVD 07/02/26 ZZ020 X1 STAT: APPR 07/08/26 DOS 07/13/26 - 10/10/26\nREQ 70-3588 AUTH NO C88-20417\n2 RECORDS FOUND. END OF LIST",
+    "type": "authorization_letter"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-07-15",
+    "doc_id": "D4",
+    "patient_id": "PT-1114",
+    "synthetic": true,
+    "text": "Blood pressure cuff fitted and paired, two test readings came through. Hypertension, 146/88 today. Showed the patient and the spouse how to charge it. Readings every morning before breakfast. I will look at the first batch in two weeks.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-08-12",
+    "doc_id": "D5",
+    "patient_id": "PT-1114",
+    "synthetic": true,
+    "text": "July setup denied for no authorization. I pulled the folder and the plan's letter of 24 June clearly turns us down. We went ahead anyway, so this one is on us. Suggest writing off the 85 and telling the front desk to check first next time.",
+    "type": "billing_note"
+  }
+]

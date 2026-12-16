@@ -1,0 +1,18 @@
+{
+  "criteria": {
+    "A-TF-1.C1": "met",
+    "A-TF-1.C2": "not_shown",
+    "A-TF-1.C3": "not_shown"
+  },
+  "denied_by": "A-08",
+  "evidence": {
+    "A-TF-1.C1": [
+      "D3"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "A-TF-1",
+  "rationale": "The clearinghouse report of 30 June shows the plan accepted a claim for the same visit 161 days after the service. The February rejection does not count, but it does not need to. The last billing note saw only the first report. Nothing in the file is about retroactive coverage.",
+  "split": "dev",
+  "trap": "second_submission"
+}

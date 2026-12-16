@@ -1,0 +1,38 @@
+[
+  {
+    "author": "clearinghouse",
+    "date": "2025-03-12",
+    "doc_id": "D1",
+    "patient_id": "PT-1120",
+    "synthetic": true,
+    "text": "Claim status report, 12 March 2025. Payer: SH Plan C. Date of service 03/04/2025, procedure ZZ003, charge 110.00. Payer response: ACCEPTED, passed to claims processing 03/12/2025. Payer control number C25-118260. 1 claim in this section, 0 rejected. Keep this report for your records.",
+    "type": "submission_report"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-04-13",
+    "doc_id": "D2",
+    "patient_id": "PT-1120",
+    "synthetic": true,
+    "text": "Spring clean-up of old balances. The 4 March 2025 visit was never paid or denied as far as I can see. No remittance in the folder. Sent the claim to SH Plan C again today. I did not look for older clearinghouse reports, ran out of time.",
+    "type": "billing_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-05-11",
+    "doc_id": "D3",
+    "patient_id": "PT-1120",
+    "synthetic": true,
+    "text": "Opened the mail backlog today. SH Plan C's remittance dated 27 April 2026 is in it: the March 2025 visit is denied as filed late, 405 days. Asked the clearinghouse for anything they have from the spring of last year.",
+    "type": "billing_note"
+  },
+  {
+    "author": "billing supervisor",
+    "date": "2026-07-30",
+    "doc_id": "D4",
+    "patient_id": "PT-1120",
+    "synthetic": true,
+    "text": "The clearinghouse came through with the March 2025 acceptance, so we have them. No need to rush: the plan gives 90 days and we only opened the denial on 11 May, which takes us to 9 August. Let's get the letter out next week.",
+    "type": "billing_note"
+  }
+]

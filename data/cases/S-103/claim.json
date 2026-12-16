@@ -1,0 +1,76 @@
+{
+  "billing_provider": {
+    "address": {
+      "city": "Fairview",
+      "line1": "100 Sample Row",
+      "state": "OH",
+      "zip": "44000"
+    },
+    "birth_date": null,
+    "id": "BP-001",
+    "name": "TeleHealthSH",
+    "npi_like": "1000000001",
+    "role": "billing_provider",
+    "sex": null,
+    "synthetic": true,
+    "tax_id_like": "900000001"
+  },
+  "claim_id": "TH-0103",
+  "coverage": {
+    "effective_from": "2025-01-01",
+    "effective_to": null,
+    "is_primary": true,
+    "member_id": "A700000103",
+    "payer_id": "SH-PLAN-A",
+    "plan_type": "commercial",
+    "synthetic": true
+  },
+  "diagnoses": [
+    "I10"
+  ],
+  "frequency_code": "1",
+  "lines": [
+    {
+      "charge": "85.00",
+      "diagnosis_pointers": [
+        1
+      ],
+      "line_no": 1,
+      "modifiers": [],
+      "procedure_code": "ZZ020",
+      "service_date": "2026-04-14",
+      "units": "1"
+    }
+  ],
+  "patient": {
+    "address": {
+      "city": "Fairview",
+      "line1": "103 Sample Row",
+      "state": "OH",
+      "zip": "44001"
+    },
+    "birth_date": "1983-04-09",
+    "id": "PT-1103",
+    "name": "Tavish Tormund",
+    "npi_like": null,
+    "role": "patient",
+    "sex": "F",
+    "synthetic": true,
+    "tax_id_like": null
+  },
+  "prior_auth_ref": null,
+  "rendering_provider": {
+    "address": null,
+    "birth_date": null,
+    "id": "RP-004",
+    "name": "Dr. Joaquin Plessey",
+    "npi_like": "1000000006",
+    "role": "rendering_provider",
+    "sex": null,
+    "synthetic": true,
+    "tax_id_like": null
+  },
+  "submitted_on": "2026-04-20",
+  "synthetic": true,
+  "total_charge": "85.00"
+}

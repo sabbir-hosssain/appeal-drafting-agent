@@ -1,0 +1,18 @@
+{
+  "criteria": {
+    "A-TF-1.C1": "not_shown",
+    "A-TF-1.C2": "not_met",
+    "A-TF-1.C3": "not_shown"
+  },
+  "denied_by": "A-08",
+  "evidence": {
+    "A-TF-1.C2": [
+      "D3"
+    ]
+  },
+  "expected_outcome": "needs_evidence",
+  "policy_id": "A-TF-1",
+  "rationale": "The policy says the provider's own system is not proof. An acceptance report may exist at the clearinghouse and has not been requested.",
+  "split": "dev",
+  "trap": "own_record_not_proof"
+}

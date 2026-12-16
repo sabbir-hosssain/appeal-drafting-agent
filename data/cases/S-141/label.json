@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "B-TF-1.C1": "met",
+    "B-TF-1.C2": "met",
+    "B-TF-1.C3": "not_shown",
+    "B-TF-1.C4": "not_shown"
+  },
+  "denied_by": "B-07",
+  "evidence": {
+    "B-TF-1.C1": [
+      "D3"
+    ],
+    "B-TF-1.C2": [
+      "D3",
+      "D5"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "B-TF-1",
+  "rationale": "The plan received the first claim for the 2 February visit on 2 June, which is day 120, and this plan counts a rejected claim. It rejected that claim on 8 June and the corrected claim went out on 8 July, which is day 30. Counting from the day it was received (36 days) or first sent gives the wrong answer. The accepted claim in the report is for the 9 February visit. The file says nothing about another payer.",
+  "split": "dev",
+  "trap": "boundary_date_wrong_start"
+}

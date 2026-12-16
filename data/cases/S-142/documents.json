@@ -1,0 +1,74 @@
+[
+  {
+    "author": "partial-hospital programme clinician",
+    "date": "2026-08-03",
+    "doc_id": "D1",
+    "patient_id": "PT-1142",
+    "synthetic": true,
+    "text": "Summary of a stay in the partial-hospital mental health programme of the county hospital, for the patient's next clinicians.\n\nReason for referral. Low mood over the spring, with poor sleep, little appetite and long stretches in bed. The patient's family doctor asked for a daytime programme because weekly visits were not holding things steady.\n\nCourse. The patient came five days a week from 6 July. Mornings were group work on routines and sleep; afternoons were skills practice and a short individual check-in. Attendance was good, with one day missed for a dental appointment. Appetite came back in the second week. Sleep was slower to improve and was still broken at the end. The dose of the morning medicine was raised once, on 15 July, and has stayed the same since. The questionnaire total at the start was 21 on the PHQ-9. We did not repeat it at the end because the patient was due to see the new clinic within days and they prefer to take their own baseline.\n\nEnd of stay. The patient finished with the afternoon group on 31 July 2026 and went home with a relative. Mood was brighter and the patient was looking forward to seeing friends at the weekend.\n\nInstructions. Keep the same medicine and dose. Begin weekly talking therapy with an outpatient clinician; the first appointment has been made for Monday. Go to bed and get up at fixed times. Keep one planned activity in each day. See the family doctor in six weeks for a blood test. Call the programme's day line with any question about these instructions.\n\nCopies to: the patient, the family doctor, the outpatient clinic. This summary was completed and sent on 3 August 2026, after the weekend.",
+    "type": "discharge_summary"
+  },
+  {
+    "author": "care coordinator",
+    "date": "2026-08-03",
+    "doc_id": "D2",
+    "patient_id": "PT-1142",
+    "synthetic": true,
+    "text": "First visit to our clinic. Patient referred by the county hospital's day programme. Questionnaires done on paper at the front desk today, 3 August 2026, and keyed in by me. PHQ-9 total: 16. GAD-7 total: 7. Patient prefers Monday afternoons. Reminder texts are fine. Relative may be told about appointment times only.",
+    "type": "intake_form"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-08-10",
+    "doc_id": "D3",
+    "patient_id": "PT-1142",
+    "synthetic": true,
+    "text": "Working diagnosis: depressive disorder, confirmed at interview on 3 August. What we are aiming for: PHQ-9 total under 8 by the end of November; out of bed by 8 a.m. on at least 6 mornings a week by the end of September. How: 45-minute sessions each week to start, activity planning between sessions, review of both aims every fourth session. Discussed with the patient, who agrees. Signed electronically by the treating clinician, 10 August 2026.",
+    "type": "treatment_plan"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-08-10",
+    "doc_id": "D4",
+    "patient_id": "PT-1142",
+    "synthetic": true,
+    "text": "PHQ-9: 16. GAD-7: 7.\nVideo session, 15:00 to 15:46. Went over the plan and signed it. Patient managed four early mornings out of seven. Saw a friend for coffee and enjoyed the first half hour. Homework: pick two small jobs around the flat and put them in the diary. Same time in two weeks because of my leave.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-08-24",
+    "doc_id": "D5",
+    "patient_id": "PT-1142",
+    "synthetic": true,
+    "text": "PHQ-9: 16. GAD-7: 7.\nVideo session, 15:02 to 15:48. Two slow weeks. The flat jobs were done, late but done. Patient turned down a birthday lunch and was annoyed about it afterwards. Looked at what got in the way. Five early mornings this week. Homework: say yes to one invitation and leave early if needed. Next Monday in person.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-08-31",
+    "doc_id": "D6",
+    "patient_id": "PT-1142",
+    "synthetic": true,
+    "text": "PHQ-9: 16. GAD-7: 7.\nSession in the office, 15:00 to 15:47. Depressive disorder, fourth visit with us.\n\nThe patient went to a neighbour's barbecue on Saturday, stayed for an hour and came home pleased and worn out. Early mornings are holding at five a week. Evenings remain the hard part: the patient sits with the television on and does not start anything. Appetite is fine. Sleep is broken about three nights in seven, usually after a nap. No change in medicine. The family doctor's blood test is booked for mid-September.\n\nWorked on the evening slump. We wrote a short list of things that take ten minutes or less and put it on the fridge door, in the patient's words. Talked through the idea that starting comes before feeling like it, with the barbecue as the example. The patient was doubtful but willing to test it for a week. Also spent some time on the nap, which has crept past an hour. Agreed on an alarm at thirty minutes.\n\nHousekeeping. New phone number taken down and passed to the front desk. Patient asked whether sessions could move to 16:00 in October; I said I would check. The 16 at the top of this note and of my last two is the 3 August total, which the template fills in by itself until a new one is keyed. Patient did a fresh PHQ-9 on the waiting-room tablet before we started, and I have not been shown the result. The tablet was low on battery and the front desk has put it on charge.\n\nPlan: carry on weekly, as set out on 10 August. Review both aims at the next session but one. The patient will bring the fridge list with ticks on it, and we will decide together whether to make it longer or leave it as it is.",
+    "type": "progress_note"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-08-31",
+    "doc_id": "D7",
+    "patient_id": "PT-1914",
+    "synthetic": true,
+    "text": "Waiting-room tablet, questionnaire export for 31 August 2026, afternoon. PHQ-9 total: 15. GAD-7 total: 11. Completed by the patient without help before the appointment. Printed for the chart and put in the clinician's tray. Tablet wiped down and returned to the desk.",
+    "type": "intake_form"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-09-24",
+    "doc_id": "D8",
+    "patient_id": "PT-1142",
+    "synthetic": true,
+    "text": "Denied as not medically necessary. This one should be simple. The PHQ-9 is 16 on the day of the visit and on both visits before it, the plan is signed, and the patient had only just come out of the hospital programme at the start of August with orders for therapy. We win on either argument.",
+    "type": "billing_note"
+  }
+]

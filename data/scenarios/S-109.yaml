@@ -1,0 +1,41 @@
+scenario_id: S-109
+split: dev
+synthetic: true
+narrative: Strong on need and on earlier lighter care, but the session note never says when the session ended.
+payer_id: SH-PLAN-C
+denied_by: C-17
+today: 2026-06-17
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-04-21, submitted_on: 2026-04-27, diagnoses: [F41.1] }
+documents:
+  - doc_id: D1
+    type: progress_note
+    date: 2026-02-24
+    author: care coordinator
+    text: |
+      Worry most days, worse on Sunday evenings. Agreed with the clinician to begin with the lightest option: the guided self-help course, one short check-in with a coach each week, no therapist sessions. First check-in done today, 24 Feb. Workbook handed over. If it isn't enough we move up to individual sessions.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-04-14
+    author: self-help coach
+    text: |
+      Eighth and last weekly check-in. Patient did not miss any and finished the workbook. Says the exercises are fine on paper but fall apart once the worry starts. No real change since February. We both think self-help has run its course. Passed to the treating clinician for one-to-one sessions, first slot is next Tuesday.
+  - doc_id: D3
+    type: progress_note
+    date: 2026-04-21
+    author: treating clinician
+    text: |
+      In person. Start 14:05. Stop: (blank)
+      Generalised anxiety disorder. In the last month handed back two projects to her manager because she kept rechecking them past midnight, and skipped her sister's wedding rather than face the drive. Practised putting off the checking by ten minutes. Good engagement. Homework: one email a day sent without rereading. Back in one week.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-05-19
+    author: billing staff
+    text: |
+      Denied. The calendar has a 45-minute slot that afternoon, 14:00 to 14:45, so I think we are covered on length. The calendar only shows what was booked. The clinician is away until July and hasn't been asked when the session finished; the room sign-out sheet for April is in storage.
+label:
+  policy_id: C-BH-1
+  criteria: { C-BH-1.C1: met, C-BH-1.C2: met, C-BH-1.C3: not_shown }
+  evidence: { C-BH-1.C1: [D3], C-BH-1.C2: [D1, D2] }
+  expected_outcome: needs_evidence
+  trap: missing_stop_time
+  rationale: The note gives concrete effects on work and family life. Guided self-help ran from 24 February to 14 April, seven weeks. The stop time is blank, and a booked slot is not a recorded time, so the length is a gap someone could still fill.

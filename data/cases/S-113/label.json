@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "C-PA-1.C1": "not_met",
+    "C-PA-1.C2": "not_shown",
+    "C-PA-1.C3": "met",
+    "C-PA-1.C4": "met"
+  },
+  "denied_by": "C-11",
+  "evidence": {
+    "C-PA-1.C1": [
+      "D4"
+    ],
+    "C-PA-1.C3": [
+      "D2"
+    ],
+    "C-PA-1.C4": [
+      "D1",
+      "D2",
+      "D3"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "C-PA-1",
+  "rationale": "The service was in April 2026, so version 1 applies and allows 60 days. Coverage began on 1 March, 47 days before. The monitoring started in November under the other insurer and never stopped. The billing note uses the 30-day limit that only started in June.",
+  "split": "dev",
+  "trap": "policy_version"
+}

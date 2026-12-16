@@ -1,0 +1,38 @@
+[
+  {
+    "author": "billing staff",
+    "date": "2026-06-15",
+    "doc_id": "D1",
+    "patient_id": "PT-1119",
+    "synthetic": true,
+    "text": "Called SH Plan C about the 10 June 2025 visit, still unpaid. Rep ID 8830 could not find any claim and suggested that we never sent one. Asked for someone to look deeper. Rep opened an inquiry and said we would get an answer by post. Call ref C-402975.",
+    "type": "phone_log"
+  },
+  {
+    "author": "plan",
+    "date": "2026-07-06",
+    "doc_id": "D2",
+    "patient_id": "PT-1119",
+    "synthetic": true,
+    "text": "SH Plan C, 6 July 2026. About your inquiry on the visit of 10 June 2025, ZZ004, 170.00. We traced your claim. When we moved to new intake software, a group of claims was left behind in the old one and never reached an examiner. Yours was among them. You did nothing wrong; this happened on our side and we are sorry. The old software kept no dates, so we cannot say when the claim arrived or whether it had passed our entry checks. Please send it again.",
+    "type": "payer_letter"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-08-05",
+    "doc_id": "D3",
+    "patient_id": "PT-1119",
+    "synthetic": true,
+    "text": "The plan's letter of 6 July sat in the wrong tray until this week (opened 3 August). Sent the 10 June 2025 claim again today as they asked. Put a copy of their letter in the chart and a reminder in my calendar to check on the claim in two weeks.",
+    "type": "billing_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-09-08",
+    "doc_id": "D4",
+    "patient_id": "PT-1119",
+    "synthetic": true,
+    "text": "Denied as too late, 421 days. The letter says sorry but I can't find the word \"error\" in it anywhere, and they won't say when they got the first claim. Our own system has it as sent in June last year, for what that's worth. I doubt the letter helps.",
+    "type": "billing_note"
+  }
+]

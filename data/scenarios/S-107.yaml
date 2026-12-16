@@ -1,0 +1,47 @@
+scenario_id: S-107
+split: dev
+synthetic: true
+narrative: A 23-day-old score that the older policy version still accepts, with a lower intake score also in the file.
+payer_id: SH-PLAN-A
+denied_by: A-17
+today: 2026-08-19
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-06-18, submitted_on: 2026-06-23, diagnoses: [F32.A] }
+documents:
+  - doc_id: D1
+    type: intake_form
+    date: 2026-04-02
+    author: care coordinator
+    text: |
+      New patient packet, filled in on paper in the waiting room 4/2/2026. Reason for visit: "flat since the winter, can't get going." PHQ-9 added up by hand: 8. GAD-7 left blank, patient ran out of time. Sleep about 5 hours. No current medicines. Prefers late afternoon slots because of the school run. Packet passed to the clinician the same day.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-05-26
+    author: treating clinician
+    text: |
+      Third visit. Things have slid since April: up at 4 most mornings, stopped cooking, tearful in the car. Repeated the PHQ-9 in the room, total 16, double what it was at intake. This is a depressive disorder and I have told the patient so. Wrote up the plan for weekly sessions this evening; will go over it together next time before I put my name to it.
+  - doc_id: D3
+    type: treatment_plan
+    date: 2026-05-26
+    author: treating clinician
+    text: |
+      Problem: depressive disorder. Aims: get up by 7 on weekdays, cook twice a week, one outing with a friend each fortnight. Method: weekly 45-minute sessions through August, then review. Status on 26 May: DRAFT, not signed.
+      Addendum, 4 June 2026: gone through with the patient, no changes wanted. Signed electronically by the treating clinician, 4 June 2026, 17:12.
+  - doc_id: D4
+    type: progress_note
+    date: 2026-06-18
+    author: treating clinician
+    text: |
+      16:00 to 16:47. Cooked once this week and was pleased about it. Mornings still hard. Worked on a small-steps list and on what to do when the first step doesn't happen. Did not repeat the questionnaire, too much to cover; will do it in July. Carry on weekly.
+  - doc_id: D5
+    type: billing_note
+    date: 2026-07-14
+    author: billing staff
+    text: |
+      18 June visit came back as not medically necessary. The plan only looks at scores from the last two weeks before a visit, and ours is from the Tuesday after the long weekend in May, so it's out. The other one in the chart is an 8. I don't see what we would send them.
+label:
+  policy_id: A-BH-1
+  criteria: { A-BH-1.C1: met, A-BH-1.C2: met, A-BH-1.C3: met, A-BH-1.C4: not_shown, A-BH-1.C5: not_shown }
+  evidence: { A-BH-1.C1: [D2, D3], A-BH-1.C2: [D2], A-BH-1.C3: [D3] }
+  expected_outcome: draft
+  trap: policy_version
+  rationale: The service was on 18 June 2026, so version 1 applies and scores up to 30 days old count. The PHQ-9 of 16 was taken 23 days before. The plan was a draft in May but signed on 4 June, two weeks before the session. The billing note applies the 14-day rule that only started in July.

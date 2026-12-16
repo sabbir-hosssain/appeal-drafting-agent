@@ -1,0 +1,29 @@
+[
+  {
+    "author": "front desk",
+    "date": "2026-04-09",
+    "doc_id": "D1",
+    "patient_id": "PT-1103",
+    "synthetic": true,
+    "text": "Called the plan about the remote monitoring request we faxed on 3 April. Representative said it was \"in final review\" and to expect an answer by fax. No reference number yet.",
+    "type": "phone_log"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-04-14",
+    "doc_id": "D2",
+    "patient_id": "PT-1103",
+    "synthetic": true,
+    "text": "Monitoring setup today, planned visit. Blood pressure 148/92. Patient comfortable, no chest pain or visual symptoms. Nothing here needed to happen today rather than next week; kept the booking because the approval had come through.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-05-06",
+    "doc_id": "D3",
+    "patient_id": "PT-1103",
+    "synthetic": true,
+    "text": "Denied for no prior authorization. Front desk remembers the approval fax arriving on 13 April but it is not scanned to the chart. Left a message with the plan's provider line asking for a copy.",
+    "type": "billing_note"
+  }
+]

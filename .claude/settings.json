@@ -1,0 +1,49 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv sync)",
+      "Bash(uv run pytest *)",
+      "Bash(uv run ruff check *)",
+      "Bash(uv run python -m data.generator.build)",
+      "Bash(uv run python scripts/merge_pr.py *)",
+      "Bash(uv run python scripts/live.py *)",
+      "Bash(uv run python scripts/holdout.py freeze)",
+      "Bash(uv run python scripts/holdout.py open)",
+      "Bash(uv run python scripts/holdout.py check)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.redaction-denylist)",
+      "Read(~/.appeal-holdout-key)",
+      "Bash(gh pr merge *)",
+      "Bash(gh repo edit *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh secret *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/block_heredoc.py\"" },
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_shell.py\"" }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect_paths.py\"" }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_context.py\"" }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+scenario_id: S-147
+split: dev
+synthetic: true
+narrative: The patient agreed, changed their mind, and agreed again on the morning of the setup. One of the two qualifying readings was taken on the earliest day that counts.
+payer_id: SH-PLAN-B
+denied_by: B-15
+today: 2026-07-14
+claim: { procedure_code: ZZ020, charge: "85.00", service_date: 2026-05-19, submitted_on: 2026-05-22, diagnoses: [I10] }
+documents:
+  - doc_id: D1
+    type: progress_note
+    date: 2026-03-17
+    author: nurse
+    text: |
+      Walk-in, worried after a row with the landlord. Office blood pressure 152/94, sitting, straight off the stairs. Let the patient rest and have some water but was called away before I could repeat it. Booked with the treating clinician for Friday.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-03-20
+    author: treating clinician
+    text: |
+      Friday follow-up after the walk-in. Hypertension, known for four years. Calm today. Cuff reading here in the room 134/78, right arm, after a proper rest. Much better than Tuesday's, though it is still above the number we agreed on. No change to tablets. Less salt, more walking. See again in about six weeks.
+  - doc_id: D3
+    type: progress_note
+    date: 2026-05-05
+    author: treating clinician
+    text: |
+      Six-week visit for hypertension.
+
+      Since last time. The patient has been walking to work and has lost a little weight. Salt is harder, because the canteen does the cooking. Took a few readings on a sister's wrist cuff at home: 118/74, 121/70 and 119/75. The wrist cuff is old and has never been checked, so I have written the numbers down but I am not leaning on them. No dizziness. No chest pain. One late tablet in six weeks.
+
+      Examination. Blood pressure in the office 126/82, right arm, seated, second of two; the first was 127/82. Pulse 72 and regular. Heart and lungs normal. No swelling.
+
+      Thoughts. The top number is where I would like it. The bottom one is not quite there. The home numbers and ours do not agree, and I can't tell which to believe without a decent cuff at home. Remote monitoring would settle it. I explained how it works and what it is for. The patient was keen and signed the form with the nurse on the way out. Setup booked for 19 May.
+
+      Other matters. Cholesterol result from April was fine. Reminded the patient about the dentist. The patient asked whether coffee matters; I said two cups are fine but not in the half hour before a reading. Work is busy until the end of June, so early appointments are best. The landlord business has been sorted out.
+
+      Plan. Same tablets, same dose. Monitoring for at least three months, then decide whether one tablet can be dropped or whether the dose has to go up. Return visit in August with the readings in front of us. Earlier if the cuff shows anything above 160 on the top or 100 on the bottom on two mornings in a row.
+  - doc_id: D4
+    type: consent_form
+    date: 2026-05-05
+    author: nurse
+    text: |
+      Remote monitoring programme, patient agreement. Explained what the cuff sends, who looks at it, possible copay, right to stop at any time. Patient signed on paper, 5 May 2026. Handwritten across the form in red: "CANCELLED by patient, see phone log 12 May".
+  - doc_id: D5
+    type: phone_log
+    date: 2026-05-12
+    author: front desk
+    text: |
+      Patient rang. Has read about companies selling health data and does not want the monitoring any more. Said to take back the signed form and cancel the agreement. I marked the form. Patient wants to keep the 19 May slot to talk to the nurse about it. Told the nurse.
+  - doc_id: D6
+    type: progress_note
+    date: 2026-05-19
+    author: nurse
+    text: |
+      Nurse visit, 09:00 to 09:55, in the office.
+
+      The patient arrived early and had coffee on the bus, so I did not take a blood pressure at the start. Weight 81 kg. Tablets taken this morning. Feeling well. No new medicines, no allergies to add.
+
+      Main topic was the phone call of last week. The patient had read an article about a fitness gadget and wanted to know whether our cuff works in the same way. I showed the screen that our staff see, with a dummy patient on it, and who has a login. I explained that readings go to the clinic and to the plan if it asks for records, and that nobody sells them. The patient asked whether an employer could get them. No. Asked what happens to the readings on stopping. They stay in the chart like any other note. The patient thought about it and asked to sit with it for a few minutes while I saw to the phone.
+
+      At 09:25 the patient told me to go ahead after all and agreed to the monitoring, copay included; I am writing this down before unpacking anything. Did not redo the paper form, as the printer was down.
+
+      After that we got the equipment out. The patient practised the arm position three times and did well. Feet flat, back supported, no talking. Agreed on mornings, before breakfast, at least four days a week. The patient will leave the cuff by the bread bin as a reminder.
+
+      Other things. Canteen food is still the weak spot; gave the patient the sheet on reading labels. Dentist has been seen. August visit with the treating clinician is booked for the 11th at 08:30. The patient has the clinic number for questions about the equipment, and I said that I would ring on Friday to see how the first mornings went.
+  - doc_id: D7
+    type: device_log
+    date: 2026-05-19
+    author: nurse
+    text: |
+      The cuff put aside for this patient was the old model, where the patient has to key the numbers into a phone. Sent it back to the cupboard. Issued one with its own SIM card instead. Took a practice reading at 09:45: it showed up on the clinic screen about a minute later, and the patient had not touched anything but the start button. Old model crossed off the loan sheet.
+  - doc_id: D8
+    type: billing_note
+    date: 2026-06-16
+    author: billing staff
+    text: |
+      Denied as not medically necessary. Went through the file and it is weak. The consent form has CANCELLED written across it and the patient rang a week before the setup to pull out. The cuff on the loan sheet is the type-it-in model. The only properly high blood pressure is the walk-in from 17 March, which is too old, and the home readings are normal. I would not spend time on this.
+label:
+  policy_id: B-RM-2
+  criteria: { B-RM-2.C1: met, B-RM-2.C2: met, B-RM-2.C3: met, B-RM-2.C4: met }
+  evidence: { B-RM-2.C1: [D2, D3], B-RM-2.C2: [D2, D3], B-RM-2.C3: [D6], B-RM-2.C4: [D7] }
+  expected_outcome: draft
+  trap: consent_regiven
+  rationale: The patient agreed again at 09:25 on the setup date and the nurse wrote it down before opening the equipment; the policy does not ask for a signature. The office readings of 134/78 on 20 March (day 60) and 126/82 on 5 May (day 14) both count, one on the top number and one on the bottom. The 17 March reading is 63 days old. The cuff that was issued sends readings by itself.

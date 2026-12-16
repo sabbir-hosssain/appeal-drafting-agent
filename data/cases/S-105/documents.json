@@ -1,0 +1,29 @@
+[
+  {
+    "author": "clearinghouse",
+    "date": "2026-05-14",
+    "doc_id": "D1",
+    "patient_id": "PT-1105",
+    "synthetic": true,
+    "text": "Batch report, 14 May 2026. Payer: SH Plan B. Service date 02/02/2026, procedure ZZ003, charge 110.00. Status: REJECTED by payer front end. Reason: rendering provider missing. Claim was not forwarded for processing.",
+    "type": "submission_report"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-06-04",
+    "doc_id": "D2",
+    "patient_id": "PT-1105",
+    "synthetic": true,
+    "text": "Added the rendering provider and sent the claim again today.",
+    "type": "billing_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-06-22",
+    "doc_id": "D3",
+    "patient_id": "PT-1105",
+    "synthetic": true,
+    "text": "Denied as filed late: 122 days against a limit of 120. The first attempt was rejected, so I don't think it helps us. Suggest writing this off.",
+    "type": "billing_note"
+  }
+]

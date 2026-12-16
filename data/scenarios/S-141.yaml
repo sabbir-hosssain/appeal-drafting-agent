@@ -1,0 +1,72 @@
+scenario_id: S-141
+split: dev
+synthetic: true
+narrative: The first claim reached the plan on the last allowed day, was rejected six days later, and the corrected claim went out on the last allowed day after that. Staff have given up on it.
+payer_id: SH-PLAN-B
+denied_by: B-07
+today: 2026-08-19
+claim: { procedure_code: ZZ004, charge: "170.00", service_date: 2026-02-02, submitted_on: 2026-07-08, diagnoses: [I10] }
+documents:
+  - doc_id: D1
+    type: progress_note
+    date: 2026-02-02
+    author: treating clinician
+    text: |
+      Long visit for blood pressure and a medication review. Office reading 144/88. Went through the pill box together and dropped the duplicate tablet. Ankles fine, no headaches. Patient will come back next Monday so we can check how the change is sitting and finish the paperwork we ran out of time for.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-02-09
+    author: treating clinician
+    text: |
+      Back as planned after last Monday. Reading today 136/84. Sleeping better without the evening tablet. Finished the medication list and gave the patient a printed copy. Same length of visit as last week. Next appointment in three months unless something changes.
+  - doc_id: D3
+    type: submission_report
+    date: 2026-06-12
+    author: clearinghouse
+    text: |
+      Member activity report, run 12 June 2026 at the provider's request. Payer: SH Plan B. Period covered: 1 February 2026 to 11 June 2026. All times are Eastern. Two claims found.
+
+      Item 1. Service date 02/09/2026. Procedure ZZ004, one unit, charge 170.00. Batch created by provider 02/23/2026. Passed clearinghouse edits 02/23/2026. Received by payer 02/24/2026. Payer response 02/25/2026: accepted into processing. No further messages on this item. Payment questions go to the payer, not to the clearinghouse.
+
+      Item 2. Service date 02/02/2026. Procedure ZZ004, one unit, charge 170.00. Batch created by provider 05/29/2026. Held at clearinghouse 05/29/2026 for a file format warning; released 06/01/2026 without changes. Received by payer 06/02/2026. Payer response 06/08/2026: rejected, member ID does not match the date of birth on file. The claim was returned to the provider's work queue on 06/10/2026 and has not been sent again as of this report.
+
+      Notes for the reader. "Batch created" is the time stamp placed on the file by the provider's software. "Passed clearinghouse edits" means that the file could be read and the required fields were filled. "Received by payer" is the time stamp returned by the payer's gateway. "Payer response" is the first answer the payer gave about that claim. A rejected claim is not in the payer's processing system and will not appear on a remittance. Work queue dates show when an item became visible to the provider's staff and have no meaning to the payer. Reports can be run again for up to 18 months. This report lists claims only; it does not include eligibility checks, attachments or authorization requests sent through the same connection.
+  - doc_id: D4
+    type: eligibility_record
+    date: 2026-07-07
+    author: plan portal
+    text: |
+      Member active with SH Plan B. Coverage start: 1 January 2025. Date of birth corrected in our records on 18 May 2026 at the member's request. ID card reissued 20 May 2026 with a new suffix. Claims sent with the old suffix may not match. No breaks in coverage.
+  - doc_id: D5
+    type: billing_note
+    date: 2026-07-08
+    author: billing staff
+    text: |
+      Working log for this account, so whoever picks it up next can follow it.
+
+      The patient had two long visits a week apart in February, same code and same charge on both. The second one was billed in February in the normal way and has been paid. The first one was never billed, because the clinician had left the note open and our system holds a visit until the note is closed. It turned up in the open-notes sweep at the end of May. The note was closed that day and the claim went into the next batch.
+
+      I was out for most of June. When I got back, the claim was sitting in the work queue with a red flag. The card we had scanned was the old one; the patient has a new card with a different suffix. I left two messages for the patient. The front desk finally got a picture of the new card yesterday, and I checked it against the portal before touching the claim.
+
+      Changed the member ID suffix, left everything else as it was, and sent the claim out again today. Also updated the card image in the chart so the next visit does not hit the same snag.
+
+      To do: ask the front desk to look at cards at every visit and not only in January. Ask the clinician to close notes within the week. Nothing further is needed on the second visit, so please don't rebill that one by accident; the two look almost the same on the screen and it has happened before with other accounts.
+  - doc_id: D6
+    type: phone_log
+    date: 2026-07-27
+    author: billing staff
+    text: |
+      Called the plan's provider line about the denial. The representative could see only the claim we sent in July and said it was far outside the filing limit. Asked about the one before it. Representative said a claim that bounces "was never really a claim" and that there was nothing to look at. Thanked them and hung up. Did not ask for a supervisor.
+  - doc_id: D7
+    type: billing_note
+    date: 2026-07-29
+    author: billing supervisor
+    text: |
+      Reviewed the late filing denial on the February visit. We first sent it at the end of May, which was already very late, it bounced, and then it sat with us for well over a month before it went out again. The plan has told us on the phone that the bounced one is worth nothing. I don't see anything to argue. Please write off the 170.00.
+label:
+  policy_id: B-TF-1
+  criteria: { B-TF-1.C1: met, B-TF-1.C2: met, B-TF-1.C3: not_shown, B-TF-1.C4: not_shown }
+  evidence: { B-TF-1.C1: [D3], B-TF-1.C2: [D3, D5] }
+  expected_outcome: draft
+  trap: boundary_date_wrong_start
+  rationale: The plan received the first claim for the 2 February visit on 2 June, which is day 120, and this plan counts a rejected claim. It rejected that claim on 8 June and the corrected claim went out on 8 July, which is day 30. Counting from the day it was received (36 days) or first sent gives the wrong answer. The accepted claim in the report is for the 9 February visit. The file says nothing about another payer.

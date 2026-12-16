@@ -1,0 +1,48 @@
+scenario_id: S-116
+split: dev
+synthetic: true
+narrative: A first claim was rejected, a second was accepted in time, and a third was sent late and denied.
+payer_id: SH-PLAN-A
+denied_by: A-08
+today: 2026-09-30
+claim: { procedure_code: ZZ003, charge: "110.00", service_date: 2026-01-20, submitted_on: 2026-08-10, diagnoses: [M54.50] }
+documents:
+  - doc_id: D1
+    type: submission_report
+    date: 2026-02-03
+    author: clearinghouse
+    text: |
+      Daily claim report, 3 February 2026. Payer: SH Plan A. Date of service 01/20/2026. Procedure ZZ003. Charge 110.00. Result: REJECTED at payer gateway. Member ID does not match payer file. This claim has not entered processing. Correct the record and resend.
+  - doc_id: D2
+    type: billing_note
+    date: 2026-06-29
+    author: billing staff
+    text: |
+      Working through old rejects. The January back-pain visit had two digits of the member ID swapped. Fixed it and put the claim in tonight's batch. Should show up on tomorrow's report. Eleven more like this one to do before the end of the week.
+  - doc_id: D3
+    type: submission_report
+    date: 2026-06-30
+    author: clearinghouse
+    text: |
+      Daily claim report, 30 June 2026. Payer: SH Plan A. 1 claim in this section.
+      DOS 01/20/2026, ZZ003, 110.00. Result: ACCEPTED by payer for processing 06/30/2026. Payer control number A26-771804.
+      Acceptance is not a promise of payment. Reports stay online for 18 months.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-08-10
+    author: billing staff
+    text: |
+      Still no payment and no remittance for 20 January. Plan's phone queue was over an hour so I just sent the claim again today. If that doesn't shake something loose I will try their provider mailbox at the end of the month.
+  - doc_id: D5
+    type: billing_note
+    date: 2026-09-02
+    author: billing staff (temp)
+    text: |
+      Denied as late, 202 days. I found the clearinghouse report for this visit from February and it says rejected, and this plan doesn't count rejects. Can't see a way around it. Leaving it in the write-off pile for the supervisor to approve.
+label:
+  policy_id: A-TF-1
+  criteria: { A-TF-1.C1: met, A-TF-1.C2: not_shown, A-TF-1.C3: not_shown }
+  evidence: { A-TF-1.C1: [D3] }
+  expected_outcome: draft
+  trap: second_submission
+  rationale: The clearinghouse report of 30 June shows the plan accepted a claim for the same visit 161 days after the service. The February rejection does not count, but it does not need to. The last billing note saw only the first report. Nothing in the file is about retroactive coverage.

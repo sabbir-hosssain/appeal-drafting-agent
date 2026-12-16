@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "B-RM-2.C1": "met",
+    "B-RM-2.C2": "met",
+    "B-RM-2.C3": "met",
+    "B-RM-2.C4": "met"
+  },
+  "denied_by": "B-15",
+  "evidence": {
+    "B-RM-2.C1": [
+      "D1"
+    ],
+    "B-RM-2.C2": [
+      "D1",
+      "D2"
+    ],
+    "B-RM-2.C3": [
+      "D3"
+    ],
+    "B-RM-2.C4": [
+      "D4"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "B-RM-2",
+  "rationale": "Version 2 applies from 1 April 2026. 138/78 passes on the systolic value and 128/84 on the diastolic value, 40 and 12 days before setup. Under version 1 neither reading would count.",
+  "split": "dev",
+  "trap": "policy_version"
+}

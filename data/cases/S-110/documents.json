@@ -1,0 +1,56 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-01-15",
+    "doc_id": "D1",
+    "patient_id": "PT-1110",
+    "synthetic": true,
+    "text": "Hypertension review. In the office today 144/86, seated, right arm. For comparison, we had 152/94 here on 20 November 2025, before the second tablet was added. Patient's own wrist cuff at home said 158/96 on New Year's Day; I don't trust that cuff. Kidney function fine. Nurse check in about four weeks.",
+    "type": "progress_note"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-02-10",
+    "doc_id": "D2",
+    "patient_id": "PT-1110",
+    "synthetic": true,
+    "text": "Nurse visit, office. BP 136/84 after sitting quietly. Patient reports the machine at the pharmacy gave 149/91 last weekend, after climbing the stairs with shopping. Pulse 72. No side effects. Told to keep the appointment with the clinician at the end of the month.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-02-26",
+    "doc_id": "D3",
+    "patient_id": "PT-1110",
+    "synthetic": true,
+    "text": "Office reading this morning 134/92. Top number behaving, bottom number not. Numbers from home and the pharmacy are all over the place, so I would like a proper stream of readings rather than guesses. Explained the monitoring programme. Patient wants to ask a few questions first; nurse will call.",
+    "type": "progress_note"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-03-09",
+    "doc_id": "D4",
+    "patient_id": "PT-1110",
+    "synthetic": true,
+    "text": "Called patient about the monitoring programme. Went through what gets sent, who looks at it, possible copay, and how to leave. Patient said \"yes, sign me up\" and I entered the agreement in the chart during the call. Coming in Wednesday the 11th to collect the cuff.",
+    "type": "phone_log"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-03-11",
+    "doc_id": "D5",
+    "patient_id": "PT-1110",
+    "synthetic": true,
+    "text": "Setup visit. First cuff out of the cupboard was the old type where the patient keys the numbers into a phone. Put that one back. Issued the model with its own SIM instead. Took one test measurement: it appeared on our dashboard within a minute, nobody touched anything. Patient shown how to charge it.",
+    "type": "device_log"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-04-13",
+    "doc_id": "D6",
+    "patient_id": "PT-1110",
+    "synthetic": true,
+    "text": "Plan B says monitoring wasn't justified. They want two high readings. I only see one in the clinic with a top number over 140 this year, plus the home and pharmacy ones. Not sure that is enough. Asked the nurse whether there are others.",
+    "type": "billing_note"
+  }
+]

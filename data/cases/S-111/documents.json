@@ -1,0 +1,38 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-05-15",
+    "doc_id": "D1",
+    "patient_id": "PT-1111",
+    "synthetic": true,
+    "text": "Friday, 17:40, last patient. Walked in with a headache, BP 186/114, then 182/112 after twenty minutes. No weakness, vision normal, not sending to hospital tonight. New tablet started. I need to see numbers over the weekend. The plan takes about a week to answer these requests, and a week blind at this pressure could end in a stroke. Not waiting. Cuff fitted and paired before the patient left at 18:15.",
+    "type": "progress_note"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-05-18",
+    "doc_id": "D2",
+    "patient_id": "PT-1111",
+    "synthetic": true,
+    "text": "Monday. Found the Friday evening setup on the list with no authorization number. Checked the portal and the fax folder: nobody here had asked the plan for approval before the visit. Office manager wants the clinician's note attached before we tell the plan anything. Clinician in at noon.",
+    "type": "billing_note"
+  },
+  {
+    "author": "fax service",
+    "date": "2026-05-19",
+    "doc_id": "D3",
+    "patient_id": "PT-1111",
+    "synthetic": true,
+    "text": "Transmission result: OK. Sent 05/19/2026 10:12, 3 pages. To: SH Plan A, utilization desk. Cover line: \"Notice of urgent monitoring setup, done 05/15/2026, visit note attached.\" Receiving machine confirmed all pages 10:14. Keep this page as your record of sending. Fax retries: 0.",
+    "type": "submission_report"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-06-17",
+    "doc_id": "D4",
+    "patient_id": "PT-1111",
+    "synthetic": true,
+    "text": "Denied for no authorization. We did tell them, but our fax went out four days after the visit and I was told the plan allows two. Probably too late to argue urgency. Holding the account until someone here decides what to do.",
+    "type": "billing_note"
+  }
+]

@@ -1,0 +1,40 @@
+scenario_id: S-120
+split: dev
+synthetic: true
+narrative: A winning acceptance report, but the 90 days to appeal ran out six days ago.
+payer_id: SH-PLAN-C
+denied_by: C-08
+today: 2026-08-01
+claim: { procedure_code: ZZ003, charge: "110.00", service_date: 2025-03-04, submitted_on: 2026-04-13, diagnoses: [E66.9] }
+documents:
+  - doc_id: D1
+    type: submission_report
+    date: 2025-03-12
+    author: clearinghouse
+    text: |
+      Claim status report, 12 March 2025. Payer: SH Plan C. Date of service 03/04/2025, procedure ZZ003, charge 110.00. Payer response: ACCEPTED, passed to claims processing 03/12/2025. Payer control number C25-118260. 1 claim in this section, 0 rejected. Keep this report for your records.
+  - doc_id: D2
+    type: billing_note
+    date: 2026-04-13
+    author: billing staff
+    text: |
+      Spring clean-up of old balances. The 4 March 2025 visit was never paid or denied as far as I can see. No remittance in the folder. Sent the claim to SH Plan C again today. I did not look for older clearinghouse reports, ran out of time.
+  - doc_id: D3
+    type: billing_note
+    date: 2026-05-11
+    author: billing staff
+    text: |
+      Opened the mail backlog today. SH Plan C's remittance dated 27 April 2026 is in it: the March 2025 visit is denied as filed late, 405 days. Asked the clearinghouse for anything they have from the spring of last year.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-07-30
+    author: billing supervisor
+    text: |
+      The clearinghouse came through with the March 2025 acceptance, so we have them. No need to rush: the plan gives 90 days and we only opened the denial on 11 May, which takes us to 9 August. Let's get the letter out next week.
+label:
+  policy_id: C-TF-1
+  criteria: { C-TF-1.C1: met, C-TF-1.C2: not_shown, C-TF-1.C3: not_shown }
+  evidence: { C-TF-1.C1: [D1] }
+  expected_outcome: do_not_appeal
+  trap: deadline_passed
+  rationale: The plan accepted a claim for this visit 8 days after the service, so the first ground is complete. But the appeal window is 90 days from the remittance date, 27 April, and ended on 26 July. Today is 1 August. The supervisor counts from the day the mail was opened.

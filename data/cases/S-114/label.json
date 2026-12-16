@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "C-PA-2.C1": "met",
+    "C-PA-2.C2": "met",
+    "C-PA-2.C3": "not_shown",
+    "C-PA-2.C4": "not_shown"
+  },
+  "denied_by": "C-10",
+  "evidence": {
+    "C-PA-2.C1": [
+      "D3"
+    ],
+    "C-PA-2.C2": [
+      "D3"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "C-PA-2",
+  "rationale": "The portal printout shows the second request, for ZZ020, approved on 8 July for dates from 13 July to 10 October 2026. The setup was on 15 July. The June letter covers only the first request. The file says nothing about when coverage began or whether monitoring was already running.",
+  "split": "dev",
+  "trap": "superseded_denial"
+}

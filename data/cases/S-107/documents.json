@@ -1,0 +1,47 @@
+[
+  {
+    "author": "care coordinator",
+    "date": "2026-04-02",
+    "doc_id": "D1",
+    "patient_id": "PT-1107",
+    "synthetic": true,
+    "text": "New patient packet, filled in on paper in the waiting room 4/2/2026. Reason for visit: \"flat since the winter, can't get going.\" PHQ-9 added up by hand: 8. GAD-7 left blank, patient ran out of time. Sleep about 5 hours. No current medicines. Prefers late afternoon slots because of the school run. Packet passed to the clinician the same day.",
+    "type": "intake_form"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-05-26",
+    "doc_id": "D2",
+    "patient_id": "PT-1107",
+    "synthetic": true,
+    "text": "Third visit. Things have slid since April: up at 4 most mornings, stopped cooking, tearful in the car. Repeated the PHQ-9 in the room, total 16, double what it was at intake. This is a depressive disorder and I have told the patient so. Wrote up the plan for weekly sessions this evening; will go over it together next time before I put my name to it.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-05-26",
+    "doc_id": "D3",
+    "patient_id": "PT-1107",
+    "synthetic": true,
+    "text": "Problem: depressive disorder. Aims: get up by 7 on weekdays, cook twice a week, one outing with a friend each fortnight. Method: weekly 45-minute sessions through August, then review. Status on 26 May: DRAFT, not signed.\nAddendum, 4 June 2026: gone through with the patient, no changes wanted. Signed electronically by the treating clinician, 4 June 2026, 17:12.",
+    "type": "treatment_plan"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-06-18",
+    "doc_id": "D4",
+    "patient_id": "PT-1107",
+    "synthetic": true,
+    "text": "16:00 to 16:47. Cooked once this week and was pleased about it. Mornings still hard. Worked on a small-steps list and on what to do when the first step doesn't happen. Did not repeat the questionnaire, too much to cover; will do it in July. Carry on weekly.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-07-14",
+    "doc_id": "D5",
+    "patient_id": "PT-1107",
+    "synthetic": true,
+    "text": "18 June visit came back as not medically necessary. The plan only looks at scores from the last two weeks before a visit, and ours is from the Tuesday after the long weekend in May, so it's out. The other one in the chart is an 8. I don't see what we would send them.",
+    "type": "billing_note"
+  }
+]

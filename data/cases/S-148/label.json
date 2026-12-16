@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "B-PA-1.C1": "not_shown",
+    "B-PA-1.C2": "not_shown",
+    "B-PA-1.C3": "met",
+    "B-PA-1.C4": "not_met"
+  },
+  "denied_by": "B-09",
+  "evidence": {
+    "B-PA-1.C3": [
+      "D4"
+    ],
+    "B-PA-1.C4": [
+      "D4"
+    ]
+  },
+  "expected_outcome": "needs_evidence",
+  "policy_id": "B-PA-1",
+  "rationale": "The portal record says a decision letter was mailed on 22 May but not what it decided. The summary turns that into an approval. The approval letter in the file belongs to another patient. The plan can send a copy of the letter. On the 15 May call the plan said that this service did need authorization, so the wrong-information ground fails.",
+  "split": "dev",
+  "trap": "confident_summary_wrong"
+}

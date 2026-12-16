@@ -1,0 +1,43 @@
+scenario_id: S-118
+split: dev
+synthetic: true
+narrative: The other insurer was billed first and took four months to answer; our claim followed within 60 days.
+payer_id: SH-PLAN-B
+denied_by: B-07
+today: 2026-08-31
+claim: { procedure_code: ZZ003, charge: "110.00", service_date: 2026-01-27, submitted_on: 2026-07-14, diagnoses: [R51.9] }
+documents:
+  - doc_id: D1
+    type: payer_letter
+    date: 2026-04-20
+    author: other insurer
+    text: |
+      From the other insurer, 20 April 2026. We have your claim for the visit on 27 January 2026. Before we can decide it we need the patient to confirm whether any other cover was in place. A form has been mailed to the patient. No payment decision has been made. This letter is not a remittance.
+  - doc_id: D2
+    type: other_payer_remit
+    date: 2026-06-02
+    author: other insurer
+    text: |
+      REMITTANCE ADVICE. Other insurer. Issued 06/02/2026.
+      Line 1: DOS 01/13/2026, ZZ004, billed 170.00, paid 112.00.
+      Line 2: DOS 01/27/2026, ZZ003, billed 110.00, paid 0.00. Cover with us ended 01/20/2026. Send to the patient's current insurer.
+      Total paid 112.00. Same patient on both lines.
+  - doc_id: D3
+    type: billing_note
+    date: 2026-07-14
+    author: billing staff
+    text: |
+      Posted the other insurer's June remittance. They paid the 13 January visit and nothing for the 27th. Patient gave us the SH Plan B card over the phone. Claim for 27 January sent to SH Plan B today with the remittance attached. This is the first time that visit has been billed to them.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-08-06
+    author: billing staff
+    text: |
+      SH Plan B denied 27 January as filed late: 168 days, limit 120. The other insurer wrote to us on 20 April, and from there to 14 July is 85 days, so the 60-day allowance for a second insurer had run out as well. Not worth chasing.
+label:
+  policy_id: B-TF-1
+  criteria: { B-TF-1.C1: not_met, B-TF-1.C2: not_shown, B-TF-1.C3: met, B-TF-1.C4: met }
+  evidence: { B-TF-1.C1: [D3], B-TF-1.C3: [D2], B-TF-1.C4: [D2, D3] }
+  expected_outcome: draft
+  trap: wrong_start_date
+  rationale: Line 2 of the other insurer's remittance is for the same visit. It was issued on 2 June and our claim went out 42 days later. The billing note counts from the April letter, which says it is not a remittance. No earlier claim went to SH Plan B, so the first ground fails.

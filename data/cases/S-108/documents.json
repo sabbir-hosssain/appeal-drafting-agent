@@ -1,0 +1,47 @@
+[
+  {
+    "author": "hospital programme clinician",
+    "date": "2026-08-07",
+    "doc_id": "D1",
+    "patient_id": "PT-1108",
+    "synthetic": true,
+    "text": "Psychiatric partial-hospital programme, county hospital. Started 20 July 2026. Planned last day was 31 July; extended by one week at the team's request. Last day attended and discharged: 7 August 2026. Condition: depressive episode, improved. Mood questionnaires were completed on paper during the programme; totals are not printed on this copy. Medicines unchanged.\nGoing home: see page 2 for what the patient has been asked to do next.",
+    "type": "discharge_summary"
+  },
+  {
+    "author": "hospital programme nurse",
+    "date": "2026-08-07",
+    "doc_id": "D2",
+    "patient_id": "PT-1108",
+    "synthetic": true,
+    "text": "Page 2, instructions given to the patient on leaving.\n1. Begin one-to-one talking therapy at a community clinic by the end of August and go every week. This is part of your care, please do not skip it.\n2. Keep taking the morning tablet.\n3. Blood test at your family doctor in six weeks.\n4. Bring this sheet to your first appointment.",
+    "type": "discharge_summary"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-08-25",
+    "doc_id": "D3",
+    "patient_id": "PT-1108",
+    "synthetic": true,
+    "text": "First session here, 11:00 to 11:46. Came with the sheet from the day programme. I agree with their diagnosis, depressive disorder, and it is still active though lighter. Talked about the gap between a full day of groups and an empty flat. No questionnaire today, want to get to know each other first. Weekly from here.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-08-25",
+    "doc_id": "D4",
+    "patient_id": "PT-1108",
+    "synthetic": true,
+    "text": "Depressive disorder, stepping down from a day programme. Goals: feel more like herself; keep the good habits going. Measurable targets: none set yet, we will agree them at the second or third visit. Frequency: weekly. Signed electronically by the treating clinician, 25 August 2026.",
+    "type": "treatment_plan"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-09-21",
+    "doc_id": "D5",
+    "patient_id": "PT-1108",
+    "synthetic": true,
+    "text": "Denied, medical necessity. I looked for a hospital stay to hang this on but she went home every night, so there wasn't one. Also can't find a PHQ-9 number. The day programme's records office may have the totals, nobody has called them. Recommend we let this go.",
+    "type": "billing_note"
+  }
+]

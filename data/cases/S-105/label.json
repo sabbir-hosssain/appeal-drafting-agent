@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "B-TF-1.C1": "met",
+    "B-TF-1.C2": "met",
+    "B-TF-1.C3": "not_shown",
+    "B-TF-1.C4": "not_shown"
+  },
+  "denied_by": "B-07",
+  "evidence": {
+    "B-TF-1.C1": [
+      "D1"
+    ],
+    "B-TF-1.C2": [
+      "D1",
+      "D2"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "B-TF-1",
+  "rationale": "The plan received the first claim on 14 May, 101 days after the service. Plan B counts a rejected claim, and the correction followed 21 days later. The billing note gives up too early.",
+  "split": "dev",
+  "trap": "misleading_note"
+}

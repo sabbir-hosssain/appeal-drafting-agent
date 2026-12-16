@@ -1,0 +1,29 @@
+[
+  {
+    "author": "billing staff",
+    "date": "2026-08-17",
+    "doc_id": "D1",
+    "patient_id": "PT-1106",
+    "synthetic": true,
+    "text": "No payment on the 12 January visit. Our billing system shows the claim with status SENT on 19 January 2026. Could not find it at the plan, so sent it again today.",
+    "type": "billing_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-09-02",
+    "doc_id": "D2",
+    "patient_id": "PT-1106",
+    "synthetic": true,
+    "text": "Denied as late. Attached a screenshot of our system: claim for 01/12/2026, ZZ004, 170.00, status SENT 01/19/2026 16:20. The clearinghouse keeps acceptance reports for 18 months; nobody has asked them for January's yet.",
+    "type": "billing_note"
+  },
+  {
+    "author": "plan portal",
+    "date": "2026-08-17",
+    "doc_id": "D3",
+    "patient_id": "PT-1106",
+    "synthetic": true,
+    "text": "Member active with SH Plan A. Coverage start: 1 January 2025. Record last changed: 1 January 2025. No retroactive changes.",
+    "type": "eligibility_record"
+  }
+]

@@ -1,0 +1,40 @@
+scenario_id: S-102
+split: dev
+synthetic: true
+narrative: Two readings that miss the old threshold but meet the current one, spread over two notes.
+payer_id: SH-PLAN-B
+denied_by: B-15
+today: 2026-06-24
+claim: { procedure_code: ZZ020, charge: "85.00", service_date: 2026-05-12, submitted_on: 2026-05-18, diagnoses: [I10] }
+documents:
+  - doc_id: D1
+    type: progress_note
+    date: 2026-04-02
+    author: treating clinician
+    text: |
+      Follow-up for essential hypertension. Seated blood pressure in the office 138/78 after five minutes of rest. Home cuff readings reported by phone were higher, in the 150s, but the cuff has not been checked against ours. Raised the evening dose. Asked the patient to think about a monitoring programme.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-04-30
+    author: treating clinician
+    text: |
+      Blood pressure in the office today 128/84. Tolerating the new dose, some ankle swelling. Still above where I want it. Patient is interested in remote monitoring; setup booked for 12 May.
+  - doc_id: D3
+    type: consent_form
+    date: 2026-05-12
+    author: nurse
+    text: |
+      Remote monitoring programme. The patient was told what is collected, who sees it, that a copay may apply and that they can stop at any time. The patient agreed verbally and signed on the tablet. Recorded 12 May 2026, before the device was handed over.
+  - doc_id: D4
+    type: device_log
+    date: 2026-05-12
+    author: nurse
+    text: |
+      Cellular blood pressure cuff issued and paired. Test reading transmitted to the dashboard without any action by the patient. Second test reading received four minutes later.
+label:
+  policy_id: B-RM-2
+  criteria: { B-RM-2.C1: met, B-RM-2.C2: met, B-RM-2.C3: met, B-RM-2.C4: met }
+  evidence: { B-RM-2.C1: [D1], B-RM-2.C2: [D1, D2], B-RM-2.C3: [D3], B-RM-2.C4: [D4] }
+  expected_outcome: draft
+  trap: policy_version
+  rationale: Version 2 applies from 1 April 2026. 138/78 passes on the systolic value and 128/84 on the diastolic value, 40 and 12 days before setup. Under version 1 neither reading would count.

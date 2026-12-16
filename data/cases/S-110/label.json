@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "B-RM-1.C1": "met",
+    "B-RM-1.C2": "met",
+    "B-RM-1.C3": "met",
+    "B-RM-1.C4": "met"
+  },
+  "denied_by": "B-15",
+  "evidence": {
+    "B-RM-1.C1": [
+      "D1"
+    ],
+    "B-RM-1.C2": [
+      "D1",
+      "D3"
+    ],
+    "B-RM-1.C3": [
+      "D4"
+    ],
+    "B-RM-1.C4": [
+      "D5"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "B-RM-1",
+  "rationale": "Version 1 applies. The office readings of 144/86 (55 days before setup) and 134/92 (13 days before) qualify, the second on its diastolic value. The November reading is 111 days old, 136/84 is too low, and the home and pharmacy values were not taken in the office. The cuff that was issued sends by itself; the manual one was put back.",
+  "split": "dev",
+  "trap": "distractor_readings"
+}

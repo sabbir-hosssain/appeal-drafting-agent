@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "B-TF-1.C1": "not_met",
+    "B-TF-1.C2": "not_shown",
+    "B-TF-1.C3": "met",
+    "B-TF-1.C4": "met"
+  },
+  "denied_by": "B-07",
+  "evidence": {
+    "B-TF-1.C1": [
+      "D3"
+    ],
+    "B-TF-1.C3": [
+      "D2"
+    ],
+    "B-TF-1.C4": [
+      "D2",
+      "D3"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "B-TF-1",
+  "rationale": "Line 2 of the other insurer's remittance is for the same visit. It was issued on 2 June and our claim went out 42 days later. The billing note counts from the April letter, which says it is not a remittance. No earlier claim went to SH Plan B, so the first ground fails.",
+  "split": "dev",
+  "trap": "wrong_start_date"
+}

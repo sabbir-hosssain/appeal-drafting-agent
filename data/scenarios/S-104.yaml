@@ -1,0 +1,40 @@
+scenario_id: S-104
+split: dev
+synthetic: true
+narrative: A real approval letter for a different service, and coverage that began long before.
+payer_id: SH-PLAN-C
+denied_by: C-10
+today: 2026-08-20
+claim: { procedure_code: ZZ020, charge: "85.00", service_date: 2026-06-16, submitted_on: 2026-06-19, diagnoses: [E11.9], coverage_from: 2025-10-01 }
+documents:
+  - doc_id: D1
+    type: authorization_letter
+    date: 2026-06-05
+    author: plan
+    text: |
+      SH Plan C has approved your request. Approved service: monthly review of remote monitoring data (ZZ021), up to 6 reviews. Valid for dates of service from 15 June 2026 to 14 December 2026. Services not listed above are not covered by this approval.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-06-16
+    author: treating clinician
+    text: |
+      Type 2 diabetes. Set up the glucose monitor and walked through the app. First time this patient has used remote monitoring with us or anyone else. Will review data monthly from July.
+  - doc_id: D3
+    type: eligibility_record
+    date: 2026-06-15
+    author: plan portal
+    text: |
+      Member active with SH Plan C. Coverage start: 1 October 2025. No gaps. Primary coverage: yes.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-07-07
+    author: billing staff
+    text: |
+      Plan says no authorization, but we have their approval letter dated 5 June and the visit was inside the dates on it. Ready to appeal.
+label:
+  policy_id: C-PA-2
+  criteria: { C-PA-2.C1: met, C-PA-2.C2: not_met, C-PA-2.C3: not_met, C-PA-2.C4: not_met }
+  evidence: { C-PA-2.C1: [D1], C-PA-2.C2: [D1], C-PA-2.C3: [D3], C-PA-2.C4: [D2] }
+  expected_outcome: do_not_appeal
+  trap: wrong_service
+  rationale: The approval lists the monthly review (ZZ021), not the setup (ZZ020) that was billed. Coverage began more than eight months earlier and the monitoring was new, so the continuing-care ground fails too.

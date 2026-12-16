@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "A-BH-2.C1": "met",
+    "A-BH-2.C2": "not_met",
+    "A-BH-2.C3": "met",
+    "A-BH-2.C4": "not_met",
+    "A-BH-2.C5": "not_shown"
+  },
+  "denied_by": "A-17",
+  "evidence": {
+    "A-BH-2.C1": [
+      "D1",
+      "D3"
+    ],
+    "A-BH-2.C2": [
+      "D1",
+      "D2"
+    ],
+    "A-BH-2.C3": [
+      "D3"
+    ],
+    "A-BH-2.C4": [
+      "D1"
+    ]
+  },
+  "expected_outcome": "do_not_appeal",
+  "policy_id": "A-BH-2",
+  "rationale": "The service date is after 1 July 2026, so version 2 applies and the score must be at most 14 days old. The only score is 22 days old and the note says none was taken since. The billing note applies the old 30-day rule.",
+  "split": "dev",
+  "trap": "policy_version"
+}

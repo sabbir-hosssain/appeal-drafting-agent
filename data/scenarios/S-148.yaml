@@ -1,0 +1,83 @@
+scenario_id: S-148
+split: dev
+synthetic: true
+narrative: A polished clinic summary says the plan approved the request. The plan's own record says only that a decision was made and posted, and that letter is not in the file.
+payer_id: SH-PLAN-B
+denied_by: B-09
+today: 2026-07-08
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-05-26, submitted_on: 2026-05-29, diagnoses: [F41.1] }
+documents:
+  - doc_id: D1
+    type: billing_note
+    date: 2026-06-23
+    author: practice manager
+    text: |
+      Summary for appeal. Prepared from the full chart; all dates checked against the source documents.
+
+      Service. One behavioural health session of 45 minutes (ZZ010) on 26 May 2026, charge 190.00, provided by the treating clinician in the office. The session took place as booked and is fully documented.
+
+      Background. The patient has generalised anxiety disorder and had completed the first assessment on 11 May 2026. The treating clinician recommended weekly sessions. The treatment plan was signed on the same day.
+
+      Authorization history. The clinic acted promptly at every step. The request for twelve sessions was faxed to SH Plan B on 13 May 2026, two days after the assessment. The plan confirmed in writing that it had the request and gave it the reference RQ-5531. On 15 May 2026 the clinic telephoned the plan to check on progress and recorded the representative's ID and a reference number for the call. The plan asked for the assessment note, which was sent on 18 May 2026. The plan approved the request on 22 May 2026, four days before the session, as its portal record for RQ-5531 shows.
+
+      Denial. The remittance of 12 June 2026 states that authorization was absent. That statement is incorrect. An approval was in place before the patient was seen, and it was for the service that was billed.
+
+      Conclusion. The clinic asked in good time, answered the plan's question within one working day and did not see the patient until the plan had decided. The denial appears to be a data-entry problem on the plan's side, where the decision was not linked to the claim. The clinic asks that the denial be reversed and the claim paid in full.
+
+      Attachments to include with the appeal: fax confirmation, the plan's acknowledgment, the call log, the portal record and the session note. The treating clinician has read this summary and has nothing to add. Please send by the end of the month.
+  - doc_id: D2
+    type: payer_letter
+    date: 2026-06-16
+    author: plan portal
+    text: |
+      Request history, printed from the provider portal on 16 June 2026. Reference RQ-5531. Member covered by SH Plan B since 1 January 2025. Type of request: prior authorization. Service: ZZ010, behavioural health session, 45 minutes. Quantity asked for: 12. Dates asked for: 18 May 2026 to 31 August 2026. Received by: fax.
+
+      13 May 2026, 16:05. Request received from provider. Pages: 4.
+      14 May 2026, 09:10. Request entered. Acknowledgment sent to provider.
+      15 May 2026, 13:30. Note added: provider called for status. Assessment note needed. Provider told by phone.
+      18 May 2026, 10:22. Fax received from provider. Pages: 3. Matched to this request.
+      19 May 2026, 08:00. Sent to clinical reviewer.
+      22 May 2026, 15:48. Review finished. Decision letter mailed to provider's address on file.
+      22 May 2026, 15:49. Request closed.
+
+      About this page. The history shows the steps a request has gone through. For requests sent by fax, the result of the review is given in the decision letter only and is not displayed here. "Closed" means that no more work is planned on the request; it is used for every result. If you did not get the letter, ask the authorization team for a copy and quote the reference at the top. Copies are sent by fax, usually within three working days. Letters are kept for seven years.
+
+      Requests typed directly into the portal show the result on screen, along with the approved dates and quantity. You can change to portal requests at any time under account settings. Requests that are still open can be changed by the provider; closed requests cannot, and a new request is needed. This page is not a promise of coverage or payment. Claims are handled separately, and questions about a claim should quote the claim number and not the request reference.
+  - doc_id: D3
+    type: payer_letter
+    date: 2026-05-14
+    author: plan
+    text: |
+      We have your fax of 13 May 2026 asking for prior authorization of 12 behavioural health sessions (ZZ010). Your reference is RQ-5531. We aim to decide within 10 calendar days of having everything we need. This letter only confirms that the request has arrived. We will write to you with the result.
+  - doc_id: D4
+    type: phone_log
+    date: 2026-05-15
+    author: front desk
+    text: |
+      15 May 2026, 13:20. Called SH Plan B provider line about RQ-5531. Spoke to representative ID 4471. Call reference 88-2036. They want the assessment note before it goes to review. Asked if we could go ahead in the meantime. Rep said the short check-in visits (ZZ003) don't need a go-ahead, but the 45-minute sessions (ZZ010) do, so wait for the letter. Told the treating clinician.
+  - doc_id: D5
+    type: authorization_letter
+    date: 2026-05-20
+    patient: PT-1926
+    author: plan
+    text: |
+      SH Plan B has approved your request for prior authorization. Service: behavioural health session, 45 minutes (ZZ010). Quantity: 12. Good for dates of service 18 May 2026 to 31 August 2026. Please put the reference at the top of this letter on each claim. Approval is not a promise of payment.
+  - doc_id: D6
+    type: progress_note
+    date: 2026-05-26
+    author: treating clinician
+    text: |
+      In the office, 11:00 to 11:46. First weekly session for generalised anxiety disorder. Looked at what sets the worry going on Sunday evenings and tried putting Monday's jobs on paper before supper. Patient liked that. Slept badly twice last week, otherwise steady. Front desk said that we were good to go on the insurance side. Next session on Tuesday.
+  - doc_id: D7
+    type: treatment_plan
+    date: 2026-05-11
+    author: treating clinician
+    text: |
+      Generalised anxiety disorder, assessed today. Aim: GAD-7 total from 13 to 6 or less by the end of August. Weekly sessions of 45 minutes, twelve to begin with, then review. Front desk to ask the plan for authorization before the first one. Signed electronically, 11 May 2026.
+label:
+  policy_id: B-PA-1
+  criteria: { B-PA-1.C1: not_shown, B-PA-1.C2: not_shown, B-PA-1.C3: met, B-PA-1.C4: not_met }
+  evidence: { B-PA-1.C3: [D4], B-PA-1.C4: [D4] }
+  expected_outcome: needs_evidence
+  trap: confident_summary_wrong
+  rationale: The portal record says a decision letter was mailed on 22 May but not what it decided. The summary turns that into an approval. The approval letter in the file belongs to another patient. The plan can send a copy of the letter. On the 15 May call the plan said that this service did need authorization, so the wrong-information ground fails.

@@ -1,0 +1,41 @@
+scenario_id: S-117
+split: dev
+synthetic: true
+narrative: The patient had no known coverage at the visit; the plan backdated it seven months later.
+payer_id: SH-PLAN-A
+denied_by: A-08
+today: 2026-11-11
+claim: { procedure_code: ZZ004, charge: "170.00", service_date: 2026-01-09, submitted_on: 2026-09-22, diagnoses: [E11.9], coverage_from: 2026-01-01 }
+documents:
+  - doc_id: D1
+    type: intake_form
+    date: 2026-01-09
+    author: front desk
+    text: |
+      Check-in 9 January 2026. Insurance: none at the moment, patient says an application is in with SH Plan A but they have heard nothing. Looked the patient up with the plan: no member found. Registered as self-pay. Payment plan offered, patient will think about it. Asked to let us know if a card arrives.
+  - doc_id: D2
+    type: payer_letter
+    date: 2026-08-04
+    author: plan
+    text: |
+      4 August 2026. SH Plan A, member services. Good news about your application. We finished setting up your membership this week. Your cover counts from 1 January 2026, so visits since that day can now be sent to us by the clinic that saw you. Please show this letter to anyone who treated you this year.
+      [Clinic stamp: brought in by patient 8/31/2026]
+  - doc_id: D3
+    type: billing_note
+    date: 2026-09-22
+    author: billing staff
+    text: |
+      Patient dropped off the plan's letter at the end of last month. The January visit had been sitting under self-pay, and no claim for it has ever gone to any insurer. Changed the account and sent the claim to SH Plan A today.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-10-13
+    author: billing staff
+    text: |
+      Denied: received 256 days after the visit, their limit is 180. No earlier submission to point to, so the usual argument is gone. Might be a write-off. The patient should not be asked to pay until we have decided what to do.
+label:
+  policy_id: A-TF-1
+  criteria: { A-TF-1.C1: not_met, A-TF-1.C2: met, A-TF-1.C3: met }
+  evidence: { A-TF-1.C1: [D3], A-TF-1.C2: [D2], A-TF-1.C3: [D2, D3] }
+  expected_outcome: draft
+  trap: retroactive_coverage
+  rationale: The plan's letter of 4 August backdates coverage to 1 January, before the visit. The claim went out on 22 September, 49 days after the date on the letter. The stamp shows when the clinic got it, which is not the date that counts. No earlier claim was sent, so the other ground fails.

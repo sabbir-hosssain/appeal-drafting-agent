@@ -1,0 +1,38 @@
+[
+  {
+    "author": "care coordinator",
+    "date": "2026-02-24",
+    "doc_id": "D1",
+    "patient_id": "PT-1109",
+    "synthetic": true,
+    "text": "Worry most days, worse on Sunday evenings. Agreed with the clinician to begin with the lightest option: the guided self-help course, one short check-in with a coach each week, no therapist sessions. First check-in done today, 24 Feb. Workbook handed over. If it isn't enough we move up to individual sessions.",
+    "type": "progress_note"
+  },
+  {
+    "author": "self-help coach",
+    "date": "2026-04-14",
+    "doc_id": "D2",
+    "patient_id": "PT-1109",
+    "synthetic": true,
+    "text": "Eighth and last weekly check-in. Patient did not miss any and finished the workbook. Says the exercises are fine on paper but fall apart once the worry starts. No real change since February. We both think self-help has run its course. Passed to the treating clinician for one-to-one sessions, first slot is next Tuesday.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-04-21",
+    "doc_id": "D3",
+    "patient_id": "PT-1109",
+    "synthetic": true,
+    "text": "In person. Start 14:05. Stop: (blank)\nGeneralised anxiety disorder. In the last month handed back two projects to her manager because she kept rechecking them past midnight, and skipped her sister's wedding rather than face the drive. Practised putting off the checking by ten minutes. Good engagement. Homework: one email a day sent without rereading. Back in one week.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-05-19",
+    "doc_id": "D4",
+    "patient_id": "PT-1109",
+    "synthetic": true,
+    "text": "Denied. The calendar has a 45-minute slot that afternoon, 14:00 to 14:45, so I think we are covered on length. The calendar only shows what was booked. The clinician is away until July and hasn't been asked when the session finished; the room sign-out sheet for April is in storage.",
+    "type": "billing_note"
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "B-RM-2.C1": "met",
+    "B-RM-2.C2": "met",
+    "B-RM-2.C3": "met",
+    "B-RM-2.C4": "met"
+  },
+  "denied_by": "B-15",
+  "evidence": {
+    "B-RM-2.C1": [
+      "D2",
+      "D3"
+    ],
+    "B-RM-2.C2": [
+      "D2",
+      "D3"
+    ],
+    "B-RM-2.C3": [
+      "D6"
+    ],
+    "B-RM-2.C4": [
+      "D7"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "B-RM-2",
+  "rationale": "The patient agreed again at 09:25 on the setup date and the nurse wrote it down before opening the equipment; the policy does not ask for a signature. The office readings of 134/78 on 20 March (day 60) and 126/82 on 5 May (day 14) both count, one on the top number and one on the bottom. The 17 March reading is 63 days old. The cuff that was issued sends readings by itself.",
+  "split": "dev",
+  "trap": "consent_regiven"
+}

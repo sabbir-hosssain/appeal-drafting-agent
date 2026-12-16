@@ -1,0 +1,38 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-07-20",
+    "doc_id": "D1",
+    "patient_id": "PT-1101",
+    "synthetic": true,
+    "text": "Session by video, 10:00 to 10:46. Generalised anxiety disorder, followed since March. Patient describes tension and poor sleep during a busy stretch at work. Worked on breathing and on scheduling worry time. Continued the plan of 22 June without changes. No questionnaire today; the last one was the GAD-7 on 28 June. No hospital care of any kind since we started. Next session in two weeks.",
+    "type": "progress_note"
+  },
+  {
+    "author": "care coordinator",
+    "date": "2026-06-28",
+    "doc_id": "D2",
+    "patient_id": "PT-1101",
+    "synthetic": true,
+    "text": "Questionnaires completed online by the patient on 28 June 2026 ahead of the July schedule. GAD-7 total: 14. PHQ-9 total: 8. Forwarded to the treating clinician for review.",
+    "type": "intake_form"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-06-22",
+    "doc_id": "D3",
+    "patient_id": "PT-1101",
+    "synthetic": true,
+    "text": "Diagnosis: generalised anxiety disorder. Goal 1: lower the GAD-7 total to 7 or less within 12 weeks. Goal 2: sleep at least 6 hours on 5 nights a week. Method: weekly, then fortnightly, 45-minute sessions. Signed electronically by the treating clinician on 22 June 2026.",
+    "type": "treatment_plan"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-08-11",
+    "doc_id": "D4",
+    "patient_id": "PT-1101",
+    "synthetic": true,
+    "text": "Denied as not medically necessary. GAD-7 of 14 on file is above the plan's cut-off of 10 and within 30 days of the visit. Looks like an easy appeal.",
+    "type": "billing_note"
+  }
+]

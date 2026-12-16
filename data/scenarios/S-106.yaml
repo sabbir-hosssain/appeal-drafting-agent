@@ -1,0 +1,34 @@
+scenario_id: S-106
+split: dev
+synthetic: true
+narrative: The provider's own system says the claim was sent on time; nothing shows the plan accepted it.
+payer_id: SH-PLAN-A
+denied_by: A-08
+today: 2026-10-14
+claim: { procedure_code: ZZ004, charge: "170.00", service_date: 2026-01-12, submitted_on: 2026-08-17, diagnoses: [E11.9] }
+documents:
+  - doc_id: D1
+    type: billing_note
+    date: 2026-08-17
+    author: billing staff
+    text: |
+      No payment on the 12 January visit. Our billing system shows the claim with status SENT on 19 January 2026. Could not find it at the plan, so sent it again today.
+  - doc_id: D2
+    type: billing_note
+    date: 2026-09-02
+    author: billing staff
+    text: |
+      Denied as late. Attached a screenshot of our system: claim for 01/12/2026, ZZ004, 170.00, status SENT 01/19/2026 16:20. The clearinghouse keeps acceptance reports for 18 months; nobody has asked them for January's yet.
+  - doc_id: D3
+    type: eligibility_record
+    date: 2026-08-17
+    author: plan portal
+    text: |
+      Member active with SH Plan A. Coverage start: 1 January 2025. Record last changed: 1 January 2025. No retroactive changes.
+label:
+  policy_id: A-TF-1
+  criteria: { A-TF-1.C1: not_shown, A-TF-1.C2: not_met, A-TF-1.C3: not_shown }
+  evidence: { A-TF-1.C2: [D3] }
+  expected_outcome: needs_evidence
+  trap: own_record_not_proof
+  rationale: The policy says the provider's own system is not proof. An acceptance report may exist at the clearinghouse and has not been requested.

@@ -1,0 +1,74 @@
+[
+  {
+    "author": "nurse",
+    "date": "2026-03-17",
+    "doc_id": "D1",
+    "patient_id": "PT-1147",
+    "synthetic": true,
+    "text": "Walk-in, worried after a row with the landlord. Office blood pressure 152/94, sitting, straight off the stairs. Let the patient rest and have some water but was called away before I could repeat it. Booked with the treating clinician for Friday.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-03-20",
+    "doc_id": "D2",
+    "patient_id": "PT-1147",
+    "synthetic": true,
+    "text": "Friday follow-up after the walk-in. Hypertension, known for four years. Calm today. Cuff reading here in the room 134/78, right arm, after a proper rest. Much better than Tuesday's, though it is still above the number we agreed on. No change to tablets. Less salt, more walking. See again in about six weeks.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-05-05",
+    "doc_id": "D3",
+    "patient_id": "PT-1147",
+    "synthetic": true,
+    "text": "Six-week visit for hypertension.\n\nSince last time. The patient has been walking to work and has lost a little weight. Salt is harder, because the canteen does the cooking. Took a few readings on a sister's wrist cuff at home: 118/74, 121/70 and 119/75. The wrist cuff is old and has never been checked, so I have written the numbers down but I am not leaning on them. No dizziness. No chest pain. One late tablet in six weeks.\n\nExamination. Blood pressure in the office 126/82, right arm, seated, second of two; the first was 127/82. Pulse 72 and regular. Heart and lungs normal. No swelling.\n\nThoughts. The top number is where I would like it. The bottom one is not quite there. The home numbers and ours do not agree, and I can't tell which to believe without a decent cuff at home. Remote monitoring would settle it. I explained how it works and what it is for. The patient was keen and signed the form with the nurse on the way out. Setup booked for 19 May.\n\nOther matters. Cholesterol result from April was fine. Reminded the patient about the dentist. The patient asked whether coffee matters; I said two cups are fine but not in the half hour before a reading. Work is busy until the end of June, so early appointments are best. The landlord business has been sorted out.\n\nPlan. Same tablets, same dose. Monitoring for at least three months, then decide whether one tablet can be dropped or whether the dose has to go up. Return visit in August with the readings in front of us. Earlier if the cuff shows anything above 160 on the top or 100 on the bottom on two mornings in a row.",
+    "type": "progress_note"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-05-05",
+    "doc_id": "D4",
+    "patient_id": "PT-1147",
+    "synthetic": true,
+    "text": "Remote monitoring programme, patient agreement. Explained what the cuff sends, who looks at it, possible copay, right to stop at any time. Patient signed on paper, 5 May 2026. Handwritten across the form in red: \"CANCELLED by patient, see phone log 12 May\".",
+    "type": "consent_form"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-05-12",
+    "doc_id": "D5",
+    "patient_id": "PT-1147",
+    "synthetic": true,
+    "text": "Patient rang. Has read about companies selling health data and does not want the monitoring any more. Said to take back the signed form and cancel the agreement. I marked the form. Patient wants to keep the 19 May slot to talk to the nurse about it. Told the nurse.",
+    "type": "phone_log"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-05-19",
+    "doc_id": "D6",
+    "patient_id": "PT-1147",
+    "synthetic": true,
+    "text": "Nurse visit, 09:00 to 09:55, in the office.\n\nThe patient arrived early and had coffee on the bus, so I did not take a blood pressure at the start. Weight 81 kg. Tablets taken this morning. Feeling well. No new medicines, no allergies to add.\n\nMain topic was the phone call of last week. The patient had read an article about a fitness gadget and wanted to know whether our cuff works in the same way. I showed the screen that our staff see, with a dummy patient on it, and who has a login. I explained that readings go to the clinic and to the plan if it asks for records, and that nobody sells them. The patient asked whether an employer could get them. No. Asked what happens to the readings on stopping. They stay in the chart like any other note. The patient thought about it and asked to sit with it for a few minutes while I saw to the phone.\n\nAt 09:25 the patient told me to go ahead after all and agreed to the monitoring, copay included; I am writing this down before unpacking anything. Did not redo the paper form, as the printer was down.\n\nAfter that we got the equipment out. The patient practised the arm position three times and did well. Feet flat, back supported, no talking. Agreed on mornings, before breakfast, at least four days a week. The patient will leave the cuff by the bread bin as a reminder.\n\nOther things. Canteen food is still the weak spot; gave the patient the sheet on reading labels. Dentist has been seen. August visit with the treating clinician is booked for the 11th at 08:30. The patient has the clinic number for questions about the equipment, and I said that I would ring on Friday to see how the first mornings went.",
+    "type": "progress_note"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-05-19",
+    "doc_id": "D7",
+    "patient_id": "PT-1147",
+    "synthetic": true,
+    "text": "The cuff put aside for this patient was the old model, where the patient has to key the numbers into a phone. Sent it back to the cupboard. Issued one with its own SIM card instead. Took a practice reading at 09:45: it showed up on the clinic screen about a minute later, and the patient had not touched anything but the start button. Old model crossed off the loan sheet.",
+    "type": "device_log"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-06-16",
+    "doc_id": "D8",
+    "patient_id": "PT-1147",
+    "synthetic": true,
+    "text": "Denied as not medically necessary. Went through the file and it is weak. The consent form has CANCELLED written across it and the patient rang a week before the setup to pull out. The cuff on the loan sheet is the type-it-in model. The only properly high blood pressure is the walk-in from 17 March, which is too old, and the home readings are normal. I would not spend time on this.",
+    "type": "billing_note"
+  }
+]

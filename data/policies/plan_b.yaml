@@ -1,0 +1,68 @@
+# SH Plan B appeal policies. Every rule here is invented; none reflects a real plan's policy or a clinical guideline.
+payer_id: SH-PLAN-B
+appeal_window_days: 60
+synthetic: true
+policies:
+  - policy_id: B-RM-1
+    payer_id: SH-PLAN-B
+    topic: medical_necessity
+    title: Remote monitoring setup
+    procedures: [ZZ020]
+    effective_from: 2025-01-01
+    effective_to: 2026-03-31
+    grounds:
+      - id: G1
+        title: Monitoring is warranted
+        criteria:
+          - { id: B-RM-1.C1, text: "The chart documents hypertension or diabetes." }
+          - { id: B-RM-1.C2, text: "Two office blood pressure readings with a systolic value of 140 or higher or a diastolic value of 90 or higher were taken on different days in the 90 days before setup." }
+          - { id: B-RM-1.C3, text: "The patient's consent to remote monitoring was recorded on or before the setup date." }
+          - { id: B-RM-1.C4, text: "The device sends readings automatically. A device that needs the patient to type readings in does not qualify." }
+  - policy_id: B-RM-2
+    payer_id: SH-PLAN-B
+    topic: medical_necessity
+    title: Remote monitoring setup
+    procedures: [ZZ020]
+    effective_from: 2026-04-01
+    grounds:
+      - id: G1
+        title: Monitoring is warranted
+        criteria:
+          - { id: B-RM-2.C1, text: "The chart documents hypertension or diabetes." }
+          - { id: B-RM-2.C2, text: "Two office blood pressure readings with a systolic value of 130 or higher or a diastolic value of 80 or higher were taken on different days in the 60 days before setup." }
+          - { id: B-RM-2.C3, text: "The patient's consent to remote monitoring was recorded on or before the setup date." }
+          - { id: B-RM-2.C4, text: "The device sends readings automatically. A device that needs the patient to type readings in does not qualify." }
+  - policy_id: B-PA-1
+    payer_id: SH-PLAN-B
+    topic: prior_authorization
+    title: Appeals of a missing prior authorization
+    procedures: []
+    effective_from: 2025-01-01
+    grounds:
+      - id: G1
+        title: An approval existed
+        criteria:
+          - { id: B-PA-1.C1, text: "A letter or portal record from the plan shows it approved an authorization request before the service." }
+          - { id: B-PA-1.C2, text: "The approval covers the service that was billed and the date it was provided." }
+      - id: G2
+        title: The plan gave wrong information
+        criteria:
+          - { id: B-PA-1.C3, text: "A call record made before the service gives the date, the representative's name or ID, and a call reference number." }
+          - { id: B-PA-1.C4, text: "That record shows the plan said this service needed no authorization." }
+  - policy_id: B-TF-1
+    payer_id: SH-PLAN-B
+    topic: timely_filing
+    title: Appeals of a late filing (limit 120 days)
+    procedures: []
+    effective_from: 2025-01-01
+    grounds:
+      - id: G1
+        title: An earlier claim was on time
+        criteria:
+          - { id: B-TF-1.C1, text: "A report from the plan or its clearinghouse shows it received a claim for the same service within 120 days of the service date, whether it was accepted or rejected." }
+          - { id: B-TF-1.C2, text: "If that claim was rejected, the corrected claim was filed within 30 days of the rejection. If it was accepted, this is met." }
+      - id: G2
+        title: Another payer was billed first
+        criteria:
+          - { id: B-TF-1.C3, text: "Another payer's remittance for the same service shows that payer was billed first." }
+          - { id: B-TF-1.C4, text: "The claim was filed within 60 days of the date on that remittance." }

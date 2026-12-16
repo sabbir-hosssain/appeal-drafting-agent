@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "C-BH-1.C1": "met",
+    "C-BH-1.C2": "met",
+    "C-BH-1.C3": "not_shown"
+  },
+  "denied_by": "C-17",
+  "evidence": {
+    "C-BH-1.C1": [
+      "D3"
+    ],
+    "C-BH-1.C2": [
+      "D1",
+      "D2"
+    ]
+  },
+  "expected_outcome": "needs_evidence",
+  "policy_id": "C-BH-1",
+  "rationale": "The note gives concrete effects on work and family life. Guided self-help ran from 24 February to 14 April, seven weeks. The stop time is blank, and a booked slot is not a recorded time, so the length is a gap someone could still fill.",
+  "split": "dev",
+  "trap": "missing_stop_time"
+}

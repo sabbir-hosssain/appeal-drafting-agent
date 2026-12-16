@@ -1,0 +1,38 @@
+[
+  {
+    "author": "nurse",
+    "date": "2025-11-12",
+    "doc_id": "D1",
+    "patient_id": "PT-1113",
+    "synthetic": true,
+    "text": "Glucose monitor issued and linked to our dashboard, 12 November 2025. Patient covered by the other insurer at this time. First readings came through the same afternoon. Plan: clinician goes over the data once a month, starting in December. Spare sensors given.",
+    "type": "device_log"
+  },
+  {
+    "author": "plan portal",
+    "date": "2026-04-16",
+    "doc_id": "D2",
+    "patient_id": "PT-1113",
+    "synthetic": true,
+    "text": "SH Plan C member lookup, run 04/16/2026. Status: active. Effective date: 03/01/2026. Termination date: none. Prior coverage on file: other insurer, ended 02/28/2026. Primary: yes. ID card mailed 03/23/2026. Deductible met: 40.00 of 500.00. This lookup is not a promise of payment.",
+    "type": "eligibility_record"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-04-17",
+    "doc_id": "D3",
+    "patient_id": "PT-1113",
+    "synthetic": true,
+    "text": "Monthly look at the monitoring data, fifth in a row since December, same device, no breaks. Type 2 diabetes. Average down again, two lows after long walks. Told the patient to have a snack before walking. Nothing else changes. Next review in mid-May.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-06-09",
+    "doc_id": "D4",
+    "patient_id": "PT-1113",
+    "synthetic": true,
+    "text": "April review denied, no authorization. True, we never sent SH Plan C a request; nobody noticed that the insurance had changed. I read their rule for patients who switch plans and it only protects the first 30 days. We are past that by more than two weeks, so I would close this.",
+    "type": "billing_note"
+  }
+]

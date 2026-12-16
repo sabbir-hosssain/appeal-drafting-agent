@@ -1,0 +1,75 @@
+# SH Plan A appeal policies. Every rule here is invented; none reflects a real plan's policy or a clinical guideline.
+payer_id: SH-PLAN-A
+appeal_window_days: 120   # days from the remittance date
+synthetic: true
+policies:
+  - policy_id: A-BH-1
+    payer_id: SH-PLAN-A
+    topic: medical_necessity
+    title: Behavioural health session, 45 minutes
+    procedures: [ZZ010]
+    effective_from: 2025-01-01
+    effective_to: 2026-06-30
+    grounds:
+      - id: G1
+        title: Active treatment
+        criteria:
+          - { id: A-BH-1.C1, text: "A depressive or anxiety disorder was diagnosed or confirmed by the treating clinician on or before the service date." }
+          - { id: A-BH-1.C2, text: "A PHQ-9 or GAD-7 score of 10 or higher was recorded on the service date or in the 30 days before it." }
+          - { id: A-BH-1.C3, text: "The treating clinician signed a treatment plan on or before the service date." }
+      - id: G2
+        title: Follow-up after a hospital stay
+        criteria:
+          - { id: A-BH-1.C4, text: "The patient was discharged from an inpatient or partial-hospital psychiatric stay in the 30 days before the service date." }
+          - { id: A-BH-1.C5, text: "The discharge instructions order outpatient therapy follow-up." }
+  - policy_id: A-BH-2
+    payer_id: SH-PLAN-A
+    topic: medical_necessity
+    title: Behavioural health session, 45 minutes
+    procedures: [ZZ010]
+    effective_from: 2026-07-01
+    grounds:
+      - id: G1
+        title: Active treatment
+        criteria:
+          - { id: A-BH-2.C1, text: "A depressive or anxiety disorder was diagnosed or confirmed by the treating clinician on or before the service date." }
+          - { id: A-BH-2.C2, text: "A PHQ-9 or GAD-7 score of 10 or higher was recorded on the service date or in the 14 days before it." }
+          - { id: A-BH-2.C3, text: "The treating clinician signed a treatment plan on or before the service date, and the plan has at least one goal with a measurable target." }
+      - id: G2
+        title: Follow-up after a hospital stay
+        criteria:
+          - { id: A-BH-2.C4, text: "The patient was discharged from an inpatient or partial-hospital psychiatric stay in the 30 days before the service date." }
+          - { id: A-BH-2.C5, text: "The discharge instructions order outpatient therapy follow-up." }
+  - policy_id: A-PA-1
+    payer_id: SH-PLAN-A
+    topic: prior_authorization
+    title: Appeals of a missing prior authorization
+    procedures: []
+    effective_from: 2025-01-01
+    grounds:
+      - id: G1
+        title: An approval existed
+        criteria:
+          - { id: A-PA-1.C1, text: "A letter or portal record from the plan shows it approved an authorization request before the service." }
+          - { id: A-PA-1.C2, text: "The approval covers the service that was billed and the date it was provided." }
+      - id: G2
+        title: Urgent service
+        criteria:
+          - { id: A-PA-1.C3, text: "The treating clinician documented that waiting for authorization would have put the patient's health at serious risk." }
+          - { id: A-PA-1.C4, text: "The plan was notified of the service within 2 business days after it was provided." }
+  - policy_id: A-TF-1
+    payer_id: SH-PLAN-A
+    topic: timely_filing
+    title: Appeals of a late filing (limit 180 days)
+    procedures: []
+    effective_from: 2025-01-01
+    grounds:
+      - id: G1
+        title: An earlier claim was on time
+        criteria:
+          - { id: A-TF-1.C1, text: "A report from the plan or its clearinghouse shows it accepted a claim for the same service within 180 days of the service date. A rejected claim does not count, and a record from the provider's own billing system is not proof." }
+      - id: G2
+        title: Coverage was added retroactively
+        criteria:
+          - { id: A-TF-1.C2, text: "A notice from the plan shows the patient's coverage was added retroactively, after the service date." }
+          - { id: A-TF-1.C3, text: "The claim was filed within 60 days of the date on that notice." }

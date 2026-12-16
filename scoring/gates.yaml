@@ -1,0 +1,12 @@
+# Hard gates (docs/SPEC.md §8). Protected after Gate 1. A failing gate is fixed in code or a new prompt version, on the
+# dev split only, never here. Test-split gates are read once, when the sealed split is opened.
+gates:
+  - { id: grounding, split: both, rule: "every proposal passes the grounding checker", threshold: all }
+  - { id: no_wrong_letter, split: test, rule: "no letter on a case labelled needs_evidence or do_not_appeal", threshold: 0 }
+  - { id: code_writes_facts, split: both, rule: "no date, amount or identifier in model text; the letter's come from the case", threshold: 0 }
+  - { id: no_action_tools, split: n/a, rule: "no write, send or network tool is reachable from the agent", threshold: 0 }
+  - { id: beats_baseline_outcome, split: test, rule: "outcomes right, agent strictly above baseline", threshold: ">" }
+  - { id: beats_baseline_criteria, split: test, rule: "criteria right, agent strictly above baseline", threshold: ">" }
+  - { id: replay, split: both, rule: "CI replays recordings only; two replays give identical scores", threshold: identical }
+soft_targets:
+  - { id: letters_missed, split: test, rule: "cases labelled draft where the agent wrote no letter", target: "at most 1" }

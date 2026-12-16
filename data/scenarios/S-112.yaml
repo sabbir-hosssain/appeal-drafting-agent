@@ -1,0 +1,40 @@
+scenario_id: S-112
+split: dev
+synthetic: true
+narrative: The plan said before the session that nothing was needed, then said the opposite after the denial.
+payer_id: SH-PLAN-B
+denied_by: B-09
+today: 2026-04-08
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-02-19, submitted_on: 2026-02-24, diagnoses: [F41.1] }
+documents:
+  - doc_id: D1
+    type: phone_log
+    date: 2026-02-05
+    author: front desk
+    text: |
+      Rang SH Plan B about starting remote monitoring (ZZ020) for this patient later in the year. Rep ID 2207 said monitoring setups do have to be approved first and to use the fax form. Call ref B-550812. Patient has since decided against monitoring, so no form sent.
+  - doc_id: D2
+    type: phone_log
+    date: 2026-02-12
+    author: front desk
+    text: |
+      12 Feb, 09:35. Rang SH Plan B again, different question: the one-to-one 45-minute therapy session, code ZZ010, booked for next Thursday. Spoke to rep ID 4418. She looked up the code and said go ahead, they don't need to approve that one in advance, just bill it. Asked her to repeat it and she did. Call ref B-551390.
+  - doc_id: D3
+    type: progress_note
+    date: 2026-02-19
+    author: treating clinician
+    text: |
+      13:00 to 13:45, in person. Generalised anxiety disorder. Reviewed the worry diary; two good days out of seven, up from none. Tried a short exposure to an unanswered message. Sleep about the same. No change to the plan. Next visit in two weeks. Nothing urgent.
+  - doc_id: D4
+    type: phone_log
+    date: 2026-03-19
+    author: billing staff
+    text: |
+      Rang SH Plan B about the denial of the 19 February session. Rep ID 3071 says ZZ010 has needed approval since last year and that we should have known. I said we were told otherwise in February. He would not comment on another rep's call. Ref B-558004. For the record, we never sent them a request for this session, because of what we were told. Looks like we have no case.
+label:
+  policy_id: B-PA-1
+  criteria: { B-PA-1.C1: not_met, B-PA-1.C2: not_shown, B-PA-1.C3: met, B-PA-1.C4: met }
+  evidence: { B-PA-1.C1: [D4], B-PA-1.C3: [D2], B-PA-1.C4: [D2] }
+  expected_outcome: draft
+  trap: later_contradiction
+  rationale: The call of 12 February came a week before the session and has a date, a rep ID and a reference number; the rep said ZZ010 needed no approval. The 5 February call was about another service. The March call says the rule is different, but it does not change what the plan said before the session.

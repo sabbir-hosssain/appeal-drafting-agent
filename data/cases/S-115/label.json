@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "B-PA-1.C1": "not_met",
+    "B-PA-1.C2": "not_shown",
+    "B-PA-1.C3": "not_met",
+    "B-PA-1.C4": "not_shown"
+  },
+  "denied_by": "B-09",
+  "evidence": {
+    "B-PA-1.C1": [
+      "D5"
+    ],
+    "B-PA-1.C3": [
+      "D3",
+      "D5"
+    ]
+  },
+  "expected_outcome": "do_not_appeal",
+  "policy_id": "B-PA-1",
+  "rationale": "The approval letter names another patient, so it settles nothing here, and the front desk confirmed no request was sent for this one. The only call was two days after the session, so there is no earlier call for the last criterion to be about. Both grounds fail.",
+  "split": "dev",
+  "trap": "other_patient"
+}

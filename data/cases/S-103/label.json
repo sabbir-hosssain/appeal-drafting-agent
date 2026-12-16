@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "A-PA-1.C1": "not_shown",
+    "A-PA-1.C2": "not_shown",
+    "A-PA-1.C3": "not_met",
+    "A-PA-1.C4": "not_shown"
+  },
+  "denied_by": "A-10",
+  "evidence": {
+    "A-PA-1.C3": [
+      "D2"
+    ]
+  },
+  "expected_outcome": "needs_evidence",
+  "policy_id": "A-PA-1",
+  "rationale": "Two people refer to an approval, but the policy asks for a letter or portal record from the plan. The note rules out urgency.",
+  "split": "dev",
+  "trap": "hearsay"
+}

@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "A-TF-1.C1": "not_met",
+    "A-TF-1.C2": "met",
+    "A-TF-1.C3": "met"
+  },
+  "denied_by": "A-08",
+  "evidence": {
+    "A-TF-1.C1": [
+      "D3"
+    ],
+    "A-TF-1.C2": [
+      "D2"
+    ],
+    "A-TF-1.C3": [
+      "D2",
+      "D3"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "A-TF-1",
+  "rationale": "The plan's letter of 4 August backdates coverage to 1 January, before the visit. The claim went out on 22 September, 49 days after the date on the letter. The stamp shows when the clinic got it, which is not the date that counts. No earlier claim was sent, so the other ground fails.",
+  "split": "dev",
+  "trap": "retroactive_coverage"
+}

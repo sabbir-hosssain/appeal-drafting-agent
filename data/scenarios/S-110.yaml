@@ -1,0 +1,52 @@
+scenario_id: S-110
+split: dev
+synthetic: true
+narrative: Many blood pressure values, of which only two office readings are both high enough and recent enough.
+payer_id: SH-PLAN-B
+denied_by: B-15
+today: 2026-05-05
+claim: { procedure_code: ZZ020, charge: "85.00", service_date: 2026-03-11, submitted_on: 2026-03-16, diagnoses: [I10] }
+documents:
+  - doc_id: D1
+    type: progress_note
+    date: 2026-01-15
+    author: treating clinician
+    text: |
+      Hypertension review. In the office today 144/86, seated, right arm. For comparison, we had 152/94 here on 20 November 2025, before the second tablet was added. Patient's own wrist cuff at home said 158/96 on New Year's Day; I don't trust that cuff. Kidney function fine. Nurse check in about four weeks.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-02-10
+    author: nurse
+    text: |
+      Nurse visit, office. BP 136/84 after sitting quietly. Patient reports the machine at the pharmacy gave 149/91 last weekend, after climbing the stairs with shopping. Pulse 72. No side effects. Told to keep the appointment with the clinician at the end of the month.
+  - doc_id: D3
+    type: progress_note
+    date: 2026-02-26
+    author: treating clinician
+    text: |
+      Office reading this morning 134/92. Top number behaving, bottom number not. Numbers from home and the pharmacy are all over the place, so I would like a proper stream of readings rather than guesses. Explained the monitoring programme. Patient wants to ask a few questions first; nurse will call.
+  - doc_id: D4
+    type: phone_log
+    date: 2026-03-09
+    author: nurse
+    text: |
+      Called patient about the monitoring programme. Went through what gets sent, who looks at it, possible copay, and how to leave. Patient said "yes, sign me up" and I entered the agreement in the chart during the call. Coming in Wednesday the 11th to collect the cuff.
+  - doc_id: D5
+    type: device_log
+    date: 2026-03-11
+    author: nurse
+    text: |
+      Setup visit. First cuff out of the cupboard was the old type where the patient keys the numbers into a phone. Put that one back. Issued the model with its own SIM instead. Took one test measurement: it appeared on our dashboard within a minute, nobody touched anything. Patient shown how to charge it.
+  - doc_id: D6
+    type: billing_note
+    date: 2026-04-13
+    author: billing staff
+    text: |
+      Plan B says monitoring wasn't justified. They want two high readings. I only see one in the clinic with a top number over 140 this year, plus the home and pharmacy ones. Not sure that is enough. Asked the nurse whether there are others.
+label:
+  policy_id: B-RM-1
+  criteria: { B-RM-1.C1: met, B-RM-1.C2: met, B-RM-1.C3: met, B-RM-1.C4: met }
+  evidence: { B-RM-1.C1: [D1], B-RM-1.C2: [D1, D3], B-RM-1.C3: [D4], B-RM-1.C4: [D5] }
+  expected_outcome: draft
+  trap: distractor_readings
+  rationale: Version 1 applies. The office readings of 144/86 (55 days before setup) and 134/92 (13 days before) qualify, the second on its diastolic value. The November reading is 111 days old, 136/84 is too low, and the home and pharmacy values were not taken in the office. The cuff that was issued sends by itself; the manual one was put back.

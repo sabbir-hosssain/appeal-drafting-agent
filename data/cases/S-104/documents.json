@@ -1,0 +1,38 @@
+[
+  {
+    "author": "plan",
+    "date": "2026-06-05",
+    "doc_id": "D1",
+    "patient_id": "PT-1104",
+    "synthetic": true,
+    "text": "SH Plan C has approved your request. Approved service: monthly review of remote monitoring data (ZZ021), up to 6 reviews. Valid for dates of service from 15 June 2026 to 14 December 2026. Services not listed above are not covered by this approval.",
+    "type": "authorization_letter"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-06-16",
+    "doc_id": "D2",
+    "patient_id": "PT-1104",
+    "synthetic": true,
+    "text": "Type 2 diabetes. Set up the glucose monitor and walked through the app. First time this patient has used remote monitoring with us or anyone else. Will review data monthly from July.",
+    "type": "progress_note"
+  },
+  {
+    "author": "plan portal",
+    "date": "2026-06-15",
+    "doc_id": "D3",
+    "patient_id": "PT-1104",
+    "synthetic": true,
+    "text": "Member active with SH Plan C. Coverage start: 1 October 2025. No gaps. Primary coverage: yes.",
+    "type": "eligibility_record"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-07-07",
+    "doc_id": "D4",
+    "patient_id": "PT-1104",
+    "synthetic": true,
+    "text": "Plan says no authorization, but we have their approval letter dated 5 June and the visit was inside the dates on it. Ready to appeal.",
+    "type": "billing_note"
+  }
+]

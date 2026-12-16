@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "C-BH-1.C1": "met",
+    "C-BH-1.C2": "met",
+    "C-BH-1.C3": "met"
+  },
+  "denied_by": "C-17",
+  "evidence": {
+    "C-BH-1.C1": [
+      "D1"
+    ],
+    "C-BH-1.C2": [
+      "D3",
+      "D4"
+    ],
+    "C-BH-1.C3": [
+      "D6"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "C-BH-1",
+  "rationale": "The 19 June entry cancels the 12 June addendum and sets the times at 14:12 to 14:50, which is 38 minutes, the minimum. Self-help ran from 20 April to 1 June, which is 42 days or six weeks; the number of modules finished does not matter to the policy. The session note describes the stall, the unopened post and the meals.",
+  "split": "dev",
+  "trap": "correction_corrected"
+}

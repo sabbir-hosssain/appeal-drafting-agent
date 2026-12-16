@@ -1,0 +1,82 @@
+scenario_id: S-144
+split: dev
+synthetic: true
+narrative: The approval was extended past the setup date, but a later letter from the plan took the extension back. The other ground misses by one day.
+payer_id: SH-PLAN-C
+denied_by: C-10
+today: 2026-10-20
+claim: { procedure_code: ZZ020, charge: "85.00", service_date: 2026-09-01, submitted_on: 2026-09-04, diagnoses: [I10], coverage_from: 2026-08-01 }
+documents:
+  - doc_id: D1
+    type: authorization_letter
+    date: 2026-08-05
+    author: plan
+    text: |
+      SH Plan C has approved your request of 3 August 2026 for the member named on the cover sheet. Service: remote monitoring setup (ZZ020), one unit. Good for dates of service 5 August 2026 to 31 August 2026. If the appointment moves outside these dates, ask us for new dates before the service. Approval is not a promise of payment.
+  - doc_id: D2
+    type: authorization_letter
+    date: 2026-08-20
+    author: plan
+    text: |
+      Thank you for your call. The approval for remote monitoring setup (ZZ020), one unit, has been extended. The new last date of service is 30 September 2026. All other terms of our letter of 5 August 2026 stay the same. Please keep this letter with the original.
+  - doc_id: D3
+    type: payer_letter
+    date: 2026-08-27
+    author: plan
+    text: |
+      To the clinic's authorization contact. This letter covers several open points on this member's file. Please read each one, as some need action from you.
+
+      1. Address. We have changed the clinic's fax number in our records to the one given on your request of 3 August. Letters sent before that date may have gone to the old number.
+
+      2. Member ID card. The member's first card was printed with the wrong primary care office. A new card was mailed on 24 August. The member ID itself has not changed, and claims should use the same number as before.
+
+      3. Monthly reviews. Your request for monthly review of monitoring data (ZZ021) is approved for six reviews, from 1 September 2026 to 28 February 2027. A separate letter with the details will follow. You do not need to send the request again.
+
+      4. Setup. Our letter of 20 August was sent by mistake, because extensions have to be signed off by a reviewer and this one was not. It is withdrawn, and the dates in our letter of 5 August apply. You may send a new request if you need other dates.
+
+      5. Records. Thank you for the visit note from July. It has been added to the file. We do not need further records at this time.
+
+      6. Contacts. Questions about points 1 and 2 go to member services. Questions about points 3 to 5 go to the authorization team, which is open from 8 a.m. to 5 p.m. on weekdays. Please have the member ID ready and tell the representative which point of this letter you are calling about.
+
+      We are sorry for the number of separate matters in one letter, and we thank you for the care you give to our members. No reply is needed if you agree with the points above.
+  - doc_id: D4
+    type: progress_note
+    date: 2026-08-18
+    author: nurse
+    text: |
+      Patient rang to move the monitoring setup booked for 25 August, as a grandchild is starting school that week. Offered Tuesday 1 September at 10:00 and the patient took it. Asked the authorization desk to ring the plan about the dates. Old cuff went back in the post at the end of July.
+  - doc_id: D5
+    type: progress_note
+    date: 2026-09-01
+    author: treating clinician
+    text: |
+      Monitoring setup visit, in the office, 10:00.
+
+      Background. Essential hypertension for nine years. Remote monitoring began with us in February, when the patient was insured elsewhere, and it has been the most useful thing we have done: the morning readings showed that the evening tablet was wearing off, and moving it fixed most of the problem. The old cuff belonged to the previous insurer's programme and had to go back when that insurance ended.
+
+      Today. Blood pressure 138/84, seated, after five minutes. Pulse regular. No ankle swelling. Weight down two pounds. The patient feels well and has been walking with a neighbour most evenings. The weeks without a cuff bothered the patient, who had got used to seeing the numbers.
+
+      Setup. The new cuff was paired with the clinic's dashboard and a test reading came through while we were talking. Same aims as before: morning readings on five days a week, with an average under 130/80 by the end of the year. Same review rhythm as before, once a month, with a call if anything looks off. This is the February programme carrying on with a different piece of equipment, and the patient did not need the teaching again. I went over the cuff position anyway, because the new one fastens on the other side.
+
+      Other matters. Flu vaccine offered and planned for October. The patient asked about cutting the dose if the numbers stay good through the autumn; we will look at that in December and not before. Lab work is up to date. The new insurance card was shown at the desk and scanned.
+
+      Nothing about today was urgent. Next visit in three months. First monthly look at the readings around 1 October.
+  - doc_id: D6
+    type: eligibility_record
+    date: 2026-08-03
+    author: plan portal
+    text: |
+      Member active with SH Plan C. New member. Coverage start: 1 August 2026. Record created 29 July 2026. Primary coverage: yes. Prior coverage reported by member: yes, the other insurer, ended 31 July 2026. No other active coverage was found for this member.
+  - doc_id: D7
+    type: billing_note
+    date: 2026-09-30
+    author: billing staff
+    text: |
+      Denied for no authorization, which makes no sense. We hold their approval for this exact code, and their own extension letter runs to the end of September. The setup was on the 1st. Even without the letters, the patient had only just joined the plan and was already being monitored under the old insurance, so the continuing care rule covers us as well. Both letters attached. Easy appeal.
+label:
+  policy_id: C-PA-2
+  criteria: { C-PA-2.C1: met, C-PA-2.C2: not_met, C-PA-2.C3: not_met, C-PA-2.C4: met }
+  evidence: { C-PA-2.C1: [D1], C-PA-2.C2: [D1, D3], C-PA-2.C3: [D6], C-PA-2.C4: [D5] }
+  expected_outcome: do_not_appeal
+  trap: approval_extension_withdrawn
+  rationale: The 27 August letter withdrew the extension before the setup, so the approval ended on 31 August, the day before the service. Coverage began on 1 August, 31 days before the service, and version 2 of the policy allows 30. The monitoring did start in February, but that alone is not enough.

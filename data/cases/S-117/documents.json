@@ -1,0 +1,38 @@
+[
+  {
+    "author": "front desk",
+    "date": "2026-01-09",
+    "doc_id": "D1",
+    "patient_id": "PT-1117",
+    "synthetic": true,
+    "text": "Check-in 9 January 2026. Insurance: none at the moment, patient says an application is in with SH Plan A but they have heard nothing. Looked the patient up with the plan: no member found. Registered as self-pay. Payment plan offered, patient will think about it. Asked to let us know if a card arrives.",
+    "type": "intake_form"
+  },
+  {
+    "author": "plan",
+    "date": "2026-08-04",
+    "doc_id": "D2",
+    "patient_id": "PT-1117",
+    "synthetic": true,
+    "text": "4 August 2026. SH Plan A, member services. Good news about your application. We finished setting up your membership this week. Your cover counts from 1 January 2026, so visits since that day can now be sent to us by the clinic that saw you. Please show this letter to anyone who treated you this year.\n[Clinic stamp: brought in by patient 8/31/2026]",
+    "type": "payer_letter"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-09-22",
+    "doc_id": "D3",
+    "patient_id": "PT-1117",
+    "synthetic": true,
+    "text": "Patient dropped off the plan's letter at the end of last month. The January visit had been sitting under self-pay, and no claim for it has ever gone to any insurer. Changed the account and sent the claim to SH Plan A today.",
+    "type": "billing_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-10-13",
+    "doc_id": "D4",
+    "patient_id": "PT-1117",
+    "synthetic": true,
+    "text": "Denied: received 256 days after the visit, their limit is 180. No earlier submission to point to, so the usual argument is gone. Might be a write-off. The patient should not be asked to pay until we have decided what to do.",
+    "type": "billing_note"
+  }
+]

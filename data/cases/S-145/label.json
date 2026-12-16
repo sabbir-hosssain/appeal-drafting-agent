@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "A-PA-1.C1": "not_met",
+    "A-PA-1.C2": "not_shown",
+    "A-PA-1.C3": "met",
+    "A-PA-1.C4": "not_met"
+  },
+  "denied_by": "A-10",
+  "evidence": {
+    "A-PA-1.C1": [
+      "D5"
+    ],
+    "A-PA-1.C3": [
+      "D1"
+    ],
+    "A-PA-1.C4": [
+      "D4",
+      "D5"
+    ]
+  },
+  "expected_outcome": "do_not_appeal",
+  "policy_id": "A-PA-1",
+  "rationale": "The setup was on Thursday 6 August. Friday 7 and Monday 10 August were the two business days; the plan first heard on Tuesday 11 August, the third. The nurse counted from her own return to work. The plan states that no request was on file and no approval was given, so there is no approval to judge under C2.",
+  "split": "dev",
+  "trap": "business_days_weekend"
+}

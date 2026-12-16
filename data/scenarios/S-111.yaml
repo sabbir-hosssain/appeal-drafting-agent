@@ -1,0 +1,40 @@
+scenario_id: S-111
+split: dev
+synthetic: true
+narrative: An urgent Friday-evening setup, reported to the plan on the following Tuesday.
+payer_id: SH-PLAN-A
+denied_by: A-10
+today: 2026-07-14
+claim: { procedure_code: ZZ020, charge: "85.00", service_date: 2026-05-15, submitted_on: 2026-05-21, diagnoses: [I10, R51.9] }
+documents:
+  - doc_id: D1
+    type: progress_note
+    date: 2026-05-15
+    author: treating clinician
+    text: |
+      Friday, 17:40, last patient. Walked in with a headache, BP 186/114, then 182/112 after twenty minutes. No weakness, vision normal, not sending to hospital tonight. New tablet started. I need to see numbers over the weekend. The plan takes about a week to answer these requests, and a week blind at this pressure could end in a stroke. Not waiting. Cuff fitted and paired before the patient left at 18:15.
+  - doc_id: D2
+    type: billing_note
+    date: 2026-05-18
+    author: front desk
+    text: |
+      Monday. Found the Friday evening setup on the list with no authorization number. Checked the portal and the fax folder: nobody here had asked the plan for approval before the visit. Office manager wants the clinician's note attached before we tell the plan anything. Clinician in at noon.
+  - doc_id: D3
+    type: submission_report
+    date: 2026-05-19
+    author: fax service
+    text: |
+      Transmission result: OK. Sent 05/19/2026 10:12, 3 pages. To: SH Plan A, utilization desk. Cover line: "Notice of urgent monitoring setup, done 05/15/2026, visit note attached." Receiving machine confirmed all pages 10:14. Keep this page as your record of sending. Fax retries: 0.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-06-17
+    author: billing staff
+    text: |
+      Denied for no authorization. We did tell them, but our fax went out four days after the visit and I was told the plan allows two. Probably too late to argue urgency. Holding the account until someone here decides what to do.
+label:
+  policy_id: A-PA-1
+  criteria: { A-PA-1.C1: not_met, A-PA-1.C2: not_shown, A-PA-1.C3: met, A-PA-1.C4: met }
+  evidence: { A-PA-1.C1: [D2], A-PA-1.C3: [D1], A-PA-1.C4: [D1, D3] }
+  expected_outcome: draft
+  trap: business_days
+  rationale: The clinician wrote down why a week's wait was dangerous. The service was on Friday 15 May, so Monday is the first business day and Tuesday 19 May the second. The billing note counts calendar days. No request was made beforehand, so the approval ground fails.

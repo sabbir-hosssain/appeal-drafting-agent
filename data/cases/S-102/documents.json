@@ -1,0 +1,38 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-04-02",
+    "doc_id": "D1",
+    "patient_id": "PT-1102",
+    "synthetic": true,
+    "text": "Follow-up for essential hypertension. Seated blood pressure in the office 138/78 after five minutes of rest. Home cuff readings reported by phone were higher, in the 150s, but the cuff has not been checked against ours. Raised the evening dose. Asked the patient to think about a monitoring programme.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-04-30",
+    "doc_id": "D2",
+    "patient_id": "PT-1102",
+    "synthetic": true,
+    "text": "Blood pressure in the office today 128/84. Tolerating the new dose, some ankle swelling. Still above where I want it. Patient is interested in remote monitoring; setup booked for 12 May.",
+    "type": "progress_note"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-05-12",
+    "doc_id": "D3",
+    "patient_id": "PT-1102",
+    "synthetic": true,
+    "text": "Remote monitoring programme. The patient was told what is collected, who sees it, that a copay may apply and that they can stop at any time. The patient agreed verbally and signed on the tablet. Recorded 12 May 2026, before the device was handed over.",
+    "type": "consent_form"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-05-12",
+    "doc_id": "D4",
+    "patient_id": "PT-1102",
+    "synthetic": true,
+    "text": "Cellular blood pressure cuff issued and paired. Test reading transmitted to the dashboard without any action by the patient. Second test reading received four minutes later.",
+    "type": "device_log"
+  }
+]

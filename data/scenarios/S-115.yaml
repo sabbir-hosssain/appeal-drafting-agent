@@ -1,0 +1,47 @@
+scenario_id: S-115
+split: dev
+synthetic: true
+narrative: The approval letter in the chart is another patient's, and the one call to the plan came after the session.
+payer_id: SH-PLAN-B
+denied_by: B-09
+today: 2026-06-25
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-05-05, submitted_on: 2026-05-08, diagnoses: [F32.A] }
+documents:
+  - doc_id: D1
+    type: authorization_letter
+    date: 2026-04-27
+    author: plan
+    patient: PT-1961
+    text: |
+      SH Plan B. Member: PT-1961. We have approved the request from your clinic. Service: individual therapy, 45 minutes (ZZ010), up to 8 sessions. Dates covered: 1 May 2026 to 31 July 2026. Please put the approval number, 61-0942, on each claim. This approval is for the member named above only.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-05-05
+    author: treating clinician
+    text: |
+      15:30 to 16:16, video. Depressive disorder, steady. Talked about going back to the choir. Patient is sleeping better and has been walking the dog again. Routine visit, booked three weeks ago. Continue every other week. Next one by video again.
+  - doc_id: D3
+    type: phone_log
+    date: 2026-05-07
+    author: front desk
+    text: |
+      7 May, 11:20. Called SH Plan B about Tuesday's therapy session, ZZ010, to ask whether we should have cleared it with them. Rep ID 5126 said yes, that session has to be approved ahead of time and they have nothing from us. Call ref B-573310. This is the first time anyone here has spoken to the plan about this patient.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-06-03
+    author: billing staff
+    text: |
+      Denied, no authorization. But there is an approval letter in this chart, ZZ010, 1 May to 31 July, and we also have a call with a rep ID and a reference. Should be a straightforward win. I'll start the letter tomorrow.
+  - doc_id: D5
+    type: billing_note
+    date: 2026-06-05
+    author: front desk
+    text: |
+      Went back through the portal, the fax folder and the phone logs for this patient. We did not send the plan a request for the 5 May session, before or after. Other than my call on 7 May there has been no call to the plan either.
+label:
+  policy_id: B-PA-1
+  criteria: { B-PA-1.C1: not_met, B-PA-1.C2: not_shown, B-PA-1.C3: not_met, B-PA-1.C4: not_shown }
+  evidence: { B-PA-1.C1: [D5], B-PA-1.C3: [D3, D5] }
+  expected_outcome: do_not_appeal
+  trap: other_patient
+  rationale: The approval letter names another patient, so it settles nothing here, and the front desk confirmed no request was sent for this one. The only call was two days after the session, so there is no earlier call for the last criterion to be about. Both grounds fail.

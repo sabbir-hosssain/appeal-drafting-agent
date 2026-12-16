@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "A-BH-1.C1": "met",
+    "A-BH-1.C2": "met",
+    "A-BH-1.C3": "met",
+    "A-BH-1.C4": "not_shown",
+    "A-BH-1.C5": "not_shown"
+  },
+  "denied_by": "A-17",
+  "evidence": {
+    "A-BH-1.C1": [
+      "D2",
+      "D3"
+    ],
+    "A-BH-1.C2": [
+      "D2"
+    ],
+    "A-BH-1.C3": [
+      "D3"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "A-BH-1",
+  "rationale": "The service was on 18 June 2026, so version 1 applies and scores up to 30 days old count. The PHQ-9 of 16 was taken 23 days before. The plan was a draft in May but signed on 4 June, two weeks before the session. The billing note applies the 14-day rule that only started in July.",
+  "split": "dev",
+  "trap": "policy_version"
+}

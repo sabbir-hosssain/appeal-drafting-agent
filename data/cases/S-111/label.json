@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "A-PA-1.C1": "not_met",
+    "A-PA-1.C2": "not_shown",
+    "A-PA-1.C3": "met",
+    "A-PA-1.C4": "met"
+  },
+  "denied_by": "A-10",
+  "evidence": {
+    "A-PA-1.C1": [
+      "D2"
+    ],
+    "A-PA-1.C3": [
+      "D1"
+    ],
+    "A-PA-1.C4": [
+      "D1",
+      "D3"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "A-PA-1",
+  "rationale": "The clinician wrote down why a week's wait was dangerous. The service was on Friday 15 May, so Monday is the first business day and Tuesday 19 May the second. The billing note counts calendar days. No request was made beforehand, so the approval ground fails.",
+  "split": "dev",
+  "trap": "business_days"
+}

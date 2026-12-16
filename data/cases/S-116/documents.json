@@ -1,0 +1,47 @@
+[
+  {
+    "author": "clearinghouse",
+    "date": "2026-02-03",
+    "doc_id": "D1",
+    "patient_id": "PT-1116",
+    "synthetic": true,
+    "text": "Daily claim report, 3 February 2026. Payer: SH Plan A. Date of service 01/20/2026. Procedure ZZ003. Charge 110.00. Result: REJECTED at payer gateway. Member ID does not match payer file. This claim has not entered processing. Correct the record and resend.",
+    "type": "submission_report"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-06-29",
+    "doc_id": "D2",
+    "patient_id": "PT-1116",
+    "synthetic": true,
+    "text": "Working through old rejects. The January back-pain visit had two digits of the member ID swapped. Fixed it and put the claim in tonight's batch. Should show up on tomorrow's report. Eleven more like this one to do before the end of the week.",
+    "type": "billing_note"
+  },
+  {
+    "author": "clearinghouse",
+    "date": "2026-06-30",
+    "doc_id": "D3",
+    "patient_id": "PT-1116",
+    "synthetic": true,
+    "text": "Daily claim report, 30 June 2026. Payer: SH Plan A. 1 claim in this section.\nDOS 01/20/2026, ZZ003, 110.00. Result: ACCEPTED by payer for processing 06/30/2026. Payer control number A26-771804.\nAcceptance is not a promise of payment. Reports stay online for 18 months.",
+    "type": "submission_report"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-08-10",
+    "doc_id": "D4",
+    "patient_id": "PT-1116",
+    "synthetic": true,
+    "text": "Still no payment and no remittance for 20 January. Plan's phone queue was over an hour so I just sent the claim again today. If that doesn't shake something loose I will try their provider mailbox at the end of the month.",
+    "type": "billing_note"
+  },
+  {
+    "author": "billing staff (temp)",
+    "date": "2026-09-02",
+    "doc_id": "D5",
+    "patient_id": "PT-1116",
+    "synthetic": true,
+    "text": "Denied as late, 202 days. I found the clearinghouse report for this visit from February and it says rejected, and this plan doesn't count rejects. Can't see a way around it. Leaving it in the write-off pile for the supervisor to approve.",
+    "type": "billing_note"
+  }
+]

@@ -1,0 +1,65 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-08-06",
+    "doc_id": "D1",
+    "patient_id": "PT-1145",
+    "synthetic": true,
+    "text": "Same-day visit. The patient walked in at 15:20 after a reading at a pharmacy that frightened the pharmacist.\n\nFindings. Blood pressure in the office 186/112, then 182/110 after twenty minutes lying down in a quiet room. Dull headache since the morning. Vision normal. Speech, grip and walking normal. Heart tracing unchanged from last year. Urine clear. The patient stopped both tablets about three weeks ago, when the refill ran out, and did not want to bother anyone.\n\nThinking. The patient does not need a hospital bed tonight, but only if somebody can see the numbers over the next few days while the tablets take hold. The patient lives alone, has no working cuff, and cannot come in daily because the bus does not run on that side of town at the weekend.\n\nWhat I did. Restarted both tablets, first doses taken here. Set up the remote cuff this afternoon and watched two readings arrive on the dashboard. The covering clinician will look at them each morning and evening, and the patient knows to ring us or go to the emergency department if the headache gets worse or the sight changes.\n\nAbout the plan. The setup normally needs their go-ahead, and the front desk tells me that takes a week or more. I was not willing to wait for it. With pressures like these and no way of seeing them, a week's delay could well have meant a stroke. I have asked our nurse to let the plan know what we did and why.\n\nFollow-up. Phone call tomorrow, visit on Monday at 11:00. Refill sent for ninety days, with a reminder set for the next one. Blood test for kidney function on Monday. Patient repeated the instructions back to me correctly and left at 17:10 with a neighbour.",
+    "type": "progress_note"
+  },
+  {
+    "author": "covering clinician",
+    "date": "2026-08-10",
+    "doc_id": "D2",
+    "patient_id": "PT-1145",
+    "synthetic": true,
+    "text": "Cellular cuff, readings seen on the dashboard since setup. Thursday evening 176/106. Friday 170/102 and 166/100. Saturday 160/98 and 158/96. Sunday 154/94 and 150/92. Monday morning 148/92. Steady improvement. No calls from the patient over the weekend. Handing back to the treating clinician today.",
+    "type": "device_log"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-08-10",
+    "doc_id": "D3",
+    "patient_id": "PT-1145",
+    "synthetic": true,
+    "text": "Monday visit as arranged. Office reading 146/90. Headache gone since Saturday. Taking both tablets, with the box on the kettle as a reminder. Blood drawn for kidney function. Keep the cuff going, one reading each morning. Back in two weeks.",
+    "type": "progress_note"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-08-11",
+    "doc_id": "D4",
+    "patient_id": "PT-1145",
+    "synthetic": true,
+    "text": "First day back for me after a long weekend. Found the treating clinician's message about the remote cuff in my tray. Wrote up the urgent setup on the plan's notice form and faxed it over with the visit note; the machine printed \"sent OK\". That is the next business day, so we are fine on the two-day rule. Asked them at the same time to approve the setup after the fact.",
+    "type": "phone_log"
+  },
+  {
+    "author": "plan",
+    "date": "2026-08-21",
+    "doc_id": "D5",
+    "patient_id": "PT-1145",
+    "synthetic": true,
+    "text": "To the clinic. We are writing about remote monitoring setup (ZZ020) provided to our member on 6 August 2026.\n\nWhat you asked. You asked us to approve the setup after it had been provided. You also sent a visit note describing high blood pressure readings and a new monitoring device.\n\nWhat we looked at. We read the notice form, the visit note and the member's record. The member has been covered since 1 January 2025 and the clinic is in our network. We searched for earlier requests from any provider. No request for this member was on file before your fax, and no approval has been given for remote monitoring of any kind.\n\nOur answer. We do not approve requests of this type after the service. Your request is closed. This is not a decision on the claim, which is handled by a different team and will be answered on a remittance.\n\nDates on our file. Service provided 6 August 2026. Notice form and request received by fax 11 August 2026, 9:42 a.m. This was the first contact about the service from your clinic or from the member. Request closed 21 August 2026.\n\nWhat you can do. If the claim is denied, you may appeal within the time shown in your provider manual. An appeal should explain which of our appeal rules you rely on and include the papers that support it. Please do not send original documents. If the member needs monthly review of the readings, that is a separate service, and a request should be sent before the first review.\n\nQuestions. Call the provider line on weekdays between 8 a.m. and 6 p.m. and have the member ID ready. We cannot discuss claims by fax or by e-mail. Thank you for looking after our member.",
+    "type": "payer_letter"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-08-06",
+    "doc_id": "D6",
+    "patient_id": "PT-1145",
+    "synthetic": true,
+    "text": "Checked on the plan portal at 15:25, when the patient walked in. Active with SH Plan A since 1 January 2025. Clinic in network. Portal banner: remote monitoring setup needs prior authorization, usual turnaround 7 to 10 days. Told the treating clinician.",
+    "type": "eligibility_record"
+  },
+  {
+    "author": "billing supervisor",
+    "date": "2026-09-03",
+    "doc_id": "D7",
+    "patient_id": "PT-1145",
+    "synthetic": true,
+    "text": "Denied for no authorization. This is exactly what the urgent rule is for. The clinician wrote a clear paragraph about the danger of waiting, with readings in the 180s to back it up, and the nurse's log says the plan was told on the next business day. We could not ask for a better file. Please send the appeal this week.",
+    "type": "billing_note"
+  }
+]

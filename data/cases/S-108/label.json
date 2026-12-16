@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "A-BH-2.C1": "met",
+    "A-BH-2.C2": "not_shown",
+    "A-BH-2.C3": "not_met",
+    "A-BH-2.C4": "met",
+    "A-BH-2.C5": "met"
+  },
+  "denied_by": "A-17",
+  "evidence": {
+    "A-BH-2.C1": [
+      "D3"
+    ],
+    "A-BH-2.C3": [
+      "D4"
+    ],
+    "A-BH-2.C4": [
+      "D1"
+    ],
+    "A-BH-2.C5": [
+      "D2"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "A-BH-2",
+  "rationale": "A partial-hospital stay counts even though the patient slept at home. Discharge was 7 August, 18 days before the session, and page 2 tells the patient to start weekly therapy. No score is in the file; the hospital took some but the totals are missing, so that criterion is a gap. The signed plan says it has no measurable targets yet.",
+  "split": "dev",
+  "trap": "misleading_note"
+}

@@ -1,0 +1,65 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-06-10",
+    "doc_id": "D1",
+    "patient_id": "PT-1143",
+    "synthetic": true,
+    "text": "First individual session, by video. Start 14:05, stop 14:50.\n\nGeneralised anxiety disorder, confirmed today after the interview. The patient runs a market stall with a brother. Worry started over the winter with the accounts and has spread to almost everything since: the van, the weather, the brother's health, whether the neighbours can hear the radio.\n\nWhat it looks like day to day. The patient has handed the Saturday stall to the brother for the last five weeks, because the queue makes the hands shake and the change comes out wrong. Post has been going into a drawer unopened since early May; a supplier rang last week to ask why an invoice was still unpaid. Meals have become toast at the counter. The patient laughed about the drawer and then went quiet.\n\nWhat we did. Drew the worry loop on the shared screen using the drawer as the example. Sorted the worries into those with a next step and those without. The supplier's invoice had one, so the patient opened that envelope with me on the call and put the amount in the phone. Practised slow breathing twice; the second go was easier than the first.\n\nPatient's view: the modules in the spring made sense on the page but fell apart at the stall. Would like somebody to talk it through with, week by week.\n\nPlan: weekly sessions of this length for eight weeks, then look again. For next time, open two more envelopes, with the brother in the room if that helps, and try one quiet hour on the stall on a weekday. No medicine at present and the patient does not want to start any. No questionnaire today, as we ran out of time.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-06-12",
+    "doc_id": "D2",
+    "patient_id": "PT-1143",
+    "synthetic": true,
+    "text": "Addendum to the session note of 10 June 2026. The stop time is wrong. I have looked at the call list and the call ended at 14:40, not 14:50. Start time stays at 14:05. Please use 14:05 to 14:40 for this session. Nothing else in the note changes.",
+    "type": "progress_note"
+  },
+  {
+    "author": "care coordinator",
+    "date": "2026-04-14",
+    "doc_id": "D3",
+    "patient_id": "PT-1143",
+    "synthetic": true,
+    "text": "New patient, self-referred. Main concern: constant worry, trouble at work. Offered the guided self-help modules first, which is the step our clinic uses before one-to-one therapy. Patient is happy to try. Login sent. A coach rings once a week for ten minutes. Usual course is eight modules.",
+    "type": "intake_form"
+  },
+  {
+    "author": "self-help coach",
+    "date": "2026-06-02",
+    "doc_id": "D4",
+    "patient_id": "PT-1143",
+    "synthetic": true,
+    "text": "Closing entry for the guided self-help modules. Patient began on Monday 20 April and worked at it steadily, with a call from me every week. Got through five of the eight modules. Understood the ideas but could not use them at work. Yesterday we agreed to stop and to ask for one-to-one sessions, so the last day was 1 June. Handing over to the treating clinician.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-06-17",
+    "doc_id": "D5",
+    "patient_id": "PT-1143",
+    "synthetic": true,
+    "text": "Second session, by video, 14:00 to 14:36. Cut short because the patient's van was being collected. Three envelopes opened since last week. The quiet hour on the stall went well enough that it became two. Still avoiding Saturdays. Will use the full time next week.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-06-19",
+    "doc_id": "D6",
+    "patient_id": "PT-1143",
+    "synthetic": true,
+    "text": "Chart tidy-up before my leave. Several small things on this patient, all in one entry so that the covering clinician has a single place to look.\n\nContact details: the mobile number on the front sheet was missing a digit and has been fixed. The brother may be told about appointment times but nothing else; the patient confirmed this on 17 June.\n\nMaterials: the worry-loop drawing from the first session has been saved as a picture under attachments. The sheet on breathing that the patient asked for was sent on 17 June.\n\nTimes for the first session: please ignore my 12 June addendum. I had opened the list for the wrong day, and 14:40 was the end of a different call. The patient's call on 10 June ended at 14:50, as I first wrote. The same list shows that the patient was let in from the virtual waiting room at 14:12 and not 14:05, which was only the booked time plus a guess. So the session note of 10 June should be read as 14:12 to 14:50. The times on the 17 June note have been checked and are right.\n\nCover: the covering clinician has the next two Wednesdays. The patient knows and is content with that. Suggested focus is the Saturday stall, in small steps, starting with the first half hour before the queue builds. If the patient would rather wait for me, that is fine too, and the slots can be released.\n\nOpen items: none with the family doctor. The patient has asked for a letter for the supplier explaining the late invoice. I said that we do not usually write to suppliers, and that we could work on the wording of a message together at the next session. No changes to the plan of care in this entry.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-07-20",
+    "doc_id": "D7",
+    "patient_id": "PT-1143",
+    "synthetic": true,
+    "text": "Denied as not medically necessary. I pulled the chart. The clinician corrected the session to 14:05 to 14:40, which is too short for this plan. On top of that, the patient dropped out of the self-help programme with three modules to go, so the plan will say the cheaper option was never given a proper try. Two strikes. Recommend we let this one go.",
+    "type": "billing_note"
+  }
+]

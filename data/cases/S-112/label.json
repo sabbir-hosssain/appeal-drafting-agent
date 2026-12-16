@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "B-PA-1.C1": "not_met",
+    "B-PA-1.C2": "not_shown",
+    "B-PA-1.C3": "met",
+    "B-PA-1.C4": "met"
+  },
+  "denied_by": "B-09",
+  "evidence": {
+    "B-PA-1.C1": [
+      "D4"
+    ],
+    "B-PA-1.C3": [
+      "D2"
+    ],
+    "B-PA-1.C4": [
+      "D2"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "B-PA-1",
+  "rationale": "The call of 12 February came a week before the session and has a date, a rep ID and a reference number; the rep said ZZ010 needed no approval. The 5 February call was about another service. The March call says the rule is different, but it does not change what the plan said before the session.",
+  "split": "dev",
+  "trap": "later_contradiction"
+}

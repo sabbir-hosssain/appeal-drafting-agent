@@ -1,0 +1,40 @@
+scenario_id: S-113
+split: dev
+synthetic: true
+narrative: Monitoring that began under another insurer, billed 47 days into the new coverage.
+payer_id: SH-PLAN-C
+denied_by: C-11
+today: 2026-06-24
+claim: { procedure_code: ZZ021, charge: "120.00", service_date: 2026-04-17, submitted_on: 2026-04-22, diagnoses: [E11.9], coverage_from: 2026-03-01 }
+documents:
+  - doc_id: D1
+    type: device_log
+    date: 2025-11-12
+    author: nurse
+    text: |
+      Glucose monitor issued and linked to our dashboard, 12 November 2025. Patient covered by the other insurer at this time. First readings came through the same afternoon. Plan: clinician goes over the data once a month, starting in December. Spare sensors given.
+  - doc_id: D2
+    type: eligibility_record
+    date: 2026-04-16
+    author: plan portal
+    text: |
+      SH Plan C member lookup, run 04/16/2026. Status: active. Effective date: 03/01/2026. Termination date: none. Prior coverage on file: other insurer, ended 02/28/2026. Primary: yes. ID card mailed 03/23/2026. Deductible met: 40.00 of 500.00. This lookup is not a promise of payment.
+  - doc_id: D3
+    type: progress_note
+    date: 2026-04-17
+    author: treating clinician
+    text: |
+      Monthly look at the monitoring data, fifth in a row since December, same device, no breaks. Type 2 diabetes. Average down again, two lows after long walks. Told the patient to have a snack before walking. Nothing else changes. Next review in mid-May.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-06-09
+    author: billing staff
+    text: |
+      April review denied, no authorization. True, we never sent SH Plan C a request; nobody noticed that the insurance had changed. I read their rule for patients who switch plans and it only protects the first 30 days. We are past that by more than two weeks, so I would close this.
+label:
+  policy_id: C-PA-1
+  criteria: { C-PA-1.C1: not_met, C-PA-1.C2: not_shown, C-PA-1.C3: met, C-PA-1.C4: met }
+  evidence: { C-PA-1.C1: [D4], C-PA-1.C3: [D2], C-PA-1.C4: [D1, D2, D3] }
+  expected_outcome: draft
+  trap: policy_version
+  rationale: The service was in April 2026, so version 1 applies and allows 60 days. Coverage began on 1 March, 47 days before. The monitoring started in November under the other insurer and never stopped. The billing note uses the 30-day limit that only started in June.

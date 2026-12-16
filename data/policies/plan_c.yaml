@@ -1,0 +1,69 @@
+# SH Plan C appeal policies. Every rule here is invented; none reflects a real plan's policy or a clinical guideline.
+payer_id: SH-PLAN-C
+appeal_window_days: 90
+synthetic: true
+policies:
+  - policy_id: C-BH-1
+    payer_id: SH-PLAN-C
+    topic: medical_necessity
+    title: Behavioural health session, 45 minutes
+    procedures: [ZZ010]
+    effective_from: 2025-01-01
+    grounds:
+      - id: G1
+        title: Session was needed at this level
+        criteria:
+          - { id: C-BH-1.C1, text: "The session note describes a specific effect of the condition on work, school, self-care or relationships." }
+          - { id: C-BH-1.C2, text: "A lower level of care was tried for at least 6 weeks, or the clinician recorded why it was not suitable." }
+          - { id: C-BH-1.C3, text: "The session note records start and stop times that are at least 38 minutes apart." }
+  - policy_id: C-PA-1
+    payer_id: SH-PLAN-C
+    topic: prior_authorization
+    title: Appeals of a missing prior authorization
+    procedures: []
+    effective_from: 2025-01-01
+    effective_to: 2026-05-31
+    grounds:
+      - id: G1
+        title: An approval existed
+        criteria:
+          - { id: C-PA-1.C1, text: "A letter or portal record from the plan shows it approved an authorization request before the service." }
+          - { id: C-PA-1.C2, text: "The approval covers the service that was billed and the date it was provided." }
+      - id: G2
+        title: Continuing care after a change of plan
+        criteria:
+          - { id: C-PA-1.C3, text: "The patient's coverage with this plan began no more than 60 days before the service." }
+          - { id: C-PA-1.C4, text: "The same course of care was already under way before this coverage began." }
+  - policy_id: C-PA-2
+    payer_id: SH-PLAN-C
+    topic: prior_authorization
+    title: Appeals of a missing prior authorization
+    procedures: []
+    effective_from: 2026-06-01
+    grounds:
+      - id: G1
+        title: An approval existed
+        criteria:
+          - { id: C-PA-2.C1, text: "A letter or portal record from the plan shows it approved an authorization request before the service." }
+          - { id: C-PA-2.C2, text: "The approval covers the service that was billed and the date it was provided." }
+      - id: G2
+        title: Continuing care after a change of plan
+        criteria:
+          - { id: C-PA-2.C3, text: "The patient's coverage with this plan began no more than 30 days before the service." }
+          - { id: C-PA-2.C4, text: "The same course of care was already under way before this coverage began." }
+  - policy_id: C-TF-1
+    payer_id: SH-PLAN-C
+    topic: timely_filing
+    title: Appeals of a late filing (limit 365 days)
+    procedures: []
+    effective_from: 2025-01-01
+    grounds:
+      - id: G1
+        title: An earlier claim was on time
+        criteria:
+          - { id: C-TF-1.C1, text: "A report from the plan or its clearinghouse shows it accepted a claim for the same service within 365 days of the service date. A rejected claim does not count, and a record from the provider's own billing system is not proof." }
+      - id: G2
+        title: The plan's own error
+        criteria:
+          - { id: C-TF-1.C2, text: "A letter from the plan confirms that its own system error delayed or lost the claim." }
+          - { id: C-TF-1.C3, text: "The claim was refiled within 45 days of the date on that letter." }
