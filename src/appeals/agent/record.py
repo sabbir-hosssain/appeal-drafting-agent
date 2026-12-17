@@ -56,9 +56,9 @@ def parent_cwd() -> Path | None:
 def started_by_live_py(launcher: Path = LAUNCHER_PATH) -> bool:
     """True when the parent is a python interpreter whose script argument is the existing file `launcher`.
 
-    The program must be named python*; the leading options are walked (-W and -X take a value; any cluster holding
-    `c` or `m` is refused, as the next word would be code or a module, not a file); the script is then the first
-    non-option word, read against the parent's directory when relative, and must be the same file as `launcher`.
+    An allowlist (decisions/1.md): the program is named python*, then any number of `-W value` / `-X value` pairs,
+    then the script as the first operand (never starting with `-`), read against the parent's directory when
+    relative, and it must be the same file as `launcher`. Every other form is refused.
     """
     try:
         words = shlex.split(parent_command())
@@ -82,18 +82,19 @@ def started_by_live_py(launcher: Path = LAUNCHER_PATH) -> bool:
 
 
 def _script_argument(args: Sequence[str]) -> str | None:
-    """The script named after python's leading options, or None when the command runs code or a module."""
-    skip = False
-    for word in args:
-        if skip:
-            skip = False
-        elif word == "--" or not word.startswith("-"):
-            return word if word != "--" else None
-        elif word.startswith("--") or {"c", "m"} & set(word[1:]):
+    """The script of the one accepted form: `[-W value | -X value]... <script> [args]`. Anything else is None.
+
+    An allowlist: no other option, no `-`, `-c`, `-m` or `--` is understood, so none can hide code or stdin behind
+    a script-looking word.
+    """
+    rest = list(args)
+    while rest and rest[0] in ("-W", "-X"):
+        if len(rest) < 3:  # the option needs its value and a script after it
             return None
-        elif word[1:] in ("W", "X"):
-            skip = True
-    return None
+        rest = rest[2:]
+    if not rest or rest[0].startswith("-"):
+        return None
+    return rest[0]
 
 
 def _log(ledger: Path, row: dict[str, Any]) -> None:

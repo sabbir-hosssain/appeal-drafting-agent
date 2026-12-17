@@ -294,11 +294,11 @@ def replay(case_id: str, prompt_id: str, *, repeat: int = 1, recordings_dir: Pat
 
 def live_transport(client: Any = None) -> Transport:
     """Calls the Messages API. The SDK is imported here and nowhere else; it reads the key from the environment."""
-    if client is None:
-        from appeals.agent import record as launcher  # late: record imports this module
+    from appeals.agent import record as launcher  # late: record imports this module
 
-        if not launcher.started_by_live_py():  # the one place the SDK is built, so every route passes the check
-            raise LoopError("a live call must be started by scripts/live.py, which keeps the spend ledger")
+    if not launcher.started_by_live_py():  # every route to a live transport passes the check, client or not
+        raise LoopError("a live call must be started by scripts/live.py, which keeps the spend ledger")
+    if client is None:
         import anthropic
 
         client = anthropic.Anthropic()

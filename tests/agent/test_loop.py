@@ -391,11 +391,70 @@ def test_launcher_detection_uses_the_real_parent_process(tmp_path: Path) -> None
         'python -Ic "code#/../scripts/live.py"',  # combined flags
         "python -m somemodule {launcher}",  # -m runs a module, not the file
         "python -X dev -c {launcher}",
+        "python - {launcher}",  # stdin code; the launcher is only argv[1]
+        "python - {launcher} S-101",
+        "python -E - {launcher}",
+        "python -u {launcher}",  # not on the allowlist, even though harmless
+        "python -i {launcher}",
+        "python --version {launcher}",
+        "python -X {launcher}",  # -X swallows the launcher as its value
+        "python -W error",  # no script at all
+        "python {launcher}x",
     ],
 )
 def test_only_an_interpreter_running_the_file_is_the_launcher(command: str, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(record, "parent_command", lambda: command.format(launcher=record.LAUNCHER_PATH))
     assert record.started_by_live_py() is False
+
+
+def test_a_python_reading_stdin_is_not_the_launcher_for_real(tmp_path: Path) -> None:
+    import os
+    import subprocess
+    import sys
+
+    env = {**os.environ, "PYTHONPATH": str(Path(loop.__file__).resolve().parents[2])}
+    probe = "from appeals.agent import record; print(record.started_by_live_py())"
+    code = f"import subprocess, sys\nprint(subprocess.run([sys.executable, '-c', {probe!r}], capture_output=True, text=True).stdout.strip())\n"
+    done = subprocess.run([sys.executable, "-", str(record.LAUNCHER_PATH)], input=code, capture_output=True,
+                          text=True, env=env)  # fmt: skip
+    assert done.stdout.strip() == "False"
+
+
+def test_a_client_passed_in_does_not_skip_the_launcher_check(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Client:
+        class messages:  # noqa: N801
+            @staticmethod
+            def create(**_: Any) -> None:
+                pytest.fail("the API was reached")
+
+    monkeypatch.setattr(record, "parent_command", lambda: "python -m pytest")
+    with pytest.raises(loop.LoopError, match="live.py"):
+        loop.live_transport(Client())
+
+
+def test_the_import_guard_sees_from_appeals_import_score() -> None:
+    import ast
+
+    for source in ("from appeals import score", "from appeals import review as r", "import appeals.score"):
+        assert loop_imports_forbidden(ast.parse(source)), source
+    assert not loop_imports_forbidden(ast.parse("from appeals import tools"))
+
+
+def loop_imports_forbidden(tree: Any) -> bool:
+    import ast
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names = [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            names = [f"{node.module or ''}.{a.name}" for a in node.names] + [node.module or ""]
+        else:
+            continue
+        if any(n.startswith(("appeals.review", "appeals.score")) for n in names):
+            return True
+    return False
 
 
 def test_interpreter_options_with_values_are_skipped(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -448,7 +507,4 @@ def test_the_agent_package_imports_neither_review_nor_the_label() -> None:
     import ast
 
     for path in Path(loop.__file__).parent.glob("*.py"):
-        for node in ast.walk(ast.parse(path.read_text())):
-            names = [a.name for a in node.names] if isinstance(node, ast.Import) else (
-                [node.module or ""] if isinstance(node, ast.ImportFrom) else [])  # fmt: skip
-            assert not any(n.startswith(("appeals.review", "appeals.score")) for n in names), path
+        assert not loop_imports_forbidden(ast.parse(path.read_text())), path
