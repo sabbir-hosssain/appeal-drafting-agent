@@ -16,14 +16,16 @@ from html import escape
 from pathlib import Path
 
 from appeals import baseline
+from appeals.agent import case_run, loop
 from appeals.decide import decide
 from appeals.grounding import check
 from appeals.letter import NoLetter, render
-from appeals.schema import AppealProposal, Decision, Label
+from appeals.schema import AppealProposal, Decision, Finding, Label
 from appeals.score import load_label
 from appeals.tools import CASES, Case, load_case
 from sandbox.schema import ToolCallRecord
 
+DEFAULT_PROMPT = "appeal_v1"
 DEFAULT_OUT = Path(__file__).resolve().parent / "dist"
 CSS = """
 :root{color-scheme:light dark;--bg:#fbfbf8;--fg:#1d1f23;--mut:#5b616b;--line:#d7d9de;--card:#fff;--mark:#ffe58a;
@@ -44,10 +46,24 @@ mark{background:var(--mark);color:inherit;padding:0 .1em}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);
 padding:.35rem .4rem}
 .met,.draft{color:var(--ok)}.not_met,.do_not_appeal{color:var(--bad)}.not_shown,.needs_evidence{color:var(--warn)}
+.diff{background:var(--mark);font-weight:600;padding:0 .3em;border-radius:3px}
 .tag{font-weight:600}.mut{color:var(--mut)}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:.2rem 1rem;margin:0}dd{margin:0}
 @media (max-width:30rem){dl{grid-template-columns:1fr}th,td{padding:.3rem .2rem}main,header,nav{padding:.5rem}}
 """
+
+
+AgentOutcome = case_run.CaseResult | str  # a result, or the reason there is none
+
+
+def load_agent(case_id: str, prompt_id: str = DEFAULT_PROMPT, recordings_dir: Path = loop.RECORDINGS_DIR) -> AgentOutcome:
+    """The recorded agent run for a case, by replay (no model call). A missing or stale recording gives the reason."""
+    try:
+        return case_run.replay_case(case_id, prompt_id, recordings_dir=recordings_dir)
+    except FileNotFoundError:  # no prompt file yet; the message would hold a local path, so it is not shown
+        return f"no usable recording: there is no prompt file for {prompt_id}"
+    except loop.LoopError as exc:
+        return f"no usable recording: {exc}"
 
 
 def highlight(text: str, quotes: Sequence[str]) -> str:
@@ -75,7 +91,7 @@ def _page(title: str, body: str) -> str:
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{escape(title)}</title><style>{CSS}</style></head><body>"
         f'<a class="skip" href="#main">Skip to content</a><header><strong>Appeal drafting agent</strong> '
-        f'<span class="mut">synthetic data, baseline output</span></header><main id="main">{body}</main></body></html>\n'
+        f'<span class="mut">synthetic data, agent runs beside the baseline</span></header><main id="main">{body}</main></body></html>\n'
     )
 
 
@@ -104,9 +120,9 @@ def _policy(case: Case) -> str:
     return f'<section id="policy"><h2>Policy in force: {escape(p.title)}</h2><p class="mut">{escape(meta)}</p>{grounds}</section>'
 
 
-def _documents(case: Case, proposal: AppealProposal) -> str:
+def _documents(case: Case, proposals: Sequence[AppealProposal]) -> str:
     quotes: dict[str, list[str]] = {}
-    for f in proposal.findings:
+    for f in (f for pr in proposals for f in pr.findings):
         for e in f.evidence:
             quotes.setdefault(e.doc_id, []).append(e.quote)
     own = case.claim.patient.id
@@ -174,7 +190,48 @@ def _baseline_note(case_id: str, calls: Sequence[ToolCallRecord]) -> str:
             f"It made {len(calls)} read-only tool calls on {escape(case_id)}: {escape(names)}.</p></section>")  # fmt: skip
 
 
-def case_page(case_id: str, root: Path = CASES) -> tuple[str, dict[str, str]]:
+def _quote_list(finding: Finding) -> str:
+    return "".join(
+        f'<div><a href="#doc-{escape(e.doc_id)}">{escape(e.doc_id)}</a>: &ldquo;{escape(e.quote)}&rdquo;</div>'
+        for e in finding.evidence
+    )
+
+
+def _agent(base: AppealProposal, base_decision: Decision, result: AgentOutcome, prompt_id: str) -> str:
+    head = (f'<section id="agent"><h2>Agent beside baseline</h2><p class="mut">Replayed from a recording of prompt '
+            f"{escape(prompt_id)}; no model is called.</p>")  # fmt: skip
+    if isinstance(result, str):
+        return head + f"<p>{escape(result)}</p></section>"
+    if result.proposal is None or result.decision is None:
+        failed = "".join(f"<li>{escape(f.where)}: {escape(f.detail)}</li>" for f in result.grounding_failures)
+        return (head + f"<p>{_tag('needs_person')} No agent findings. {escape(result.reason or '')}</p>"
+                + (f"<ul>{failed}</ul>" if failed else "") + "</section>")  # fmt: skip
+    mine = {f.criterion_id: f for f in result.proposal.findings}
+    theirs = {f.criterion_id: f for f in base.findings}
+    rows, diffs = [], 0
+    for cid in [*theirs, *(c for c in mine if c not in theirs)]:
+        a, b = mine.get(cid), theirs.get(cid)
+        differs = (a.status if a else None) != (b.status if b else None)
+        diffs += differs
+        mark = '<span class="diff">differs</span>' if differs else '<span class="mut">same</span>'
+        detail = escape(a.statement) + _quote_list(a) if a else ""
+        rows.append(
+            f"<tr><td>{escape(cid)}</td><td>{_tag(b.status) if b else '-'}</td><td>{_tag(a.status) if a else '-'}</td>"
+            f"<td>{mark}</td><td>{detail}</td></tr>"
+        )
+    same = result.decision.outcome == base_decision.outcome
+    outcome = (f"<p>Outcome: baseline {_tag(base_decision.outcome)}, agent {_tag(result.decision.outcome)} "
+               + ('<span class="mut">same</span>' if same else '<span class="diff">differs</span>') + "</p>")  # fmt: skip
+    letter = (f"<h3>Agent letter</h3><pre>{escape(result.letter)}</pre>" if result.letter
+              else '<p class="mut">No agent letter.</p>')  # fmt: skip
+    return (head + f"<p>{diffs} of {len(rows)} criteria differ.</p>" + outcome
+            + "<table><thead><tr><th>Criterion</th><th>Baseline</th><th>Agent</th><th>Compared</th>"
+            + "<th>Agent statement and quotes</th></tr></thead><tbody>"
+            + "".join(rows) + "</tbody></table>" + letter + "</section>")  # fmt: skip
+
+
+def case_page(case_id: str, root: Path = CASES, agent: AgentOutcome | None = None,
+              prompt_id: str = DEFAULT_PROMPT) -> tuple[str, dict[str, str]]:  # fmt: skip
     """The page for one case, and the facts the index shows about it."""
     case = load_case(case_id, root)
     proposal, calls = baseline.propose(case_id, root=root)
@@ -183,30 +240,44 @@ def case_page(case_id: str, root: Path = CASES) -> tuple[str, dict[str, str]]:
     decision = decide(case.policy, statuses, deadline_passed=case.deadline_passed)
     grounded = not check(proposal, calls, case_id)
     denial = calls[0].output
+    if agent is None:
+        agent = load_agent(case_id, prompt_id)
+    agent_proposal = None if isinstance(agent, str) else agent.proposal
     body = (
         f'<nav><a href="index.html">All cases</a></nav><h1>{escape(case_id)}: {escape(case.policy.title)}</h1>'
-        + _denial(denial) + _policy(case) + _documents(case, proposal)
-        + _findings(case, proposal, dict(label.criteria)) + _outcome(decision, label.expected_outcome, grounded)
+        + _denial(denial) + _policy(case) + _documents(case, [p for p in (proposal, agent_proposal) if p])
+        + _findings(case, proposal, dict(label.criteria)) + _agent(proposal, decision, agent, prompt_id) + _outcome(decision, label.expected_outcome, grounded)
         + _letter(case, proposal, calls) + _label(label) + _baseline_note(case_id, calls)
     )  # fmt: skip
     facts = {"case_id": case_id, "policy": case.policy.policy_id, "baseline": decision.outcome,
-             "expected": label.expected_outcome}  # fmt: skip
+             "expected": label.expected_outcome, "agent": _agent_outcome(agent)}  # fmt: skip
     return _page(f"{case_id} appeal review", body), facts
+
+
+def _agent_outcome(agent: AgentOutcome) -> str:
+    if isinstance(agent, str):
+        return "no_recording"
+    return agent.decision.outcome if agent.decision else "needs_person"
+
+
+def _agent_cell(value: str) -> str:
+    return '<span class="mut">no recording</span>' if value == "no_recording" else _tag(value)
 
 
 def _index(rows: Sequence[dict[str, str]]) -> str:
     lines = "".join(
         f'<tr><td><a href="{escape(r["case_id"])}.html">{escape(r["case_id"])}</a></td><td>{escape(r["policy"])}</td>'
-        f'<td>{_tag(r["baseline"])}</td><td>{_tag(r["expected"])}</td></tr>' for r in rows
+        f'<td>{_tag(r["baseline"])}</td><td>{_agent_cell(r["agent"])}</td><td>{_tag(r["expected"])}</td></tr>' for r in rows
     )
     right = sum(r["baseline"] == r["expected"] for r in rows)
     return _page("Appeal review cases", (
         f"<h1>Cases</h1><p>The baseline's outcome matches the label on {right} of {len(rows)} dev cases.</p>"
-        '<section><table><thead><tr><th>Case</th><th>Policy</th><th>Baseline</th><th>Expected</th></tr></thead>'
+        '<section><table><thead><tr><th>Case</th><th>Policy</th><th>Baseline</th><th>Agent</th><th>Expected</th></tr></thead>'
         f"<tbody>{lines}</tbody></table></section>"))  # fmt: skip
 
 
-def build(out: Path, cases: Sequence[str] | None = None, root: Path = CASES) -> list[Path]:
+def build(out: Path, cases: Sequence[str] | None = None, root: Path = CASES, prompt_id: str = DEFAULT_PROMPT,
+          recordings_dir: Path = loop.RECORDINGS_DIR) -> list[Path]:  # fmt: skip
     """Write index.html and one page per case into `out`. Only dev cases; anything else raises."""
     ids = list(cases) if cases else sorted(p.name for p in root.iterdir() if (p / "case.json").is_file())
     for case_id in ids:
@@ -218,7 +289,7 @@ def build(out: Path, cases: Sequence[str] | None = None, root: Path = CASES) -> 
     out.mkdir(parents=True, exist_ok=True)
     written, rows = [], []
     for case_id in ids:
-        html, facts = case_page(case_id, root)
+        html, facts = case_page(case_id, root, load_agent(case_id, prompt_id, recordings_dir), prompt_id)
         (out / f"{case_id}.html").write_text(html)
         written.append(out / f"{case_id}.html")
         rows.append(facts)
