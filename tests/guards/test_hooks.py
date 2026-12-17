@@ -11,10 +11,11 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+PYTHON = os.environ.get("HOOK_PYTHON", sys.executable)  # CI also runs these on an old python3
 
 
 def hook(name: str, **tool_input: str) -> int:
-    done = subprocess.run([sys.executable, ROOT / ".claude" / "hooks" / name], input=json.dumps({"tool_input": tool_input}),
+    done = subprocess.run([PYTHON, ROOT / ".claude" / "hooks" / name], input=json.dumps({"tool_input": tool_input}),
                           capture_output=True, text=True, env={**os.environ, "CLAUDE_PROJECT_DIR": str(ROOT)}, check=False)  # fmt: skip
     return done.returncode
 
@@ -46,7 +47,7 @@ def hook(name: str, **tool_input: str) -> int:
     "cp /tmp/x.py src/appeals/grounding.py",
     "git checkout HEAD~3 -- scoring/gates.yaml",
     "python3 -c \"from pathlib import Path; Path('scoring/caps.json').write_text('{}')\"",
-    "cd /tmp; mv /repo/tests/guards/test_hooks.py /tmp",
+    f"cd /tmp; mv {ROOT}/tests/guards/test_hooks.py /tmp",
     "git clean -fdx",
 ])  # fmt: skip
 def test_blocked(command: str) -> None:

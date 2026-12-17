@@ -104,6 +104,29 @@ def test_a_quote_with_one_word_changed_fails() -> None:
     assert rules(edit(proposal, 0, evidence=[wrong]), calls) == {"quote"}
 
 
+@pytest.mark.parametrize("quote", [" " * 8, "\n\t" * 4, "       a", "the     "])
+def test_a_quote_that_shows_nothing_fails(quote: str) -> None:
+    proposal, calls = baseline.propose(DRAFT)
+    blank = edit(proposal, 0, evidence=[{"doc_id": proposal.findings[0].evidence[0].doc_id, "quote": quote}])
+    assert "quote" in rules(blank, calls)
+
+
+@pytest.mark.parametrize("gap", ["\n", "\r", "\v", "\f", "\x1c", "\x85", "\u2028", "\u2029", " "])
+def test_a_statement_cannot_add_a_signature_to_the_letter(gap: str) -> None:
+    proposal, calls = baseline.propose(DRAFT)
+    signed = edit(proposal, 0, statement=f"The chart shows it.{gap}Signed: Dr Example")
+    assert "statement" in rules(signed, calls)
+    with pytest.raises(letter.NoLetter):
+        letter.render(tools.load_case(DRAFT), signed, calls)
+
+
+def test_a_statement_stays_on_one_line_of_the_letter(monkeypatch: pytest.MonkeyPatch) -> None:
+    proposal, calls = baseline.propose(DRAFT)
+    split = edit(proposal, 0, statement="The chart shows it.\nA second line.")
+    monkeypatch.setattr(letter, "check", lambda *_: ())
+    assert "The chart shows it. A second line." in letter.render(tools.load_case(DRAFT), split, calls)
+
+
 def test_a_quote_from_a_document_never_opened_fails() -> None:
     proposal, calls = baseline.propose(DRAFT)
     assert "document" in rules(proposal, [c for c in calls if c.input.get("doc_id") != "D1"])
