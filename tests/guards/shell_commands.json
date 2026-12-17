@@ -300,8 +300,6 @@
   "find $(git rev-parse --show-toplevel)/redteam -name '*.py'",
   "sed -i '' 's/[z-a]/x/' viewer/build.py",
   "gh api repos/o/r/pulls/3 | jq '.merged' -e",
-  "git push -u origin \"$(git branch --show-current)\"",
-  "BR=$(git branch --show-current); git push -u origin $BR",
   "export B=s1-x; git push origin $B",
   "n=$(grep -c \"it's\" README.md)",
   "n=$(grep -c \"foo(\" README.md)",
