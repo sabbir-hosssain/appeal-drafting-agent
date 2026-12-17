@@ -47,7 +47,7 @@ def render(case: Case, proposal: AppealProposal, calls: Sequence[ToolCallRecord]
     cited: dict[str, str] = {}
     for number, criterion in enumerate(ground.criteria, start=1):
         finding = findings[criterion.id]
-        out += [f"{number}. The policy requires: {criterion.text}", f"   {finding.statement}"]
+        out += [f"{number}. The policy requires: {criterion.text}", f"   {' '.join(finding.statement.split())}"]
         for item in finding.evidence:
             doc = case.documents[item.doc_id]
             cited[doc.doc_id] = f"{doc.doc_id}: {doc.type.replace('_', ' ')}, {doc.date.isoformat()}"

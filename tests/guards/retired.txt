@@ -1,0 +1,1 @@
+# Tests taken out on purpose, one `<path>::<name>` a line. Architect only. Read by scripts/census.py.
