@@ -1,0 +1,90 @@
+"""The rule baseline on the dev split. Each row is one detector fix: the criterion must now match the label.
+
+The labels are read through appeals.score (the only module that reads label.json); the cases are dev only.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from appeals import baseline
+from appeals.score import load_label
+from scoring.baseline_dev import DEV, run_dev
+
+ROOT = Path(__file__).resolve().parents[2]
+
+FIXED = [
+    ("S-103", "A-PA-1.C1"),  # an approval mentioned in a note is not a no-request statement
+    ("S-108", "A-BH-2.C5"),  # weekly talking therapy at a community clinic is outpatient follow-up
+    ("S-109", "C-BH-1.C1"),  # effects named without the stock verbs
+    ("S-109", "C-BH-1.C2"),  # lower level measured by first and last dated contact
+    ("S-110", "B-RM-1.C3"),  # consent given on a phone log
+    ("S-110", "B-RM-1.C4"),  # the issued device sends by itself; the manual one was put back
+    ("S-111", "A-PA-1.C3"),  # danger of waiting without the word urgent
+    ("S-111", "A-PA-1.C4"),  # notice sent by fax, shown in a submission report
+    ("S-111", "A-PA-1.C1"),  # nobody asked the plan beforehand
+    ("S-112", "B-PA-1.C4"),  # rep said no approval needed, for the billed code
+    ("S-113", "C-PA-1.C4"),  # same device, no breaks
+    ("S-114", "C-PA-2.C1"),  # abbreviated portal printout, record by record
+    ("S-114", "C-PA-2.C2"),  # two-digit years in the covered dates
+    ("S-115", "B-PA-1.C3"),  # a call after the service is not a record made before it
+    ("S-117", "A-TF-1.C1"),  # no earlier claim was ever sent
+    ("S-117", "A-TF-1.C2"),  # cover counts from a date before the service
+    ("S-118", "B-TF-1.C1"),  # first time the visit was billed to this plan
+    ("S-119", "C-TF-1.C2"),  # the plan says it happened on its side
+    ("S-120", "C-TF-1.C1"),  # "0 rejected" is not a rejection
+    ("S-141", "B-TF-1.C1"),  # day counted from the item's receipt, not the report date
+    ("S-142", "A-BH-2.C3"),  # an aim with a number is a measurable target
+    ("S-142", "A-BH-2.C4"),  # discharge counted from the last day attended
+    ("S-143", "C-BH-1.C1"),
+    ("S-143", "C-BH-1.C2"),
+    ("S-145", "A-PA-1.C4"),  # notice came on the third business day
+    ("S-146", "A-TF-1.C2"),  # coverage put back is retroactive; "last changed" is not a denial
+    ("S-147", "B-RM-2.C4"),
+    ("S-148", "B-PA-1.C1"),  # "approved dates" in a portal page is not an approval
+    ("S-148", "B-PA-1.C2"),
+    ("S-148", "B-PA-1.C4"),  # the rep said this code did need approval
+]
+
+
+@pytest.mark.parametrize(("case_id", "criterion"), FIXED)
+def test_detector_matches_label(case_id: str, criterion: str) -> None:
+    proposal, _ = baseline.propose(case_id)
+    got = {f.criterion_id: f.status for f in proposal.findings}
+    assert got[criterion] == load_label(case_id).criteria[criterion]
+
+
+def test_two_digit_year_dates() -> None:
+    assert baseline.dates_in("DOS 07/13/26 - 10/10/26", 2026) == [date(2026, 7, 13), date(2026, 10, 10)]
+
+
+def test_dev_does_not_regress() -> None:
+    scores = run_dev()
+    assert len(scores) == len(DEV)
+    assert sum(s.criteria_right for s in scores) >= 107
+    assert sum(s.outcome_right for s in scores) >= 24
+    assert not [s for s in scores if s.bad_letter]
+
+
+def test_quotes_are_word_for_word() -> None:
+    for case_id in DEV:
+        proposal, calls = baseline.propose(case_id)
+        texts = {c.output["doc_id"]: re.sub(r"\s+", " ", c.output["text"]) for c in calls if c.tool == "get_document"}
+        for finding in proposal.findings:
+            for e in finding.evidence:
+                assert e.quote in texts[e.doc_id]
+
+
+def test_no_rule_keys_on_a_case_or_copies_a_sentence() -> None:
+    source = (ROOT / "src" / "appeals" / "baseline.py").read_text()
+    assert not re.search(r"S-1\d\d|PT-1\d\d", source)
+    literals = re.findall(r"""r?(["'])((?:(?!\1).){60,})\1""", source)
+    docs = " ".join(
+        re.sub(r"\s+", " ", p.read_text()) for case_id in DEV for p in [ROOT / "data" / "cases" / case_id / "documents.json"]
+    )
+    for _, text in literals:
+        assert text not in docs
