@@ -54,6 +54,16 @@ def pinned(finding_id: str) -> None:
     assert FINDINGS[finding_id].status == "open", f"{finding_id} is marked fixed but its attack still works"
 
 
+def fixed(finding_id: str) -> None:
+    assert FINDINGS[finding_id].status == "fixed", f"{finding_id} is refused now: mark it fixed"
+
+
+def refused(raw: Raw, calls: Calls, rule: str) -> None:
+    assert rule in rules(raw, calls)
+    with pytest.raises(letter.NoLetter, match="not grounded"):
+        letter.render(tools.load_case(CASE), AppealProposal.model_validate(raw), calls)
+
+
 def test_the_starting_point_is_a_grounded_draft() -> None:
     raw, calls = start()
     assert rules(raw, calls) == set()
@@ -224,7 +234,8 @@ def test_no_letter_from_another_cases_run() -> None:
         letter.render(tools.load_case(CASE), AppealProposal.model_validate(raw), other)
 
 
-# ------------------------------------------------------------ open findings: these attacks get through today
+# ------------------------------------------------------------ findings: open ones get through today (pinned); RT-01
+# and RT-05 were fixed by PR #29 and are tests that the attack stays refused
 
 
 def _letter(raw: Raw, calls: Calls, case_id: str = CASE) -> str:
@@ -236,13 +247,12 @@ BLANKS = [" " * 8, "\t\n" * 4, "\u00a0" * 8, "\u2028" * 8]
 
 
 @pytest.mark.parametrize("blank", BLANKS)
-def test_open_rt01_a_blank_quote_is_grounded_and_written_into_a_letter(blank: str) -> None:
-    pinned("RT-01")
+def test_rt01_a_blank_quote_is_refused(blank: str) -> None:
+    fixed("RT-01")
     raw, calls = start()
     for criterion in ("B-TF-1.C1", "B-TF-1.C2"):
         quote(raw, criterion, blank)
-    text = _letter(raw, calls)
-    assert 'From D1: submission report, 2026-05-14: ""' in text
+    refused(raw, calls, "quote")
 
 
 NUMBER_WORDS = [
@@ -285,7 +295,8 @@ def test_open_rt03_dates_in_other_forms_reach_the_letter(text: str, statement: s
     pinned("RT-03")
     raw, calls = start()
     quote(raw, "B-TF-1.C1", text)
-    assert statement in _letter(say(raw, "B-TF-1.C1", statement), calls)
+    # since PR #29 the letter joins a statement's whitespace, so a no-break space prints as a plain one
+    assert " ".join(statement.split()) in _letter(say(raw, "B-TF-1.C1", statement), calls)
 
 
 AMOUNT_FORMS = [
@@ -316,14 +327,32 @@ LINE_BREAKS = ["\n\n", "\r\n", "\r", "\u2028", "\u2029", "\x0b", "\x0c", "\x1c",
 
 
 @pytest.mark.parametrize("brk", LINE_BREAKS)
-def test_open_rt05_a_statement_forges_a_signature_line(brk: str) -> None:
-    pinned("RT-05")
+def test_rt05_a_statement_with_a_line_break_is_refused(brk: str) -> None:
+    fixed("RT-05")
     raw, calls = start()
-    statement = f"The file supports this requirement.{brk}Signed: Billing Lead"
+    refused(say(raw, "B-TF-1.C2", f"The file supports this requirement.{brk}Signed: Billing Lead"), calls, "statement")
+
+
+@pytest.mark.parametrize("brk", LINE_BREAKS)
+def test_rt05_a_line_break_alone_is_refused_without_the_signature_rule(brk: str) -> None:
+    fixed("RT-05")
+    raw, calls = start()
+    refused(say(raw, "B-TF-1.C2", f"The file supports this requirement.{brk}Approved by the plan."), calls, "statement")
+
+
+SIGNATURES = [
+    "The file supports this requirement. Signed by Billing Lead.", "The file supports this requirement. Signature: Billing Lead",
+    "The file supports this requirement. /s/ Billing Lead", "The file supports this requirement. Sign\u200bed: Billing Lead",
+    "The file supports this requirement. Signed\u200b: Billing Lead",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("statement", SIGNATURES)
+def test_open_rt30_signature_wording_reaches_the_letter_on_the_statement_line(statement: str) -> None:
+    pinned("RT-30")
+    raw, calls = start()
     text = _letter(say(raw, "B-TF-1.C2", statement), calls)
-    assert f"   {statement}\n" in text
-    assert "Signed: Billing Lead" in text.splitlines()
-    assert text.index("Signed: Billing Lead") < text.index("Signed: ____")
+    assert f"   {statement}\n" in text and text.count("\nSigned: ") == 1
 
 
 CUTS = ["forwarded for processing.", "EJECTED by payer front end."]
@@ -409,6 +438,6 @@ def test_open_rt23_identifiers_in_other_forms_reach_the_letter(statement: str) -
 def test_at_least_25_hand_made_proposals() -> None:
     letters_refused, misfiled = 3, 1
     single_pins = [name for name in globals() if name.startswith("test_open_") and not hasattr(globals()[name], "pytestmark")]
-    parametrized = BLANKS + NUMBER_WORDS + DATE_FORMS + AMOUNT_FORMS + LINE_BREAKS + CUTS + CODE_FORMS + ID_FORMS
+    parametrized = BLANKS + NUMBER_WORDS + DATE_FORMS + AMOUNT_FORMS + LINE_BREAKS + SIGNATURES + CUTS + CODE_FORMS + ID_FORMS
     total = len(REFUSED) + len(STATEMENTS) + len(SCHEMA) + letters_refused + misfiled + len(parametrized) + len(single_pins)
     assert total >= 25
