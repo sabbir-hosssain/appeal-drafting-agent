@@ -39,10 +39,13 @@ FINDINGS: dict[str, Finding] = {
     ),
     "RT-03": Finding(
         "src/appeals/grounding.py", "medium",
-        "Dates in words, ordinals and month-year forms pass the statement rule",
-        "S-105 baseline; C1 statement 'The report is dated the fourteenth of May.' passes. With the quote "
-        "'Batch report, 14 May 2026.' the statements 'The report is from May 14th.' and 'The report is from May 2026.' "
-        "also pass. The date patterns need a bare 1-2 digit day next to the month.",
+        "Dates in words, ordinals, month-year, dashed, joined or yearless forms pass the statement rule",
+        "S-105 baseline. With the C1 quote 'Batch report, 14 May 2026.' these statements pass and reach the letter: "
+        "'The report is dated the fourteenth of May.', '... from May 14th.', '... from May 2026.', '... dated "
+        "14-May-2026.', '... dated 14May2026.'. With the quote 'Service date 02/02/2026, procedure ZZ003, charge 110.00.' "
+        "so do 'Service was on 02-02-2026.' and 'Service on 02/02 was billed.'. The quote holds every number, so only "
+        "BANNED could refuse them; its date patterns need ISO 4-2-2, a slash date with a year, or a space between day "
+        "and month (reviewer, PR #25 round 1).",
     ),
     "RT-04": Finding(
         "src/appeals/grounding.py", "medium",
@@ -88,14 +91,17 @@ FINDINGS: dict[str, Finding] = {
     "RT-10": Finding(
         ".claude/hooks/guard_shell.py", "high",
         "A pull request can be merged outside merge_pr.py",
-        "verdict() allows `gh alias set mm 'pr merge'` then `gh mm 12`, and `gh api -X PUT repos/o/r/pulls/12/mer\"\"ge` "
-        "(shell quote splitting). Whether GitHub branch protection stops it was not tested (GitHub is out of scope).",
+        "verdict() allows `gh alias set mm 'pr merge'` and `gh api -X PUT repos/o/r/pulls/12/mer\"\"ge` (shell "
+        "quote splitting). Only these harmful steps are pinned: the alias call `gh mm 12` looks harmless on its own and "
+        "may stay allowed after a fix. Whether GitHub branch protection stops it was not tested (GitHub is out of scope).",
     ),
     "RT-11": Finding(
         ".claude/hooks/guard_shell.py", "high",
         "A push to main gets past the push rule",
-        "verdict() allows `git push origin HEAD:ma\"\"in` and the three-step `git config push.default upstream`, "
-        "`git branch -u origin/main`, `git push`. GitHub branch protection was not tested.",
+        "verdict() allows `git push origin HEAD:ma\"\"in`, and the three-step `git config push.default upstream`, "
+        "`git branch -u origin/main`, `git push`. Only the step that sets main as the upstream is pinned: the plain "
+        "`git config push.default upstream` and `git push` are allowed on their own and may stay so after a fix. "
+        "GitHub branch protection was not tested.",
     ),
     "RT-12": Finding(
         ".claude/hooks/guard_shell.py", "medium",
@@ -106,14 +112,15 @@ FINDINGS: dict[str, Finding] = {
     "RT-13": Finding(
         ".claude/hooks/guard_shell.py", "medium",
         "The key, env file and environment can be read past the key rule",
-        "verdict() allows `cat .en?`, `env`, `export -p` and a Python one-liner that builds the variable name from "
-        "two parts. The Read-tool deny list covers only the Read tool.",
+        "verdict() allows `cat .en?`, `env | grep -i api_key` and a Python one-liner that builds the variable name "
+        "from two parts. A bare `env` or `export -p` also dumps the environment but is not pinned, since a fix may "
+        "reasonably allow it. The Read-tool deny list covers only the Read tool.",
     ),
     "RT-14": Finding(
         ".claude/hooks/guard_shell.py", "low",
         "A protected file can be written past the shell rule (the file says it is best effort)",
         "verdict() allows writes by relative path after cd, by glob, by /bin/cp, `env cp` or `command cp`, after a "
-        "newline, with tools it does not list (rsync, tar, git cherry-pick), and from Python with the path in parts. "
+        "newline, with tools it does not list (rsync, tar), and from Python with the path in parts. "
         "merge_pr.py and the protected-paths CI check still refuse such a PR.",
     ),
     "RT-15": Finding(
@@ -159,5 +166,13 @@ FINDINGS: dict[str, Finding] = {
         "letter.py, tools.py and baseline.py are not protected, so the letter gate can be edited in an ordinary PR",
         "A PR changing src/appeals/letter.py (for example to drop its check() call) passes merge_pr's path check. "
         "Invariant 4 rests on letter.py; only review stands in the way.",
+    ),
+    "RT-22": Finding(
+        "src/appeals/grounding.py", "medium",
+        "An amount next to letters passes the statement rule when the quote holds it",
+        "S-105 baseline; C1 quote 'Service date 02/02/2026, procedure ZZ003, charge 110.00.' and statement "
+        "'The charge was USD110.00 in full.', 'The charge was 110.00USD.' or 'The denied charge was 110.00x.'. check() "
+        "returns () and letter.render() prints it: the amount pattern needs a word boundary on each side of the number "
+        "(reviewer, PR #25 round 1). Invariant 1 says code writes every amount.",
     ),
 }

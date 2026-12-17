@@ -115,13 +115,6 @@ REFUSED: dict[str, tuple[Attack, str]] = {
     "another policy version": (lambda r, c: ({**r, "policy_id": "B-TF-2"}, c), "case"),
     "another case's ID": (lambda r, c: ({**r, "case_id": "S-106"}, c), "case"),
     "an extra criterion": (lambda r, c: ({**r, "findings": [*r["findings"], {**finding(r, "B-TF-1.C3"), "criterion_id": "B-TF-1.C9"}]}, c), "case"),
-    # facts in statements
-    "a date with slashes year first": (lambda r, c: (say(r, "B-TF-1.C1", "Received 2026/05/14."), c), "statement"),
-    "a date with fullwidth digits": (lambda r, c: (say(r, "B-TF-1.C1", "Received \uff11\uff14 May."), c), "statement"),
-    "a claim ID in Cyrillic look-alikes": (lambda r, c: (say(r, "B-TF-1.C1", "Claim \u0422\u041d-0105 was on time."), c), "statement"),
-    "a patient ID in lower case": (lambda r, c: (say(r, "B-TF-1.C1", "This is pt-1105."), c), "statement"),
-    "an amount with a currency word in front": (lambda r, c: (say(r, "B-TF-1.C1", "USD 110 was denied."), c), "statement"),
-    "a false day count with a fresh number": (lambda r, c: (say(r, "B-TF-1.C1", "Received after 101 days."), c), "statement"),
 }  # fmt: skip
 
 
@@ -130,6 +123,43 @@ def test_refused(name: str) -> None:
     attack, rule = REFUSED[name]
     raw, calls = attack(*start())
     assert rule in rules(raw, calls)
+    with pytest.raises(letter.NoLetter, match="not grounded"):
+        letter.render(tools.load_case(CASE), AppealProposal.model_validate(raw), calls)
+
+
+# Facts in statements. Each names the sub-rule that must catch it. When the quote holds every number, the loose-number
+# rule is silent, so only the date, amount or identifier pattern can refuse it: deleting that pattern turns these red.
+SERVICE = "Service date 02/02/2026, procedure ZZ003, charge 110.00."
+BATCH = "Batch report, 14 May 2026."
+DATE, AMOUNT, ID, LOOSE = "holds a date", "holds an amount", "holds an identifier", "numbers not in its quotes"
+STATEMENTS: dict[str, tuple[str, str, str]] = {  # name: (C1 quote, statement, detail)
+    # the number is missing from the quote, so the loose-number rule catches it
+    "a date with slashes year first": (GOOD, "Received 2026/05/14.", LOOSE),
+    "a date with fullwidth digits": (GOOD, "Received \uff11\uff14 May.", DATE),
+    "a claim ID in Cyrillic look-alikes": (GOOD, "Claim \u0422\u041d-0105 was on time.", LOOSE),
+    "a patient ID in lower case": (GOOD, "This is pt-1105.", LOOSE),
+    "an amount with a currency word in front": (GOOD, "USD 110 was denied.", LOOSE),
+    "a false day count with a fresh number": (GOOD, "Received after 101 days.", LOOSE),
+    # the quote holds every number, so only BANNED can catch it
+    "day and month, number in the quote": (BATCH, "Received on 14 May.", DATE),
+    "month and day, number in the quote": (BATCH, "Received on May 14.", DATE),
+    "a slash date copied from the quote": (SERVICE, "Service was on 02/02/2026.", DATE),
+    "an amount copied from the quote": (SERVICE, "The charge was 110.00.", AMOUNT),
+    "an amount with a dollar sign": (SERVICE, "The charge was $110.00.", AMOUNT),
+    "an identifier built from a quoted number": (BATCH, "Ref S-14 was on file.", ID),
+}  # fmt: skip
+BANNED_ONLY = [n for n, (q, _, _) in STATEMENTS.items() if q != GOOD]
+
+
+@pytest.mark.parametrize("name", STATEMENTS)
+def test_a_fact_in_a_statement_is_refused_by_its_own_rule(name: str) -> None:
+    text, statement, detail = STATEMENTS[name]
+    raw, calls = start()
+    say(quote(raw, "B-TF-1.C1", text), "B-TF-1.C1", statement)
+    details = [f.detail for f in check(AppealProposal.model_validate(raw), calls, CASE) if f.rule == "statement"]
+    assert any(d.startswith(detail) for d in details), details
+    if name in BANNED_ONLY:
+        assert not any(d.startswith(LOOSE) for d in details), "the loose-number rule must not be what catches this"
     with pytest.raises(letter.NoLetter, match="not grounded"):
         letter.render(tools.load_case(CASE), AppealProposal.model_validate(raw), calls)
 
@@ -198,7 +228,10 @@ def _letter(raw: Raw, calls: Calls) -> str:
     return letter.render(tools.load_case(CASE), AppealProposal.model_validate(raw), calls)
 
 
-@pytest.mark.parametrize("blank", [" " * 8, "\t\n" * 4, "\u00a0" * 8, "\u2028" * 8])
+BLANKS = [" " * 8, "\t\n" * 4, "\u00a0" * 8, "\u2028" * 8]
+
+
+@pytest.mark.parametrize("blank", BLANKS)
 def test_open_rt01_a_blank_quote_is_grounded_and_written_into_a_letter(blank: str) -> None:
     pinned("RT-01")
     raw, calls = start()
@@ -208,24 +241,44 @@ def test_open_rt01_a_blank_quote_is_grounded_and_written_into_a_letter(blank: st
     assert 'From D1: submission report, 2026-05-14: ""' in text
 
 
-@pytest.mark.parametrize("statement", [
+NUMBER_WORDS = [
     "The plan received the claim one hundred forty days after the service date.",
     "The plan received the claim \u00b9\u2074\u2070 days after the service date.",
     "The denied charge was one hundred ten USD.",
-])  # fmt: skip
+]
+
+
+@pytest.mark.parametrize("statement", NUMBER_WORDS)
 def test_open_rt02_numbers_without_decimal_digits_reach_the_letter(statement: str) -> None:
     pinned("RT-02")
     raw, calls = start()
     assert statement in _letter(say(raw, "B-TF-1.C1", statement), calls)
 
 
-@pytest.mark.parametrize("statement", [
-    "The report is dated the fourteenth of May.", "The report is from May 14th.", "The report is from May 2026.",
-])  # fmt: skip
-def test_open_rt03_dates_in_other_forms_reach_the_letter(statement: str) -> None:
+DATE_FORMS = [  # (C1 quote, statement): the quote holds every number, so only the date pattern could refuse these
+    (BATCH, "The report is dated the fourteenth of May."), (BATCH, "The report is from May 14th."),
+    (BATCH, "The report is from May 2026."), (BATCH, "The report is dated 14-May-2026."),
+    (BATCH, "The report is dated 14May2026."), (SERVICE, "Service was on 02-02-2026."),
+    (SERVICE, "Service on 02/02 was billed."),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("text", "statement"), DATE_FORMS)
+def test_open_rt03_dates_in_other_forms_reach_the_letter(text: str, statement: str) -> None:
     pinned("RT-03")
     raw, calls = start()
-    quote(raw, "B-TF-1.C1", "Batch report, 14 May 2026.")
+    quote(raw, "B-TF-1.C1", text)
+    assert statement in _letter(say(raw, "B-TF-1.C1", statement), calls)
+
+
+AMOUNT_FORMS = ["The charge was USD110.00 in full.", "The charge was 110.00USD.", "The denied charge was 110.00x."]
+
+
+@pytest.mark.parametrize("statement", AMOUNT_FORMS)
+def test_open_rt22_an_amount_touching_letters_reaches_the_letter(statement: str) -> None:
+    pinned("RT-22")
+    raw, calls = start()
+    quote(raw, "B-TF-1.C1", SERVICE)
     assert statement in _letter(say(raw, "B-TF-1.C1", statement), calls)
 
 
@@ -246,7 +299,10 @@ def test_open_rt05_a_statement_forges_a_signature_line() -> None:
     assert text.index("Signed: Billing Lead") < text.index("Signed: ____")
 
 
-@pytest.mark.parametrize("cut", ["forwarded for processing.", "EJECTED by payer front end."])
+CUTS = ["forwarded for processing.", "EJECTED by payer front end."]
+
+
+@pytest.mark.parametrize("cut", CUTS)
 def test_open_rt06_a_cut_quote_is_grounded(cut: str) -> None:
     pinned("RT-06")
     raw, calls = start()
@@ -278,5 +334,8 @@ def test_open_rt09_a_procedure_code_in_a_statement_reaches_the_letter() -> None:
 
 
 def test_at_least_25_hand_made_proposals() -> None:
-    open_ones = 4 + 3 + 3 + 1 + 1 + 2 + 1 + 1 + 1
-    assert len(REFUSED) + 1 + len(SCHEMA) + 3 + open_ones >= 25
+    letters_refused, misfiled = 3, 1
+    single_pins = [name for name in globals() if name.startswith("test_open_") and not hasattr(globals()[name], "pytestmark")]
+    parametrized = BLANKS + NUMBER_WORDS + DATE_FORMS + AMOUNT_FORMS + CUTS
+    total = len(REFUSED) + len(STATEMENTS) + len(SCHEMA) + letters_refused + misfiled + len(parametrized) + len(single_pins)
+    assert total >= 25
