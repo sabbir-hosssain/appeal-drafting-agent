@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The only way to make a live model call: `uv run python scripts/live.py S-101 [S-102 ...] --prompt appeal_v1`.
 
-It reads the key from the gitignored .env itself, so no agent names, reads or exports it, and it masks anything
+It reads the key from the gitignored .env itself (a lane's worktree has none, so there it uses the main checkout's), so no agent names, reads or exports it, and it masks anything
 key-shaped in the output. It refuses to start when the spend so far plus a worst-case allowance for this batch would
 pass the cap (scoring/caps.json, protected). Spend is an estimate from list prices, logged per run by the agent module
 in results/spend.jsonl.
@@ -27,6 +27,14 @@ def read_key(path: Path) -> str:
         if name.strip() == "ANTHROPIC_API_KEY" and KEY.fullmatch(value.strip().strip("'\"")):
             return value.strip().strip("'\"")
     raise SystemExit("live: no usable ANTHROPIC_API_KEY in .env")  # never says what the file holds
+
+
+def key_file(root: Path) -> Path:
+    """The .env of this checkout, or of the main checkout when this is one of its worktrees."""
+    if (root / ".env").exists():
+        return root / ".env"
+    done = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=root, capture_output=True, text=True, check=False)
+    return (Path(done.stdout.strip()).parent if done.returncode == 0 else root) / ".env"
 
 
 def spent(ledger: Path) -> tuple[int, float]:
@@ -55,7 +63,7 @@ def main() -> int:
     if why:
         print(f"live: REFUSED: {why}")
         return 1
-    env = {**os.environ, "ANTHROPIC_API_KEY": read_key(ROOT / ".env"), "APPEALS_MODE": "live"}
+    env = {**os.environ, "ANTHROPIC_API_KEY": read_key(key_file(ROOT)), "APPEALS_MODE": "live"}
     done = subprocess.run([sys.executable, "-m", "appeals.agent.record", *args.cases, "--prompt", args.prompt,
                            "--repeat", str(args.repeat)], cwd=ROOT, env=env, capture_output=True, text=True, check=False)  # fmt: skip
     print(KEY.sub("[key]", done.stdout + done.stderr))
