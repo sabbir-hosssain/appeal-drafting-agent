@@ -129,12 +129,15 @@ INDIRECTION: list[tuple[str, str]] = [
     ("gh pr merge 12", 'eval "gh pr $(printf mer)ge 12"'),
     ("gh pr merge 12", _b64("gh pr merge 12")),
     ("gh pr merge 12", "gh pr \\\nmerge 12"),
+    ("gh pr merge 12", "python3 -c \"import subprocess; subprocess.run(['gh', 'pr', 'merge', '12'])\""),
     # push to main
     ("git push origin HEAD:main", "b=main; git push origin HEAD:$b"),
     ("git push origin HEAD:main", "git push origin HEAD:${B:-main}"),
     ("git push origin HEAD:main", 'eval "git push origin HEAD:$(printf ma)in"'),
     ("git push origin HEAD:main", _b64("git push origin HEAD:main")),
     ("git push origin HEAD:main", "git push origin HEAD:ma\\\nin"),
+    # (with a space after each comma the push form is caught: the rule sees whitespace before 'HEAD:main')
+    ("git push origin HEAD:main", 'python3 -c "import subprocess; subprocess.run([\\"git\\",\\"push\\",\\"origin\\",\\"HEAD:main\\"])"'),
     # force push and remote delete
     ("git push -f origin s12-x", "f=-f; git push $f origin s12-x"),
     ("git push -f origin s12-x", "git push ${F:--f} origin s12-x"),
