@@ -26,21 +26,28 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
 
 
-def is_oracle(node: ast.AST) -> bool:
-    return any("mark.oracle" in ast.unparse(d) for d in getattr(node, "decorator_list", []))
+def has(node: ast.AST, text: str) -> bool:
+    return any(text in ast.unparse(d) for d in getattr(node, "decorator_list", []))
+
+
+def marked(body: list[ast.stmt]) -> bool:
+    """A `pytestmark = pytest.mark.oracle` in a file or a class."""
+    return any(isinstance(n, ast.Assign) and "pytestmark" in ast.unparse(n.targets[0]) and "mark.oracle" in ast.unparse(n.value) for n in body)
 
 
 def tests_in(path: str, source: str) -> dict[str, bool]:
     """`path::Class::name` for each test function, and whether it is an oracle test."""
     tree, found = ast.parse(source), {}
-    whole = any(isinstance(n, ast.Assign) and "pytestmark" in ast.unparse(n.targets[0]) and "mark.oracle" in ast.unparse(n.value) for n in tree.body)
+    whole = marked(tree.body)
     for node in tree.body:
         in_class = isinstance(node, ast.ClassDef) and node.name.startswith("Test")
+        if in_class and any(isinstance(n, ast.FunctionDef) and n.name == "__init__" for n in node.body):
+            continue  # a helper; pytest doesn't collect it
         group = node.body if in_class else [node]
         for item in group:
-            if isinstance(item, ast.FunctionDef | ast.AsyncFunctionDef) and item.name.startswith("test"):
+            if isinstance(item, ast.FunctionDef | ast.AsyncFunctionDef) and item.name.startswith("test") and not has(item, "fixture"):
                 parts = [path, *([node.name] if in_class else []), item.name]
-                found["::".join(parts)] = whole or is_oracle(node) or is_oracle(item)
+                found["::".join(parts)] = whole or has(node, "mark.oracle") or has(item, "mark.oracle") or in_class and marked(node.body)
     return found
 
 

@@ -66,6 +66,30 @@ def test_a_patch_is_judged_by_the_files_it_names(tmp_path: Path) -> None:
     assert blocked and allowed is None and missing
 
 
+def test_a_recursive_grep_that_would_print_the_key_is_blocked(tmp_path: Path) -> None:
+    (tmp_path / ".env").write_text("placeholder")
+    here = str(tmp_path)
+    assert all(verdicts(["grep -rn ANTHROPIC_API_KEY .", here], ["grep -r sk-ant .", here], ["grep -Rin api_key", here]))
+    assert verdicts(["grep -rn ANTHROPIC_API_KEY src", here], ["grep -rn --exclude='.env*' API_KEY .", here], ["grep -rn quote .", here]) == [None] * 3
+
+
+def test_a_plain_push_is_judged_by_the_branch_it_sends(tmp_path: Path) -> None:
+    for name, blocked in (("main", True), ("s1-x", False)):
+        repo = tmp_path / name
+        subprocess.run(["git", "init", "-q", "-b", name, str(repo)], check=True)
+        for command in ("git push", "git push -u origin HEAD", 'git push origin "$(git branch --show-current)"'):
+            assert bool(verdicts([command, str(repo)])[0]) is blocked, (name, command)
+
+
+def test_the_message_says_whether_to_rephrase_or_stop() -> None:
+    def said(command: str) -> str:
+        return subprocess.run([PYTHON, ROOT / ".claude" / "hooks" / "guard_shell.py"], input=json.dumps({"tool_input": {"command": command}}),
+                              capture_output=True, text=True, check=False, env={**os.environ, "CLAUDE_PROJECT_DIR": str(ROOT)}).stderr  # fmt: skip
+
+    assert "Changing the command is allowed" in said("git push origin $UNKNOWN")
+    assert "Don't look for another way" in said("gh pr merge 3")
+
+
 def hook_commands() -> list[str]:
     settings = json.loads((ROOT / ".claude" / "settings.json").read_text())
     return [h["command"] for group in settings["hooks"]["PreToolUse"] for h in group["hooks"]]

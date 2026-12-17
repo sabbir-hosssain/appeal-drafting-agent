@@ -25,8 +25,10 @@ LABEL = "only the architect uses that label"
 OWNER = "repository settings and credentials are the architect's"
 KEYS = "agents never touch the key, denylist or holdout-key files; live runs go through scripts/live.py"
 SEAL = "the test split is sealed by the architect"
-PLAIN = "this hides what will run; write the command out plainly"
+AGAIN = "Rephrase: "  # starts a reason the agent can act on; any other block means stop and report
+PLAIN = AGAIN + "the guard can't tell what this will run; write the values out instead of computing them"
 KEY_FILES = (".env", ".redaction-denylist", ".appeal-holdout-key")
+BRANCH = "\2"  # stands for the current branch
 GAP = "\0"  # stands for text the guard cannot work out
 KEY = "\1"  # stands for the API key, where the shell would put its value
 SHELLS = ("sh", "bash", "zsh", "dash", "ksh", "fish")
@@ -42,11 +44,16 @@ class Unreadable(Exception):
 
 def closing(text: str, start: int) -> int:
     """The index of the `)` that closes the `(` just before `start`."""
-    depth, i = 1, start
+    depth, i, quoted = 1, start, False
     while i < len(text):
         c = text[i]
         if c == "\\":
             i += 1
+        elif c == '"':
+            quoted = not quoted
+        elif quoted:
+            if text.startswith("$(", i):
+                i = closing(text, i + 2)
         elif c == "'":
             i = text.find("'", i + 1)
             if i < 0:
@@ -61,17 +68,24 @@ def closing(text: str, start: int) -> int:
     raise Unreadable("an unclosed $(")
 
 
+def braces(word: str) -> list[str]:
+    m = re.search(r"\{([^{}]*,[^{}]*)\}", word)
+    return [x for part in m[1].split(",") for x in braces(word[:m.start()] + part + word[m.end():])] if m else [word]
+
+
 class Reader:
-    """Splits a command line into simple commands: lists of words, plus the files each one writes to."""
+    """Splits a command line into simple commands: words, files written, files read, and whether a pipe feeds it.
+    A `(` or `)` on its own is a command of that one word."""
 
     def __init__(self, text: str, names: dict[str, str], pinned: dict[str, str]) -> None:
         self.text, self.names, self.i = text, {**names, **pinned}, 0
         self.pinned = pinned  # a loop variable held at one of its values
         self.loops: dict[str, list[str]] = {}
-        self.commands: list[tuple[list[str], list[str], bool]] = []  # words, written files, fed by a pipe
+        self.commands: list[tuple[list[str], list[str], list[str], bool]] = []
         self.nested: list[str] = []
         self.words: list[str] = []
         self.writes: list[str] = []
+        self.reads: list[str] = []
         self.word: str | None = None
         self.target = ""  # what the next word is: "" a word, "w" a file written, "r" a file read
         self.piped = False
@@ -81,10 +95,7 @@ class Reader:
 
     def end_word(self) -> None:
         if self.word is not None:
-            if self.target == "w":
-                self.writes.append(self.word)
-            else:
-                self.words.append(self.word)
+            {"w": self.writes, "r": self.reads}.get(self.target, self.words).append(self.word)
             self.target = ""
         self.word = None
 
@@ -96,16 +107,26 @@ class Reader:
             self.loops[self.words[1]] = self.words[3:]
             if self.words[1] not in self.pinned:
                 self.names[self.words[1]] = (self.words[3:] or [GAP])[0]
+        if self.words[:1] and self.words[0] in ("export", "local", "readonly") and "=" in " ".join(self.words[1:2]):
+            self.words.pop(0)
         for w in list(self.words):  # NAME=value with no command after it sets a variable for the rest of the line
             m = re.match(r"([A-Za-z_]\w*)=(.*)$", w, re.S)
             if not m or len([x for x in self.words if not re.match(r"[A-Za-z_]\w*=", x)]):
                 break
             self.names[m[1]] = m[2]
-        if self.words or self.writes:
-            self.commands.append((self.words, self.writes, self.piped))
-        self.words, self.writes, self.piped = [], [], pipe
+        if self.words or self.writes or self.reads:
+            self.commands.append((self.words, self.writes, self.reads, self.piped))
+        self.words, self.writes, self.reads, self.piped = [], [], [], pipe
 
-    def dollar(self) -> None:
+    def value(self, text: str, quoted: bool) -> None:
+        """A variable's value; outside quotes the shell splits it into words."""
+        parts = [text] if quoted or not re.search(r"\s", text) else text.split()
+        for i, part in enumerate(parts):
+            if i:
+                self.end_word()
+            self.add(part)
+
+    def dollar(self, quoted: bool = False) -> None:
         t, i = self.text, self.i
         if t.startswith("$((", i):
             end = t.find("))", i)
@@ -113,9 +134,10 @@ class Reader:
             self.add(GAP)
         elif t.startswith("$(", i):
             end = closing(t, i + 2)
-            self.nested.append(t[i + 2:end])
+            inner = t[i + 2:end]
+            self.nested.append(inner)
             self.i = end + 1
-            self.add(GAP)
+            self.add(BRANCH if re.fullmatch(r"\s*git (branch --show-current|rev-parse --abbrev-ref HEAD|symbolic-ref --short HEAD)\s*", inner) else GAP)
         elif t.startswith("${", i):
             end = t.find("}", i)
             if end < 0:
@@ -123,11 +145,12 @@ class Reader:
             m = re.match(r"(\w+)(?::?[-=](.*))?$", t[i + 2:end], re.S)
             name, default = (m[1], m[2]) if m else ("", None)
             self.i = end + 1
-            self.add(self.names.get(name, KEY if name == "ANTHROPIC_API_KEY" else GAP if default is None else default))
+            key = re.match(r"ANTHROPIC_API_KEY\b", t[i + 2:end])
+            self.value(KEY if key else self.names.get(name, GAP if default is None else default), quoted)
         else:
             m = re.match(r"\$(\w+|[@*#?$!-])", t[i:])
             self.i += len(m[0]) if m else 1
-            self.add(self.names.get(m[1], KEY if m[1] == "ANTHROPIC_API_KEY" else GAP) if m else "$")
+            self.value(KEY if m and m[1] == "ANTHROPIC_API_KEY" else self.names.get(m[1], GAP) if m else "$", quoted)
 
     def double(self) -> None:
         t = self.text
@@ -140,7 +163,7 @@ class Reader:
                 self.add("" if n == "\n" else n if n in '"\\$`' else c + n)
                 self.i += 2
             elif c == "$":
-                self.dollar()
+                self.dollar(quoted=True)
             elif c == "`":
                 self.backtick()
             else:
@@ -209,6 +232,8 @@ class Reader:
                 pipe = c == "|" and not t.startswith("||", self.i)
                 self.i += 2 if t[self.i:self.i + 2] in ("&&", "||", ";;", "|&") else 1
                 self.end_command(pipe)
+                if c in "()":
+                    self.commands.append(([c], [], [], False))
             else:
                 self.add(c)
                 self.i += 1
@@ -232,7 +257,7 @@ class Reader:
         if m[0] in (">&", "<&") and re.match(r"\s*[\d-]", t[self.i:]):
             self.i += len(re.match(r"\s*[\d-]+", t[self.i:])[0])
             return
-        self.target = "w" if ">" in m[0] else "r"
+        self.target = "w" if ">" in m[0] else "" if m[0] == "<<<" else "r"
 
 
 # ------------------------------------------------------------ judging a command
@@ -241,7 +266,10 @@ class Reader:
 class Guard:
     def __init__(self, patterns: list[str], root: str, cwd: str) -> None:
         self.patterns = [p.lower() for p in patterns]
-        self.root, self.cwd = os.path.realpath(root), cwd
+        self.root, self.cwd, self.last = os.path.realpath(root), cwd, cwd
+        self.branch: str | None = None  # set by a checkout or switch earlier in the line
+        self.made: set[str] = set()  # patches written by git earlier in the line
+        self.before: list[str] = []  # the command before this one
 
     # ---- files
 
@@ -257,9 +285,12 @@ class Guard:
 
     def protected(self, word: str, holding: bool = True) -> str | None:
         """The protected pattern a write to `word` would touch, also when `word` is a folder holding one."""
-        options = [word]
+        options = braces(word)
         if re.search(r"[*?\[]", word) and GAP not in word:
-            options += glob.glob(os.path.join(self.cwd, word))
+            try:
+                options += [g for o in list(options) for g in glob.glob(os.path.join(self.cwd, o))]
+            except (re.error, ValueError):
+                pass
         for option in options:
             rel = self.relative(option)
             if rel is None or "__pycache__" in rel:
@@ -280,7 +311,7 @@ class Guard:
     def found(self, starts: list[str], name: str) -> list[str]:
         """The protected files a `find` would reach."""
         out = []
-        for start in starts:
+        for start in (s for s in starts if GAP not in s):
             for folder, inside, files in os.walk(os.path.join(self.cwd, os.path.expanduser(start))):
                 inside[:] = [d for d in inside if d not in (".git", ".venv", "node_modules", "worktrees")]
                 out += [p for p in (os.path.join(folder, f) for f in files if fnmatch.fnmatch(f, name)) if self.protected(p, False)]
@@ -288,17 +319,27 @@ class Guard:
 
     def patch(self, files: list[str]) -> str | None:
         """Files a patch writes, read from the patch."""
-        if not files:
-            return "give the patch as a file: git apply <file>"
+        if files in ([], ["-"]):
+            return None if self.before[:1] == ["git"] else AGAIN + "give the patch as a file: git apply <file>"
         for f in files:
+            if f in self.made:
+                continue
             try:
                 text = Path(self.cwd, os.path.expanduser(f)).read_text(errors="replace")
             except (OSError, ValueError):
-                return "the guard can't read that patch; make it first, then apply it in its own command"
+                return AGAIN + "the guard can't read that patch; make it first, then apply it in its own command"
             why = self.write(re.findall(r"^(?:\+\+\+|---|rename to|rename from) (?:[ab]/)?([^\t\n]+)", text, re.M), holding=False)
             if why:
                 return why
         return None
+
+    def into(self, plain: list[str], whole: bool) -> str | None:
+        """Files arriving at the last path: `whole` when folders are copied with what they hold."""
+        if not plain or GAP in plain[-1]:
+            return None
+        landing = [os.path.join(plain[-1], s.split("/")[-1]) for s in plain[:-1] if not s.endswith("/")]
+        folder = [plain[-1]] if whole and any(s.endswith(("/", "/.")) for s in plain[:-1]) else []
+        return self.write([plain[-1]], holding=False) or self.write(landing, holding=whole) or self.write(folder)
 
     @staticmethod
     def key_file(word: str) -> bool:
@@ -321,17 +362,25 @@ class Guard:
         try:
             reader = Reader(text, names or {}, pinned or {}).read()
         except Unreadable as exc:
-            return f"the guard can't read this command ({exc}); simplify it"
+            return AGAIN + f"the guard can't read this command ({exc}); simplify it"
         for inner in reader.nested:
-            why = self.line(inner, depth + 1, reader.names)
+            why, self.cwd = self.line(inner, depth + 1, reader.names), start
             if why:
                 return why
-        for words, writes, piped in reader.commands:
-            if any(self.key_file(w) for w in writes):
-                return KEYS
-            why = self.write(writes, holding=False) or self.command(words, piped, depth, reader.names)
-            if why:
-                return why
+        folders = []
+        for words, writes, reads, piped in reader.commands:
+            if words == ["("]:
+                folders.append(self.cwd)
+            elif words == [")"]:
+                self.cwd = folders.pop() if folders else self.cwd
+            else:
+                if any(map(self.key_file, writes + reads)):
+                    return KEYS
+                why = self.write(writes, holding=False) or self.command(words, piped, depth, reader.names)
+                if why:
+                    return why
+                self.made |= set(writes) if words[:1] == ["git"] else set()
+                self.before = words
         if not pinned:
             for name, values in reader.loops.items():
                 for value in values[1:50]:
@@ -343,29 +392,33 @@ class Guard:
 
     def command(self, words: list[str], piped: bool, depth: int, names: dict[str, str]) -> str | None:
         while words and re.match(r"[A-Za-z_]\w*=", words[0]):
-            if words[0].startswith("ANTHROPIC_API_KEY="):
-                return KEYS
             words = words[1:]
         if not words:
             return None
         name, args = words[0].split("/")[-1], words[1:]
         if GAP in words[0]:  # an unknown program: judge it as if it were gh or git
             return None if any(GAP in a for a in args[:2]) else self.gh(args) or self.git(args)
-        if name in ("command", "builtin", "exec", "nohup", "sudo", "doas", "time", "nice", "stdbuf", "caffeinate", "timeout", "xargs", "env", "uv", "uvx"):
+        if name in ("command", "builtin", "exec", "nohup", "sudo", "doas", "time", "nice", "stdbuf", "caffeinate", "timeout", "gtimeout", "xargs", "env", "uv", "uvx"):
             return self.wrapper(name, args, piped, depth, names)
         if name in SHELLS or name == "eval":
             return self.shell(name, args, piped, depth, names)
-        if name == "cd":
-            if args and GAP not in args[0]:
+        if name in ("cd", "pushd"):
+            if args and args[0] == "-":
+                self.cwd = self.last
+            elif args and GAP not in args[0]:
+                self.last = self.cwd
                 self.cwd = os.path.join(self.cwd, os.path.expanduser(args[0]))
             return None
-        if name in ("printenv", "security") or name in ("set", "declare", "export", "typeset") and args in ([], ["-p"], ["-x"]):
+        if name == "security" or name == "printenv" and (not args or "ANTHROPIC_API_KEY" in args) or name in ("set", "declare", "export", "typeset") and args in ([], ["-p"], ["-x"]):
             return KEYS
-        looked_at = self.without_text(name, args)
-        if any(self.key_file(a) for a in looked_at) or any(KEY in a for a in args):
+        if name in ("test", "[", "[[", "ls", "stat", "case"):  # asking whether a file or a key is there is fine
+            return None
+        if any(self.key_file(a) for a in self.without_text(name, args)) or any(KEY in a for a in args):
             return KEYS
-        if any(a.split("/")[-1] == "holdout.py" for a in words) and "seal" in args:
+        if name == "holdout.py" and "seal" in args or PYTHON.match(name) and "seal" in args and any(a.split("/")[-1] == "holdout.py" for a in args):
             return SEAL
+        if name in ("grep", "egrep") and self.reaches_key(args):
+            return AGAIN + "this would print a key file; use `git grep`, or add --exclude='.env*'"
         if name == "claude" and args and not args[0].startswith("--version"):
             return "start no other Claude session"
         if name in ("curl", "wget") and any("api.github.com" in a for a in args):
@@ -380,8 +433,11 @@ class Guard:
 
     @staticmethod
     def without_text(name: str, args: list[str]) -> list[str]:
-        """The arguments that can name a file: not a message, a comment body, a search pattern or code."""
-        text = {"gh": ("-b", "--body", "-t", "--title", "-q", "--jq", "-f", "--raw-field"), "git": ("-m", "--message", "--grep", "-S", "-G")}.get(name, ())
+        """The arguments that can name a file it reads: not a message, a comment body, a search pattern or code."""
+        if name == "git" and not {"add", "diff", "mv", "rm"} & set(args[:4]):
+            return []
+        text = {"gh": ("-b", "--body", "-t", "--title", "-q", "--jq", "-f", "--raw-field"), "git": ("-m", "--message", "--grep", "-S", "-G"),
+                "grep": ("-A", "-B", "-C", "-m"), "rg": ("-A", "-B", "-C", "-m", "-g", "--glob")}.get(name, ())
         out, skip = [], False
         for a in args:
             if not skip and not any(a.startswith(t + "=") for t in text if t.startswith("--")):
@@ -391,17 +447,32 @@ class Guard:
             if name in ("echo", "printf"):
                 return []
             plain = [i for i, a in enumerate(out) if not a.startswith("-")]
-            if plain and "-e" not in out and "-f" not in out:
-                out.pop(plain[0])
-            elif "-e" in out:
+            if "-e" in out[:-1] and name != "jq":
                 out.pop(out.index("-e") + 1)
+            elif plain and "-f" not in out:
+                out.pop(plain[0])
+            out = [a for a in out if not a.startswith("--")]
         if PYTHON.match(name) and "-c" in out:
             del out[out.index("-c") + 1:out.index("-c") + 2]
         return out
 
+    def reaches_key(self, args: list[str]) -> bool:
+        """A recursive grep whose folder holds a key file and whose pattern would match a key line."""
+        if not any(re.match(r"-[a-zA-Z]*[rR]|--(?:dereference-)?recursive", a) for a in args) or any(a.startswith(("--exclude=.", "--exclude=*", "--include")) for a in args):
+            return False
+        plain = [a for a in self.without_text("", args) if not a.startswith("-")]
+        pattern = args[args.index("-e") + 1] if "-e" in args[:-1] else plain.pop(0) if plain else ""
+        try:
+            if not re.search(pattern.replace("\\|", "|"), "ANTHROPIC_API_KEY=sk-ant-api03-", re.I):
+                return False
+        except re.error:
+            pass
+        starts = [os.path.join(self.cwd, os.path.expanduser(p)) for p in plain if GAP not in p] or [self.cwd]
+        return any(os.path.exists(os.path.join(p, k)) for p in starts for k in KEY_FILES)
+
     def wrapper(self, name: str, args: list[str], piped: bool, depth: int, names: dict[str, str]) -> str | None:
         """`env X=1 cmd`, `timeout 60 cmd`, `uv run cmd`: judge cmd."""
-        valued = {"env": ("-u", "-C", "-S"), "xargs": ("-I", "-n", "-P", "-L", "-d", "-s", "-E"), "nice": ("-n",), "sudo": ("-u", "-g"), "timeout": ("-s", "-k"),
+        valued = {"env": ("-u", "-C", "-S"), "xargs": ("-I", "-n", "-P", "-L", "-d", "-s", "-E"), "nice": ("-n",), "sudo": ("-u", "-g"), "timeout": ("-s", "-k"), "gtimeout": ("-s", "-k"),
                   "uv": ("--project", "--directory", "--python", "-p", "--with", "--env-file", "--extra", "--group", "-m", "--module"), "caffeinate": ("-t", "-w")}.get(name, ())
         if any(self.key_file(a) for a in args):
             return KEYS
@@ -411,14 +482,12 @@ class Guard:
             args = args[1:]
         module: list[str] = []
         while args and (args[0].startswith("-") or name == "env" and re.match(r"\w+=", args[0])):
-            if args[0].startswith("ANTHROPIC_API_KEY="):
-                return KEYS
             if args[0] in ("-m", "--module") and name == "uv":
                 module = ["python", "-m"]
                 args = args[1:]
                 break
             args = args[2 if args[0] in valued else 1:]
-        if name == "timeout" and args:
+        if name in ("timeout", "gtimeout") and args:
             args = args[1:]
         if not args:
             return KEYS if name == "env" else None
@@ -450,12 +519,11 @@ class Guard:
         texts = [m[1] or m[2] or "" for m in re.finditer(r"\"((?:[^\"\\\n]|\\.)*)\"|'((?:[^'\\\n]|\\.)*)'", joined)]
         if re.search(r"environ\s*\[|environ\.get|getenv", joined) and "ANTHROPIC_API_KEY" in joined:
             return KEYS
-        if any(self.key_file(t) for t in texts if " " not in t):
+        if any(self.key_file(t) for t in texts if " " not in t) or re.search(r"print\((?:dict\()?os\.environ\)", code):
             return KEYS
-        if re.search(r"write_text|write_bytes|unlink|rename|os\.replace|rmtree|shutil|open\([^)]*['\"][wax]", code):
-            why = self.write([t for t in texts if re.fullmatch(r"[\w./~-]*[./][\w./-]+", t)], holding=False)
-            if why:
-                return why
+        why = self.write(self.code_writes(joined), holding=False)
+        if why:
+            return why
         if re.search(r"subprocess|os\.system|popen|exec[lv]|child_process", code, re.I):
             flat = re.sub(r"[\"'\[\](),]+", " ", joined)
             for m in re.finditer(r"\b(gh|git)\s+[^\n;]*", flat):
@@ -465,14 +533,31 @@ class Guard:
                     return why
         return None
 
+    @staticmethod
+    def code_writes(code: str) -> list[str]:
+        """Paths that Python code writes, where the path is in the code: directly or through one variable."""
+        code = re.sub(r"['\"]\s*\)\s*/\s*(['\"])([^'\"]*)['\"]", r"/\2\1)", code)  # Path('a') / 'b'
+        text = r"(?:(?:pathlib\.)?Path\(\s*)?['\"]([^'\"\n]*)['\"]\)?"
+        names = {m[1]: m[2] for m in re.finditer(rf"\b(\w+)\s*=\s*{text}\s*(?:[;\n]|$)", code)}
+        place = rf"(?:{text}|\b(\w+))"
+        found = [m for how in (rf"open\(\s*{place}\s*,\s*(?:mode\s*=\s*)?['\"][^'\"]*[wax+]",
+                               rf"{place}\)*\.(?:write_text|write_bytes|unlink|rename|touch)\(",
+                               rf"{place}\)*\.open\(\s*['\"][^'\"]*[wax+]",
+                               rf"(?:os\.(?:remove|unlink|rename|replace)|shutil\.(?:move|rmtree))\(\s*{place}",
+                               rf"(?:os\.(?:rename|replace)|shutil\.(?:move|copy\w*))\([^,\n]*,\s*{place}")
+                 for m in re.finditer(how, code)]  # fmt: skip
+        return [p for m in found if (p := m[1] if m[1] is not None else names.get(m[2] or "", ""))]
+
     def files(self, name: str, args: list[str], depth: int, names: dict[str, str]) -> str | None:
         plain = [a for a in args if not a.startswith("-")]
-        if name in ("rm", "mv", "unlink", "shred", "truncate", "tee", "chmod", "touch", "rmdir"):
+        if name == "mv":
+            return self.write(plain[:-1]) or self.into(plain, False)
+        if name in ("rm", "unlink", "shred", "truncate", "tee", "chmod", "touch", "rmdir"):
             return self.write(plain)
         if name in ("cp", "ln", "install", "rsync"):
-            into = [args[i + 1] for i, a in enumerate(args[:-1]) if a in ("-t", "--target-directory")] or plain[-1:]
-            names_in = [os.path.join(into[0], s.split("/")[-1]) for s in plain[:-1]] if into and GAP not in into[0] else []
-            return self.write(into + names_in, holding=False)
+            into = [args[i + 1] for i, a in enumerate(args[:-1]) if a in ("-t", "--target-directory")]
+            whole = name == "rsync" or any(re.match(r"-[a-zA-Z]*[rRa]|--recursive|--archive", a) for a in args)
+            return self.into(plain + into, whole)
         if name == "dd":
             return self.write([a[3:] for a in args if a.startswith("of=")])
         if name == "tar" and any(re.match(r"-?\w*x", a) for a in args[:1]):
@@ -481,12 +566,14 @@ class Guard:
             return self.patch(plain[-1:])
         if name == "sed" and any(re.match(r"-[a-zA-Z]*i|--in-place", a) for a in args):
             return self.write(plain, holding=False)
-        if name == "ruff" and (args[:1] == ["format"] or "--fix" in args) and not {"--diff", "--check"} & set(args):
-            why = self.write(plain[1:] or ["."])
-            return "this would reformat protected files; name only your own files" if why else None
+        if name == "ruff" and (args[:1] == ["format"] or {"--fix", "--fix-only"} & set(args)) and not {"--diff", "--check"} & set(args):
+            hit = self.write(plain[1:], holding=False) or self.found(plain[1:] or ["."], "*.py")
+            return AGAIN + "this would reformat protected files; name only your own files" if hit else None
         if name == "find":
             starts = args[:next((i for i, a in enumerate(args) if a.startswith("-")), len(args))] or ["."]
-            found = self.found(starts, args[args.index("-name") + 1] if "-name" in args[:-1] else "*")
+            if not {"-delete", "-exec", "-execdir", "-ok"} & set(args):
+                return None
+            found = self.found(starts, next((args[i + 1] for i, a in enumerate(args[:-1]) if a in ("-name", "-iname")), "*"))
             if "-delete" in args:
                 return self.write(found, holding=False)
             for i, a in enumerate(args):
@@ -521,10 +608,13 @@ class Guard:
                 words.append(a)
             i += 1
         group, verb = (words + ["", ""])[:2]
+        if any(k in ("--help", "-h") for k, _ in options):
+            return None
         if GAP in group or group != "api" and GAP in verb:
             return PLAIN
-        labels = [v for k, v in options if k in ("--add-label", "--label", "-l")
-                  or k in ("-f", "-F", "--field", "--raw-field") and re.match(r"(?:labels?(?:\[\])?|name)=", v)]
+        how = next((v.upper() for k, v in options if k in ("-X", "--method")), "")
+        labels = [v for k, v in options if k == "--add-label" or k in ("--label", "-l") and verb not in ("list", "status")
+                  or how != "GET" and k in ("-f", "-F", "--field", "--raw-field") and re.match(r"(?:labels?(?:\[\])?|name)=", v)]
         if any("architect-approved" in v.lower() for v in labels):
             return LABEL
         if any(GAP in v for v in labels):
@@ -537,37 +627,42 @@ class Guard:
             return OWNER
         if group in ("secret", "variable", "ssh-key", "gpg-key", "auth") and verb not in ("list", "status"):
             return OWNER
-        if group == "workflow" and verb == "disable":
+        if group == "workflow" and (verb == "disable" or verb == "run" and "pages" in " ".join(words)):
             return OWNER
         return self.api(verb, options) if group == "api" else None
 
-    @staticmethod
-    def api(path: str, options: list[tuple[str, ...]]) -> str | None:
+    def api(self, path: str, options: list[tuple[str, ...]]) -> str | None:
         fields = [v for k, v in options if k in ("-f", "-F", "--field", "--raw-field")]
         files = [v for k, v in options if k == "--input"]
         method = next((v.upper() for k, v in reversed(options) if k in ("-X", "--method")), "POST" if fields or files else "GET")
         path = path.split("?")[0].strip("/").lower()
         if path == "graphql":
             query = " ".join(fields)
-            if files or GAP in query or any(v.split("=", 1)[-1].startswith("@") for v in fields):
+            if files or query.endswith("=" + GAP) or re.search(r"query=(?:@|\0)", query):
                 return PLAIN
             if re.search(r"merge|autoMerge", query) and "mutation" in query:
                 return MERGE
-            return OWNER if "mutation" in query and re.search(r"Ref\b|createCommit|BranchProtection|updateRepository|Ruleset", query) else None
+            return OWNER if "mutation" in query and re.search(r"\0|Ref\b|createCommit|BranchProtection|updateRepository|Ruleset", query) else None
         if method == "GET":
             return None
         if re.search(r"/(?:merge|merges|auto-merge|merge-upstream)$", path):
             return MERGE
         if re.search(r"/git/|/contents(?:/|$)", path):
             return MAIN
-        if re.search(r"/protection|/rulesets|/actions/(?:secrets|permissions|variables)|/keys|/collaborators|/hooks|/environments", path):
+        if re.search(r"/protection|/rulesets|/actions/(?:secrets|permissions|variables)|/keys|/collaborators|/hooks|/environments|/pages", path):
             return OWNER
         if re.fullmatch(r"repos/[^/]+/[^/]+", path):
             return OWNER
-        if files and path.endswith("/labels"):
-            return "name the label on the command line"
+        if files and re.search(r"/labels$|/issues(?:/[^/]+)?$", path):  # the body may set labels
+            try:
+                body = json.loads(Path(self.cwd, os.path.expanduser(files[0])).read_text())
+                found = body.get("labels", []) if isinstance(body, dict) else body
+            except (OSError, ValueError):
+                return AGAIN + "give --input a JSON file that exists, or use -f fields"
+            if "architect-approved" in json.dumps(found).lower():
+                return LABEL
         last = path.split("/")[-2:]
-        if GAP in path and (GAP in last[-1] and last[0] not in ("issues", "comments", "labels", "milestones", "runs", "pulls") or GAP in path.split("/")[0]):
+        if GAP in last[-1] and (last[0] not in ("issues", "comments", "labels", "milestones", "runs", "pulls")):
             return PLAIN
         return None
 
@@ -607,6 +702,21 @@ class Guard:
             return HOOKS
         return MAIN if re.match(r"push\.default$|remote\..*\.(?:push|mirror|url|pushurl)$|branch\..*\.merge$", key) else None
 
+    def current(self) -> str | None:
+        """The branch a push from here would send."""
+        if self.branch:
+            return self.branch
+        for folder in (Path(self.cwd), *Path(self.cwd).parents):
+            at = folder / ".git"
+            try:
+                if at.is_file():
+                    at = Path(folder, at.read_text().split(":", 1)[1].strip())
+                if at.is_dir():
+                    return (at / "HEAD").read_text().strip().replace("ref: refs/heads/", "")
+            except (OSError, IndexError):
+                return None
+        return None
+
     def subcommand(self, sub: str, rest: list[str]) -> str | None:
         def long(*full: str) -> bool:
             """git accepts any prefix of a long option."""
@@ -614,8 +724,8 @@ class Guard:
             return any(f.startswith(n) for n in names for f in full)
 
         def short(letters: str, stop: str = "") -> bool:
-            for a in rest:
-                if re.match(r"-[A-Za-z]", a):
+            for i, a in enumerate(rest):
+                if re.match(r"-[A-Za-z]", a) and rest[max(i - 1, 0)] not in (("-m", "-F", "--message") if i else ()):
                     for c in a[1:]:
                         if c in letters:
                             return True
@@ -631,13 +741,20 @@ class Guard:
                 return MAIN
             if any(GAP in a for a in rest):
                 return PLAIN
+            here = self.current()
+            if here == "main" and (len(plain) < 2 or {"HEAD", BRANCH} & set(plain[1:])):
+                return MAIN
             for ref in plain[1:]:
                 to = re.sub(r"^refs/heads/", "", ref.split(":")[-1])
                 if ref.startswith(("+", ":")) or "*" in ref or to.lower() == "main":
                     return MAIN
             return None
+        if sub in ("checkout", "switch") and "--" not in rest and len(plain) == 1:
+            self.branch = plain[0]
+        if sub == "symbolic-ref" and len(plain) < 2:
+            return None
         if sub in ("commit", "merge", "rebase", "am", "cherry-pick", "revert", "pull"):
-            return HOOKS if long("no-verify") or sub == "commit" and short("n", "mFCct") else None
+            return HOOKS if long("no-verify") or sub == "commit" and short("n", "mFCctu") else None
         if sub == "config":
             reading = {"--get", "--list", "-l", "--get-all", "--get-regexp", "list", "get"} & set(rest)
             keys = [a for a in plain if "." in a or GAP in a][:1]
@@ -649,20 +766,25 @@ class Guard:
         if sub == "remote":
             return OWNER if plain[:1] and plain[0] not in ("show", "update", "get-url", "prune") else None
         if sub == "clean":
-            return "git clean -x deletes ignored files such as the denylist" if short("xX", "e") else None
-        if sub in ("rm", "mv"):
+            return "git clean -x deletes ignored files such as the denylist" if short("xX", "e") and not short("n", "e") else None
+        if sub == "mv":
+            return self.write(plain[:-1]) or self.into(plain, False)
+        if sub == "rm":
             return self.write(plain)
         if sub == "apply" and not {"--check", "--stat", "--numstat"} & set(rest):
             return self.patch(plain)
         if sub in ("checkout", "restore"):  # undoing your own change to a protected file is fine; another version is not
             source = next((a.split("=", 1)[1] for a in rest if a.startswith("--source=")), None)
-            if source is None and "-s" in rest and sub == "restore":
-                source = (rest[rest.index("-s") + 1:] or [""])[0]
+            if source is None and sub == "restore":
+                source = next((a[2:] for a in rest if re.match(r"-s.", a)), None)
+            at = next((i for i, a in enumerate(rest) if a in ("-s", "--source")), None)
+            if at is not None and sub == "restore":
+                source = (rest[at + 1:] or [""])[0]
             if sub == "checkout" and "--" in rest:
                 source = next((a for a in rest[:rest.index("--")] if not a.startswith("-")), None)
             elif sub == "checkout" and not short("bB"):
                 source = plain[0] if len(plain) > 1 else None
-            return None if source in (None, "HEAD", "origin/main") else self.write([a for a in plain if a != source])
+            return None if source in (None, "HEAD", "main", "origin/main") else self.write([a for a in plain if a != source])
         return None
 
 
@@ -677,9 +799,15 @@ def main() -> int:
     command = payload.get("tool_input", {}).get("command") or ""
     root = os.environ.get("CLAUDE_PROJECT_DIR", ".")
     lines = (Path(root) / ".claude/protected-paths.txt").read_text().splitlines()
-    why = verdict(command, [ln.strip() for ln in lines if ln.strip() and not ln.startswith("#")], root, payload.get("cwd"))
+    try:
+        why = verdict(command, [ln.strip() for ln in lines if ln.strip() and not ln.startswith("#")], root, payload.get("cwd"))
+    except Exception as exc:  # noqa: BLE001 - whatever went wrong, the command doesn't run
+        why = AGAIN + f"the guard failed on this command ({type(exc).__name__}); write it more simply"
+    if why and why.startswith(AGAIN):
+        print(f"NOT RUN. {why}. Changing the command is allowed here. If it's blocked twice more, report it in the PR.", file=sys.stderr)
+        return 2
     if why:
-        print(f"BLOCKED: {why}. Don't work around this; report it in the PR.", file=sys.stderr)
+        print(f"BLOCKED: {why}. Don't look for another way; report it in the PR.", file=sys.stderr)
         return 2
     return 0
 

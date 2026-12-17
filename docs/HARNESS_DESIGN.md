@@ -25,7 +25,7 @@ Between them there are no planned stops. **[v4]**
 every lane with a ready story and closed dependencies -> dispatch at once, in the background
 builder -> PR "Part of #N" -> CI -> reviewer verdict for the head commit
   changes requested -> same builder, at most 2 rounds -> else §5
-  approved with follow-ups -> one `follow-up` issue each, then merge
+  approved with follow-ups -> merge, then one `follow-up` issue each
   approved -> merge_pr.py -> behind main? the builder merges main in; CI and a short re-review of the new head
 ```
 - Lanes own separate files, so they don't wait for each other. Strict branch protection stays on, so merges happen one at a time. CI takes the hit, so it must stay fast: keep the suite under 2 minutes.
@@ -55,7 +55,7 @@ builder -> PR "Part of #N" -> CI -> reviewer verdict for the head commit
 | Situation | Do this |
 |---|---|
 | A choice the docs don't settle | Take the reversible option, record it in `decisions/<n>.md`, continue |
-| 2 fix rounds used up | A new builder starts from the story with the reviewer's findings, for at most 2 more rounds. After that only a broken invariant, a weakened test, or lost spend or a secret can block. If none is left, merge with follow-ups. Park the story only if one is |
+| 2 fix rounds used up | A new builder starts from the story with the reviewer's findings, for at most 2 more rounds. After that only a broken invariant, a weakened test, or lost spend or a secret can block. The orchestrator tells the reviewer "final review", and the reviewer approves unless one of those is left. Park the story only then |
 | A parked story blocks others | Try once more with a new builder before anything behind it is parked |
 | A story needs a file in another lane | Open a small story for that lane; don't cross |
 | A hard gate fails on dev | New prompt version or a code fix, within the caps |

@@ -17,6 +17,8 @@ Tags: FACT (source) · STATED (architect) · INFERENCE. Part of #27.
 | 2026-12-17 | #1: one more builder, for the two defects in the last verdict on PR #23. STATED, in chat. | Both are narrow, and 11 stories wait on it | Yes |
 | 2026-12-17 | #2: go back to the round 4 code (`9d534e1`), 26 of 28 on dev. STATED, in chat. | Round 5 added rules that fit single cases | Yes |
 | 2026-12-17 | #5 and #6: one small fix each, then merge. STATED, in chat. | | Yes |
+| 2026-12-17 | #5 changes its own pinned tests to match: a hole that this PR closed becomes a "now blocked" test. INFERENCE: the pins are only in PR #25, so nothing on main is weakened. | They assert the holes are open, so they fail once the holes are closed | Yes |
+| 2026-12-17 | `live.py` uses the main checkout's `.env` when it runs in a lane's worktree. FACT: worktrees have no `.env`, so every live story would have failed. Found by the independent review of this PR. | The agents still never see the key | Yes |
 | 2026-12-17 | `letter.py` and `census.py` become protected; tests are retired only through `tests/guards/retired.txt`. INFERENCE: needed for the fixes above to hold. | No lane owns `letter.py`, and the signature fix is in it | Yes |
 
 **Still open by choice** (red team's numbers; they stay in its register): numbers and dates in words, true-looking numbers from the wrong place, cut quotes, trust in the recorded tool output, and codes in statements (RT-02 to RT-04, RT-06 to RT-09); closing keywords with a colon or URL (RT-16), a dropped parametrize case or weaker assertion (RT-18), an approval with `tests=0` (RT-20), `tools.py` and `baseline.py` not protected (RT-21), amounts and IDs in unusual spellings (RT-22, RT-23).

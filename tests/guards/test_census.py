@@ -53,6 +53,12 @@ def test_a_test_that_stops_running_is_named(files: dict[str, str], tmp_path: Pat
     assert run(tmp_path, files)
 
 
+def test_helpers_that_only_look_like_tests_are_not_counted(tmp_path: Path) -> None:
+    base = "import pytest\n@pytest.fixture\ndef test_data(): return 1\nclass TestHelper:\n    def __init__(self, x): pass\n    def test_it(self): pass\n"
+    assert census.tests_in("tests/test_h.py", base) == {}
+    assert census.tests_in("tests/test_c.py", "class TestO:\n    pytestmark = pytest.mark.oracle\n    def test_o(self): pass\n") == {"tests/test_c.py::TestO::test_o": True}
+
+
 def test_an_oracle_test_must_exist_and_a_retired_test_need_not() -> None:
     base = census.tests_in("tests/test_o.py", "import pytest\npytestmark = pytest.mark.oracle\ndef test_o(): pass\n")
     empty = "<testsuites><testsuite/></testsuites>"
