@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import ast
+import importlib.util
 import re
 from pathlib import Path
+from types import ModuleType
 
 from redteam.findings import FINDINGS
 
@@ -12,8 +14,21 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
 
+def _guards() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("rt_register_guards", HERE / "test_redteam_guards.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _pins() -> set[str]:
-    return {m for p in HERE.glob("test_*.py") if p.name != Path(__file__).name for m in re.findall(r"RT-\d{2}", p.read_text())}
+    """Only real pins count: a literal `pinned("RT-nn")` call, or a non-empty table of guard or merge attacks keyed by
+    the finding. A comment or an empty list that names a finding does not."""
+    calls = {m for p in HERE.glob("test_*.py") for m in re.findall(r'pinned\("(RT-\d{2})"\)', p.read_text())}
+    guards = _guards()
+    tables = {k for k, cs in guards.GETS_THROUGH.items() if cs} | {k for k, _ in guards.GETS_PAST_MERGE}
+    return calls | tables
 
 
 def test_every_open_finding_is_pinned_by_an_attack_test() -> None:

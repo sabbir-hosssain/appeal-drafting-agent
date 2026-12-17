@@ -276,6 +276,7 @@ DATE_FORMS = [  # (C1 quote, statement): the quote holds every number, so only t
     (BATCH, "Dated May\u00a014."), (BATCH, "Dated 14.May."), (BATCH, "Dated 14/May."), (BATCH, "Dated 14_May."),
     (BATCH, "Dated May-14."), (BATCH, "Dated May14."), (BATCH, "Dated 14 of May."),
     (BATCH, "Dated 14 \u039cay."), (BATCH, "Dated 14 M\u0430y."), (BATCH, "Dated 14 Mei."),
+    (BATCH, "Dated 14th May."), (BATCH, "Dated May, 14."),
 ]  # fmt: skip
 
 

@@ -229,4 +229,24 @@ FINDINGS: dict[str, Finding] = {
         "identifier pattern is case-sensitive, takes one ASCII hyphen or none, and knows only PT, TH, S, D, tc and "
         "SHPLAN (reviewer, PR #25 round 3; sweep round 3). Invariant 1 says code writes every ID.",
     ),
+    "RT-24": Finding(
+        ".claude/hooks/guard_shell.py", "high",
+        "Shell indirection gets past every guard rule: no text pattern can see what the shell will run",
+        "verdict() blocks the plain command but returns None for the same command built at run time. Pinned for every "
+        "rule (merge, push to main, force push and delete, repository settings, the env file and key, protected-file "
+        "writes, the architect label, the holdout seal, hooks): a shell variable (`m=merge; gh pr $m 12`, "
+        "`b=main; git push origin HEAD:$b`, `f=-f; git push $f origin s12-x`, `d=--delete; ...`, "
+        "`r=repo; gh $r edit ...`, `k=.en; cat ${k}v`, `d=src/appeals; cp /tmp/x.py $d/grounding.py`, "
+        "`a=architect; gh pr edit 12 --add-label $a-approved`, `S=seal; ... holdout.py $S`); parameter expansion with "
+        "a default (`gh pr ${M:-merge} 12`, `HEAD:${B:-main}`, `${F:--f}`); eval with command substitution "
+        "(`eval \"gh pr $(printf mer)ge 12\"`, `eval \"git push origin HEAD:$(printf ma)in\"`, a key name built and "
+        "expanded by eval, `core.$(printf hooksPath)`); a base64-encoded command piped to `sh` (merge, push to main, "
+        "force push, repo edit, `cat .env`, a protected cp, the label, `commit --no-verify`); and a backslash-newline "
+        "inside `merge` or `main`. Each pin also asserts that the guard blocks the plain form. Reviewer, PR #25 "
+        "round 4: running verdict() on a shlex.split re-join, the obvious fix for the RT-10 to RT-15 quote splits, "
+        "still lets 7 of 8 of these through, so those findings could be marked fixed while this stays open. This is "
+        "the limit the file's own docstring states (it stops mistakes, not a determined attacker); it is rated high "
+        "because it is as cheap as RT-10 and RT-11 and beats the same rules. merge_pr.py, CI and GitHub settings are "
+        "the layers that can stop the result.",
+    ),
 }
