@@ -183,7 +183,7 @@ def test_a_run_that_never_stops_calling_tools_raises(dirs: dict[str, Path], monk
 def test_usd_comes_from_list_prices() -> None:
     usage = loop.Usage(api_turns=1, input_tokens=1_000_000, output_tokens=1_000_000,
                        cache_read_input_tokens=1_000_000, cache_creation_input_tokens=1_000_000)  # fmt: skip
-    assert record.usd(usage) == pytest.approx(2 + 10 + 0.10 + 2.50)
+    assert float(record.usd(usage)) == pytest.approx(2 + 10 + 0.10 + 2.50)
 
 
 # ------------------------------------------------------------ the record command
@@ -211,7 +211,7 @@ def test_record_refuses_outside_live_mode(
     dirs: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("APPEALS_MODE", raising=False)
-    monkeypatch.setattr(record, "parent_command", lambda: "python scripts/live.py S-101 --prompt p1")
+    monkeypatch.setattr(record, "parent_command", lambda: f"python {record.LAUNCHER_PATH} S-101 --prompt p1")
     monkeypatch.setattr(loop, "live_transport", lambda *_: pytest.fail("the API was opened"))
     assert cli([CASE, "--prompt", "p1"], dirs, tmp_path) != 0
 
@@ -220,7 +220,7 @@ def test_record_logs_one_line_per_run_and_replays(
     dirs: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("APPEALS_MODE", "live")
-    monkeypatch.setattr(record, "parent_command", lambda: "python scripts/live.py S-101 --prompt p1")
+    monkeypatch.setattr(record, "parent_command", lambda: f"python {record.LAUNCHER_PATH} S-101 --prompt p1")
     sends = iter([Scripted(script()), Scripted(script())])
     monkeypatch.setattr(loop, "live_transport", lambda *_: next(sends))
     assert cli([CASE, "--prompt", "p1", "--repeat", "2"], dirs, tmp_path) == 0
@@ -235,13 +235,103 @@ def test_a_failed_run_is_still_logged_with_its_cost(
     dirs: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("APPEALS_MODE", "live")
-    monkeypatch.setattr(record, "parent_command", lambda: "python scripts/live.py S-101 --prompt p1")
+    monkeypatch.setattr(record, "parent_command", lambda: f"python {record.LAUNCHER_PATH} S-101 --prompt p1")
     monkeypatch.setattr(loop, "live_transport", lambda *_: Scripted(script(), fail_after=2))
     assert cli([CASE, "--prompt", "p1"], dirs, tmp_path) != 0
     (row,) = ledger(tmp_path)
     assert row["ok"] is False and "boom" in row["error"]
     assert row["usd"] == pytest.approx(2000 * 2e-6 + 200 * 10e-6)
     assert not dirs["recordings_dir"].exists()  # a failed run is not kept as a recording
+
+
+def live_cli(dirs: dict[str, Path], tmp: Path, monkeypatch: pytest.MonkeyPatch, cases: list[str], *sends: Any) -> int:
+    monkeypatch.setenv("APPEALS_MODE", "live")
+    monkeypatch.setattr(record, "parent_command", lambda: f"python {record.LAUNCHER_PATH}")
+    queue = iter(sends)
+    monkeypatch.setattr(loop, "live_transport", lambda *_: next(queue))
+    return cli([*cases, "--prompt", "p1"], dirs, tmp)
+
+
+def test_key_material_stops_the_recording_but_the_paid_turns_are_logged(
+    dirs: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    turns = script()
+    turns[-1]["content"][0]["text"] = "here is sk-ant-abc123"
+    assert live_cli(dirs, tmp_path, monkeypatch, [CASE], Scripted(turns)) != 0
+    (row,) = ledger(tmp_path)
+    assert row["ok"] is False and row["usd"] > 0
+    assert not list(dirs["recordings_dir"].rglob("*.json"))
+
+
+def test_a_tool_that_blows_up_is_logged_and_the_batch_goes_on(
+    dirs: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = tools.run_tool
+
+    def boom(name: str, tool_input: dict[str, Any], call_no: int, **kw: Any):
+        if tool_input.get("case_id") == CASE:
+            raise KeyError("x")
+        return real(name, tool_input, call_no, **kw)
+
+    monkeypatch.setattr(tools, "run_tool", boom)
+    other = [tool_turn("t1", "get_denial", case_id="S-102"), end_turn()]
+    assert live_cli(dirs, tmp_path, monkeypatch, [CASE, "S-102"], Scripted(script()), Scripted(other)) != 0
+    first, second = ledger(tmp_path)
+    assert first["ok"] is False and first["usd"] > 0
+    assert (second["case_id"], second["ok"]) == ("S-102", True)
+
+
+def test_a_truncated_run_counts_as_failed(
+    dirs: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cut = [{**end_turn(), "stop_reason": "max_tokens"}]
+    assert live_cli(dirs, tmp_path, monkeypatch, [CASE], Scripted(cut)) != 0
+    (row,) = ledger(tmp_path)
+    assert row["ok"] is False and row["stop_reason"] == "max_tokens" and row["usd"] > 0
+    assert not dirs["recordings_dir"].exists()
+
+
+def test_the_ledger_line_says_how_the_run_ended(
+    dirs: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert live_cli(dirs, tmp_path, monkeypatch, [CASE], Scripted(script())) == 0
+    (row,) = ledger(tmp_path)
+    assert row["completed"] is True and row["stop_reason"] == "end_turn"
+
+
+def test_a_recording_with_extra_turns_does_not_replay(recorded: Scripted, dirs: dict[str, Path]) -> None:
+    path = loop.recording_path(CASE, "p1", dirs["recordings_dir"])
+    stored = json.loads(path.read_text())
+    stored["turns"].append(stored["turns"][-1])
+    path.write_text(json.dumps(stored))
+    with pytest.raises(loop.ReplayMismatch):
+        loop.replay(CASE, "p1", **dirs)
+
+
+def test_launcher_detection_uses_the_real_parent_process(tmp_path: Path) -> None:
+    import os
+    import subprocess
+    import sys
+
+    env = {**os.environ, "PYTHONPATH": str(Path(loop.__file__).resolve().parents[2])}
+    launcher, decoy = tmp_path / "scripts" / "live.py", tmp_path / "other" / "live.py"
+    probe = "from appeals.agent import record; import sys; print(record.started_by_live_py(sys.argv[1]))"
+    body = (
+        "import subprocess, sys\n"
+        f"print(subprocess.run([sys.executable, '-c', {probe!r}, {str(launcher)!r}], "
+        "capture_output=True, text=True).stdout.strip())\n"
+    )
+    for path in (launcher, decoy):
+        path.parent.mkdir()
+        path.write_text(body)
+
+    def run(*argv: str) -> str:
+        return subprocess.run([sys.executable, *argv], capture_output=True, text=True, env=env).stdout.strip()
+
+    assert run(str(launcher)) == "True"
+    assert run(str(decoy)) == "False"  # another file called live.py
+    assert run("-c", body + "# not-scripts/live.py") == "False"  # the name only appears in the arguments
+    assert record.started_by_live_py() is False  # the test runner is not the launcher
 
 
 def test_the_agent_package_imports_neither_review_nor_the_label() -> None:

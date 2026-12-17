@@ -218,7 +218,10 @@ def _drive(case_id: str, system: str, send: Transport, output_format: dict[str, 
         results = []
         for block in response["content"]:
             if block.get("type") == "tool_use":
-                calls.append(tools.run_tool(block["name"], block["input"], len(calls) + 1))
+                try:
+                    calls.append(tools.run_tool(block["name"], block["input"], len(calls) + 1))
+                except Exception as exc:  # a tool bug: the turns so far were paid for
+                    raise RunFailed(f"{case_id}: tool {block['name']} raised {type(exc).__name__}", turns) from exc
                 results.append(_tool_result(block, calls[-1]))
         messages = [*messages, {"role": "assistant", "content": response["content"]},
                     {"role": "user", "content": results}]  # fmt: skip
@@ -327,7 +330,12 @@ def record(case_id: str, prompt_id: str, *, send: Transport | None = None, repea
     key = recording_key(system, tools.definitions(), case_id)
     calls, turns = _drive(case_id, system, send or live_transport(), output_format)
     run = _as_run(case_id, prompt_id, key, calls, turns)
-    _save(path, key, turns, run.usage)
+    if not run.completed:  # cut off (max_tokens), refused or paused: not a run worth keeping
+        raise RunFailed(f"{case_id}: the run ended with stop_reason {run.stop_reason}, not end_turn", turns)
+    try:
+        _save(path, key, turns, run.usage)
+    except LoopError as exc:  # the turns were paid for even though nothing was kept
+        raise RunFailed(str(exc), turns) from exc
     return run
 
 

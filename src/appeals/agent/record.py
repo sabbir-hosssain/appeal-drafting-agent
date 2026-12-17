@@ -1,7 +1,8 @@
 """`python -m appeals.agent.record S-101 S-102 --prompt appeal_v1 --repeat 3`: record runs and log their cost.
 
-It refuses to call the API unless scripts/live.py started it: APPEALS_MODE=live and the parent process is live.py.
-Every run, failed or not, appends one line to results/spend.jsonl with `usd` computed from list prices.
+It refuses to call the API unless scripts/live.py started it: APPEALS_MODE=live and the parent process is running
+this repo's scripts/live.py. Every run, failed or not, appends one line to results/spend.jsonl with `usd` computed
+from list prices. A run that did not end its own turn (cut off, refused) counts as failed and is not kept.
 """
 
 from __future__ import annotations
@@ -9,24 +10,29 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import subprocess
 import sys
 from collections.abc import Sequence
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 from appeals.agent import loop
 
 LEDGER = loop.ROOT / "results" / "spend.jsonl"
-# USD per million tokens, claude-sonnet-5-5 list prices (platform.claude.com, models overview, 2026-12-17).
-PRICE_PER_MTOK = {"input_tokens": 2.00, "output_tokens": 10.00, "cache_read_input_tokens": 0.10,
-                  "cache_creation_input_tokens": 2.50}  # fmt: skip
-LAUNCHER = "scripts/live.py"
+# USD per million tokens for claude-sonnet-5-5. STATED: the builder read these on the "Claude Sonnet 5.5" models
+# overview page (/docs/en/models/sonnet-5-5/overview, Pricing table) through the docs tool on 2026-12-17. Cache write
+# is the 5 minute rate. Not checked against a bill.
+PRICE_PER_MTOK = {"input_tokens": Decimal("2.00"), "output_tokens": Decimal("10.00"),
+                  "cache_read_input_tokens": Decimal("0.10"), "cache_creation_input_tokens": Decimal("2.50")}  # fmt: skip
+LAUNCHER_PATH = loop.ROOT / "scripts" / "live.py"
 
 
-def usd(usage: loop.Usage) -> float:
-    return sum(getattr(usage, field) * price for field, price in PRICE_PER_MTOK.items()) / 1_000_000
+def usd(usage: loop.Usage) -> Decimal:
+    """The cost of a run in dollars, exact. Rounded once, when the ledger line is written."""
+    return sum((getattr(usage, field) * price for field, price in PRICE_PER_MTOK.items()), Decimal(0)) / 1_000_000
 
 
 def parent_command() -> str:
@@ -35,8 +41,16 @@ def parent_command() -> str:
     return done.stdout.strip()
 
 
-def started_by_live_py() -> bool:
-    return LAUNCHER in parent_command().replace("\\", "/")
+def started_by_live_py(launcher: Path = LAUNCHER_PATH) -> bool:
+    """True when the parent is an interpreter running `launcher`: its first non-option argument is that file."""
+    try:
+        words = shlex.split(parent_command())
+    except ValueError:
+        return False
+    script = next((w for w in words[1:] if not w.startswith("-")), None)
+    if script is None or words[1:2] and words[1] == "-c":
+        return False
+    return Path(script).resolve() == Path(launcher).resolve()
 
 
 def _log(ledger: Path, row: dict[str, Any]) -> None:
@@ -45,10 +59,12 @@ def _log(ledger: Path, row: dict[str, Any]) -> None:
         handle.write(json.dumps(row, sort_keys=True) + "\n")
 
 
-def _row(case_id: str, prompt_id: str, repeat: int, usage: loop.Usage, error: str | None) -> dict[str, Any]:
+def _row(case_id: str, prompt_id: str, repeat: int, usage: loop.Usage, stop_reason: str | None,
+         error: str | None) -> dict[str, Any]:  # fmt: skip
+    cost = float(usd(usage).quantize(Decimal("0.000001")))
     return {"date": date.today().isoformat(), "case_id": case_id, "prompt_id": prompt_id, "repeat": repeat,
-            "model": loop.MODEL, "ok": error is None, "error": error, "usd": round(usd(usage), 6),
-            **usage.model_dump(mode="json")}  # fmt: skip
+            "model": loop.MODEL, "ok": error is None, "completed": stop_reason == "end_turn",
+            "stop_reason": stop_reason, "error": error, "usd": cost, **usage.model_dump(mode="json")}  # fmt: skip
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -61,7 +77,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--ledger", type=Path, default=LEDGER)
     args = parser.parse_args(argv)
     if loop.mode() != "live" or not started_by_live_py():
-        print(f"record: refused. Live calls go only through {LAUNCHER}.", file=sys.stderr)
+        print("record: refused. Live calls go only through scripts/live.py.", file=sys.stderr)
         return 2
     failed = 0
     for case_id in args.cases:
@@ -69,17 +85,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             try:
                 result = loop.record(case_id, args.prompt, send=loop.live_transport(), repeat=repeat,
                                      recordings_dir=args.recordings_dir, prompts_dir=args.prompts_dir)  # fmt: skip
-                _log(args.ledger, _row(case_id, args.prompt, repeat, result.usage, None))
+                _log(args.ledger, _row(case_id, args.prompt, repeat, result.usage, result.stop_reason, None))
                 print(json.dumps({"case_id": case_id, "repeat": repeat, "completed": result.completed,
                                   "tool_calls": len(result.tool_calls)}))  # fmt: skip
             except loop.RunFailed as exc:
                 failed += 1
-                usage = loop.total_usage([t["response"] for t in exc.turns])
-                _log(args.ledger, _row(case_id, args.prompt, repeat, usage, str(exc)))
+                responses = [t["response"] for t in exc.turns]
+                stop = responses[-1].get("stop_reason") if responses else None
+                _log(args.ledger, _row(case_id, args.prompt, repeat, loop.total_usage(responses), stop, str(exc)))
                 print(f"record: {case_id} run {repeat} failed: {exc}", file=sys.stderr)
-            except (loop.LoopError, ValueError, FileNotFoundError) as exc:
+            except Exception as exc:  # nothing was paid for: it failed before the first call
                 failed += 1
-                print(f"record: {case_id} run {repeat} not run: {exc}", file=sys.stderr)
+                print(f"record: {case_id} run {repeat} not run: {type(exc).__name__}: {exc}", file=sys.stderr)
     return 1 if failed else 0
 
 
