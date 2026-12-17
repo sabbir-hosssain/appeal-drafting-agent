@@ -7,7 +7,8 @@ Definitions:
                    creation if there is none) -> its pull request ("Part of #N") merged
   review rounds    reviewer comments whose first line is `VERDICT: CHANGES_REQUESTED <sha>`, per pull request
   parallel lanes   most distinct lanes (label `lane:*` on the story) with a pull request open at the same moment
-  stops            issues labelled `blocked:architect`
+  stops            issues labelled `blocked:architect` now, so the orchestrator must never remove that label
+  (hours start: the GitHub creation time of the first DISPATCH comment; the time typed in its text is ignored)
   findings after   issues labelled `finding` whose body says `Found in #N`, filed after story or PR N merged.
                    Printed as "not measured" when the repo has no `finding` label or no issue carries it, so 0 never
                    means "nobody looked". The orchestrator files each post-merge defect as an issue labelled `finding`
@@ -26,12 +27,12 @@ from typing import Any
 PART_OF = re.compile(r"^Part of #(\d+)", re.M)
 FOUND_IN = re.compile(r"Found in #(\d+)")
 CHANGES = re.compile(r"\AVERDICT: CHANGES_REQUESTED [0-9a-f]{40}(?: tests=\d+)?\s*$", re.M)  # same line shape as merge_pr.py
-DISPATCH = re.compile(r"^DISPATCH builder lane:\S+ round=\d+ at (\S+)\s*$", re.M)
+DISPATCH = re.compile(r"^DISPATCH builder lane:\S+ round=\d+ at \S+\s*$", re.M)  # the time is read from GitHub, not the text
 
 
 def started_at(story: dict[str, Any] | None, fallback: datetime) -> datetime:
     """The first `DISPATCH builder ...` comment on the story issue; the issue's creation if there is none."""
-    times = [when(m.group(1)) for c in (story or {}).get("comments", []) if (m := DISPATCH.search(c["body"]))]
+    times = [when(c["created_at"]) for c in (story or {}).get("comments", []) if DISPATCH.search(c["body"])]
     return min(times) if times else fallback
 
 
@@ -77,7 +78,7 @@ def compute(snap: dict[str, Any], now: datetime | None = None) -> dict[str, Any]
         if merged:
             merged_at[pull["number"]] = merged
             if story is not None:
-                merged_at[story] = merged
+                merged_at[story] = min(merged, merged_at.get(story, merged))  # earliest merge, whatever the list order
         started = started_at(issues.get(story), when(issues[story]["created_at"]) if story in issues else opened)
         lane = lane_of(issues.get(story))
         rounds = sum(1 for c in pull.get("comments", []) if CHANGES.search(c["body"]))

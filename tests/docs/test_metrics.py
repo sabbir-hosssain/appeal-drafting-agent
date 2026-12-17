@@ -197,3 +197,26 @@ def test_finding_that_names_the_story_issue_counts_after_the_story_merges() -> N
     snap["issues"].append(issue(30, "2026-12-17T12:00:00Z", ["finding"], "Found in #1"))
     snap["issues"].append(issue(31, "2026-12-17T09:30:00Z", ["finding"], "Found in #1"))  # before the 10:00 merge
     assert run(snap)["findings_after_merge"] == 2  # #30 plus the snapshot's own #9; #31 and #8 came before the merge
+
+
+def dispatch_story(text: str) -> list[dict[str, Any]]:
+    return [{**issue(1, "2026-12-17T08:00:00Z", ["lane:docs"]), "comments": [{"body": text, "created_at": "2026-12-17T09:00:03Z"}]}]
+
+
+def test_hours_start_at_the_dispatch_comment_github_time_not_the_typed_time() -> None:
+    for typed in ("2026-12-17T05:00:00", "soon", "2026-12-17T03:00:00Z"):
+        snap = with_prs([pr(10, 1, "2026-12-17T09:30:00Z", "2026-12-17T10:00:00Z")], dispatch_story(f"DISPATCH builder lane:docs round=1 at {typed}"))
+        assert run(snap)["stories"][0]["hours_to_merge"] == 1.0
+
+
+def test_stop_label_removed_later_is_not_counted_so_the_label_must_stay() -> None:
+    snap = with_prs([], [issue(40, "2026-12-17T10:00:00Z", ["blocked:architect"]), issue(41, "2026-12-17T10:00:00Z", [])])
+    assert run(snap)["stops"] == 1
+
+
+def test_finding_against_a_story_uses_its_earliest_merge_in_either_pr_order() -> None:
+    issues = [issue(1, "2026-12-17T08:00:00Z", ["lane:docs"]), issue(5, "2026-12-17T12:00:00Z", ["finding"], "Found in #1")]
+    first = pr(10, 1, "2026-12-17T09:00:00Z", "2026-12-17T10:00:00Z")
+    follow_up = pr(11, 1, "2026-12-17T13:00:00Z", "2026-12-17T14:00:00Z")
+    for order in ([first, follow_up], [follow_up, first]):
+        assert run(with_prs(order, issues))["findings_after_merge"] == 1
