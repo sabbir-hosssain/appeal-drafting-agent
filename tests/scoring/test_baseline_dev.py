@@ -5,6 +5,8 @@ The labels are read through appeals.score (the only module that reads label.json
 
 from __future__ import annotations
 
+import ast
+import json
 import re
 from datetime import date
 from pathlib import Path
@@ -15,6 +17,7 @@ from appeals import baseline
 from appeals.score import load_label
 from scoring.baseline_dev import DEV, run_dev
 
+CRITERIA_FLOOR, OUTCOME_FLOOR = 107, 27
 ROOT = Path(__file__).resolve().parents[2]
 
 FIXED = [
@@ -65,9 +68,10 @@ def test_two_digit_year_dates() -> None:
 def test_dev_does_not_regress() -> None:
     scores = run_dev()
     assert len(scores) == len(DEV)
-    assert sum(s.criteria_right for s in scores) >= 107
-    assert sum(s.outcome_right for s in scores) >= 24
+    assert sum(s.criteria_right for s in scores) >= CRITERIA_FLOOR
+    assert sum(s.outcome_right for s in scores) >= OUTCOME_FLOOR
     assert not [s for s in scores if s.bad_letter]
+    assert not [s for s in scores if s.expected == "draft" and s.proposed != "draft"]
 
 
 def test_quotes_are_word_for_word() -> None:
@@ -82,9 +86,12 @@ def test_quotes_are_word_for_word() -> None:
 def test_no_rule_keys_on_a_case_or_copies_a_sentence() -> None:
     source = (ROOT / "src" / "appeals" / "baseline.py").read_text()
     assert not re.search(r"S-1\d\d|PT-1\d\d", source)
-    literals = re.findall(r"""r?(["'])((?:(?!\1).){60,})\1""", source)
-    docs = " ".join(
-        re.sub(r"\s+", " ", p.read_text()) for case_id in DEV for p in [ROOT / "data" / "cases" / case_id / "documents.json"]
-    )
-    for _, text in literals:
-        assert text not in docs
+    docs = [d for case_id in DEV for d in json.loads((ROOT / "data" / "cases" / case_id / "documents.json").read_text())]
+    flat = " ".join(re.sub(r"\s+", " ", d["text"]).lower() for d in docs)
+    sentences = {s.lower().rstrip(".!?") for d in docs for s in baseline.split_sentences(d["text"])}
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            for run in re.findall(r"[A-Za-z0-9'\- ]{8,}", node.value):
+                run = run.strip().lower()
+                assert len(run.split()) < 3 or run not in sentences, run  # a whole sentence of a dev document
+                assert len(run.split()) < 6 or run not in flat, run  # a long stretch of one
