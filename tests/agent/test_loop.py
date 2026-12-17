@@ -204,12 +204,35 @@ def test_live_mode_without_live_py_refuses_to_open_the_api(
 ) -> None:
     monkeypatch.setenv("APPEALS_MODE", "live")
     monkeypatch.setattr(record, "parent_command", lambda: "python -m pytest")
-    monkeypatch.setattr(loop, "live_transport", lambda *_: pytest.fail("the API was opened"))
     with pytest.raises(loop.LoopError, match="live.py"):
         loop.record(CASE, "p1", **dirs)  # no injected transport
-    with pytest.raises(loop.LoopError):
+    with pytest.raises(loop.LoopError, match="only replays"):
         loop.run(CASE, "p1", **dirs)
     assert not dirs["recordings_dir"].exists()
+
+
+def test_a_real_transport_passed_in_still_needs_the_launcher(
+    dirs: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import sys
+    import types
+
+    calls: list[str] = []
+    fake = types.ModuleType("anthropic")
+    fake.Anthropic = lambda: calls.append("client")  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "anthropic", fake)
+    monkeypatch.setenv("APPEALS_MODE", "live")
+    monkeypatch.setattr(record, "parent_command", lambda: "python -c print(1)")
+    with pytest.raises(loop.LoopError, match="live.py"):
+        loop.record(CASE, "p1", send=loop.live_transport(), **dirs)
+    assert calls == [] and not dirs["recordings_dir"].exists()
+
+
+def test_a_python_dash_c_parent_is_not_the_launcher(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(record, "parent_command", lambda: f"python -c {record.LAUNCHER_PATH}")
+    assert record.started_by_live_py() is False
+    monkeypatch.setattr(record, "parent_command", lambda: f"python {record.LAUNCHER_PATH} S-101")
+    assert record.started_by_live_py() is True
 
 
 # ------------------------------------------------------------ the record command
@@ -358,6 +381,31 @@ def test_launcher_detection_uses_the_real_parent_process(tmp_path: Path) -> None
     assert run(str(decoy)) == "False"  # another file called live.py
     assert run("-c", body + "# not-scripts/live.py") == "False"  # the name only appears in the arguments
     assert record.started_by_live_py() is False  # the test runner is not the launcher
+
+
+def test_a_relative_launcher_path_is_read_against_the_parents_directory(tmp_path: Path) -> None:
+    import os
+    import subprocess
+    import sys
+
+    env = {**os.environ, "PYTHONPATH": str(Path(loop.__file__).resolve().parents[2])}
+    repo, elsewhere = tmp_path / "repo", tmp_path / "elsewhere"
+    probe = "from appeals.agent import record; import sys; print(record.started_by_live_py(sys.argv[1]))"
+    body = (
+        "import subprocess, sys\n"
+        f"print(subprocess.run([sys.executable, '-c', {probe!r}, {str(repo / 'scripts' / 'live.py')!r}], "
+        f"cwd={str(repo)!r}, capture_output=True, text=True).stdout.strip())\n"
+    )
+    for root in (repo, elsewhere):
+        (root / "scripts").mkdir(parents=True)
+        (root / "scripts" / "live.py").write_text(body)
+
+    def run(cwd: Path) -> str:  # the real launch form: a relative path, the child started in `repo`
+        done = subprocess.run([sys.executable, "scripts/live.py"], cwd=cwd, capture_output=True, text=True, env=env)
+        return done.stdout.strip()
+
+    assert run(repo) == "True"
+    assert run(elsewhere) == "False"  # another scripts/live.py whose child happens to run in the repo
 
 
 def test_the_agent_package_imports_neither_review_nor_the_label() -> None:

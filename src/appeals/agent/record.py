@@ -41,6 +41,14 @@ def parent_command() -> str:
     return done.stdout.strip()
 
 
+def parent_cwd() -> Path | None:
+    """The working directory of the process that started this one, or None when it cannot be read."""
+    done = subprocess.run(["lsof", "-a", "-p", str(os.getppid()), "-d", "cwd", "-Fn"], capture_output=True, text=True,
+                          check=False)  # fmt: skip
+    names = [line[1:] for line in done.stdout.splitlines() if line.startswith("n")]
+    return Path(names[0]) if names else None
+
+
 def started_by_live_py(launcher: Path = LAUNCHER_PATH) -> bool:
     """True when the parent is an interpreter running `launcher`: its first non-option argument is that file."""
     try:
@@ -50,7 +58,13 @@ def started_by_live_py(launcher: Path = LAUNCHER_PATH) -> bool:
     script = next((w for w in words[1:] if not w.startswith("-")), None)
     if script is None or words[1:2] and words[1] == "-c":
         return False
-    return Path(script).resolve() == Path(launcher).resolve()
+    path = Path(script)
+    if not path.is_absolute():  # `uv run python scripts/live.py`: relative to the parent's directory, not ours
+        base = parent_cwd()
+        if base is None:
+            return False
+        path = base / path
+    return path.resolve() == Path(launcher).resolve()
 
 
 def _log(ledger: Path, row: dict[str, Any]) -> None:
