@@ -122,7 +122,8 @@ def test_two_prs_in_one_lane_count_as_one_lane() -> None:
 
 def test_found_in_without_finding_label_is_not_a_finding() -> None:
     snap = snapshot()
-    snap["issues"] = [issue(1, "2026-12-17T08:00:00Z", ["lane:docs"]), issue(9, "2026-12-17T12:00:00Z", ["chore"], "Found in #10")]
+    snap["issues"] = [issue(1, "2026-12-17T08:00:00Z", ["lane:docs"]), issue(9, "2026-12-17T12:00:00Z", ["chore"], "Found in #10"),
+                      issue(7, "2026-12-17T12:00:00Z", ["finding"], "no link")]
     assert run(snap)["findings_after_merge"] == 0
 
 
@@ -150,13 +151,49 @@ def test_verdict_with_tests_count_is_a_round_like_merge_pr() -> None:
 
 def test_fetch_maps_gh_json_fields(monkeypatch: Any) -> None:
     def fake(*args: str) -> Any:
+        if args[0] == "label":
+            return [{"name": "finding"}]
         if args[0] == "issue":
             return [{"number": 1, "createdAt": "2026-12-17T08:00:00Z", "labels": [{"name": "lane:docs"}], "body": "",
                      "comments": [{"body": "DISPATCH builder lane:docs round=1 at 2026-12-17T08:30:00Z", "createdAt": "2026-12-17T08:30:01Z"}]}]
         return [{"number": 10, "body": "Part of #1", "createdAt": "2026-12-17T09:00:00Z", "mergedAt": None, "state": "CLOSED",
-                 "closedAt": "2026-12-17T09:30:00Z", "comments": [{"body": "hi", "createdAt": "2026-12-17T09:10:00Z"}]}]
+                 "closedAt": "2026-12-17T09:30:00Z", "comments": [{"body": "hi", "createdAt": "2026-12-17T09:10:00Z"}]},
+                {"number": 11, "body": "Part of #1", "createdAt": "2026-12-17T10:00:00Z", "mergedAt": "2026-12-17T12:30:00Z",
+                 "state": "MERGED", "closedAt": "2026-12-17T12:30:00Z", "comments": []}]
 
     monkeypatch.setattr(metrics, "gh", fake)
     out = run(metrics.fetch())
     assert out["stories"][0]["state"] == "closed" and out["max_parallel_lanes"] == 1
     assert out["stories"][0]["hours_to_merge"] is None
+    assert out["stories"][1]["hours_to_merge"] == 4.0  # from the 08:30 DISPATCH comment, not the 08:00 creation or 10:00 PR open
+
+
+def test_findings_after_merge_not_measured_without_finding_label_in_repo() -> None:
+    snap = snapshot()
+    snap["labels"] = ["lane:docs", "blocked:architect"]
+    out = run(snap)
+    assert out["findings_after_merge"] is None
+    assert "not measured" in metrics.render(out)
+
+
+def test_findings_after_merge_not_measured_when_no_issue_has_the_label() -> None:
+    snap = snapshot()
+    snap["labels"] = ["finding"]
+    snap["issues"] = [i for i in snap["issues"] if "finding" not in [x["name"] for x in i["labels"]]]
+    assert run(snap)["findings_after_merge"] is None
+
+
+def test_findings_after_merge_zero_is_printed_as_zero_when_measured() -> None:
+    snap = snapshot()
+    snap["labels"] = ["finding"]
+    snap["issues"] = [i for i in snap["issues"] if i["number"] != 9]  # only the pre-merge finding (#8) remains
+    out = run(snap)
+    assert out["findings_after_merge"] == 0
+    assert "Findings after merge: 0" in metrics.render(out)
+
+
+def test_finding_that_names_the_story_issue_counts_after_the_story_merges() -> None:
+    snap = snapshot()
+    snap["issues"].append(issue(30, "2026-12-17T12:00:00Z", ["finding"], "Found in #1"))
+    snap["issues"].append(issue(31, "2026-12-17T09:30:00Z", ["finding"], "Found in #1"))  # before the 10:00 merge
+    assert run(snap)["findings_after_merge"] == 2  # #30 plus the snapshot's own #9; #31 and #8 came before the merge

@@ -8,7 +8,10 @@ Definitions:
   review rounds    reviewer comments whose first line is `VERDICT: CHANGES_REQUESTED <sha>`, per pull request
   parallel lanes   most distinct lanes (label `lane:*` on the story) with a pull request open at the same moment
   stops            issues labelled `blocked:architect`
-  findings after   issues labelled `finding` whose body says `Found in #N`, filed after story or PR N merged
+  findings after   issues labelled `finding` whose body says `Found in #N`, filed after story or PR N merged.
+                   Printed as "not measured" when the repo has no `finding` label or no issue carries it, so 0 never
+                   means "nobody looked". The orchestrator files each post-merge defect as an issue labelled `finding`
+                   whose body says `Found in #N`.
 """
 
 from __future__ import annotations
@@ -86,13 +89,14 @@ def compute(snap: dict[str, Any], now: datetime | None = None) -> dict[str, Any]
         if story is not None:  # a PR with no `Part of #N` is not a lane
             spans.append((opened, merged or (when(closed) if closed else now), lane))
     stops = sum(1 for i in issues.values() if "blocked:architect" in labels(i))
+    measured = "finding" in snap.get("labels", ["finding"]) and any("finding" in labels(i) for i in issues.values())
     late = 0
     for i in issues.values():
         found = FOUND_IN.search(i.get("body") or "")
         if "finding" in labels(i) and found and int(found.group(1)) in merged_at:
             late += when(i["created_at"]) > merged_at[int(found.group(1))]
     return {"stories": sorted(stories, key=lambda s: s["pr"]), "max_parallel_lanes": peak_lanes(spans), "stops": stops,
-            "findings_after_merge": late}
+            "findings_after_merge": late if measured else None}
 
 
 def render(out: dict[str, Any]) -> str:
@@ -100,8 +104,10 @@ def render(out: dict[str, Any]) -> str:
     for s in out["stories"]:
         hours = s["state"] if s["hours_to_merge"] is None else s["hours_to_merge"]
         rows.append(f"| {s['story']} | {s['pr']} | {s['lane']} | {hours} | {s['review_rounds']} |")
+    late = out["findings_after_merge"]
+    late = "not measured (no `finding` label in the repo, or no issue has it yet)" if late is None else late
     rows += ["", f"- Most lanes in parallel: {out['max_parallel_lanes']}", f"- Stops for the architect: {out['stops']}",
-             f"- Findings after merge: {out['findings_after_merge']}"]
+             f"- Findings after merge: {late}"]
     return "\n".join(rows) + "\n"
 
 
@@ -115,7 +121,9 @@ def gh(*args: str) -> Any:
 def fetch() -> dict[str, Any]:
     issues = gh("issue", "list", "--state", "all", "--limit", "1000", "--json", "number,createdAt,labels,body,comments")
     prs = gh("pr", "list", "--state", "all", "--limit", "1000", "--json", "number,body,createdAt,mergedAt,state,closedAt,comments")
+    names = [x["name"] for x in gh("label", "list", "--limit", "1000", "--json", "name")]
     return {
+        "labels": names,
         "issues": [{**i, "created_at": i["createdAt"],
                     "comments": [{"body": c["body"], "created_at": c["createdAt"]} for c in i["comments"]]} for i in issues],
         "prs": [{**p, "created_at": p["createdAt"], "merged_at": p["mergedAt"], "closed_at": p["closedAt"],
