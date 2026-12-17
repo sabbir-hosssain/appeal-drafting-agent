@@ -3,7 +3,8 @@
 
 Nobody types these numbers. Read-only: it calls `gh` to list issues, pull requests and their comments, and prints Markdown.
 Definitions:
-  hours to merge   story issue opened -> its pull request ("Part of #N") merged
+  hours to merge   first `DISPATCH builder lane:<lane> round=<n> at <time>` comment on the story issue (the issue's
+                   creation if there is none) -> its pull request ("Part of #N") merged
   review rounds    reviewer comments whose first line is `VERDICT: CHANGES_REQUESTED <sha>`, per pull request
   parallel lanes   most distinct lanes (label `lane:*` on the story) with a pull request open at the same moment
   stops            issues labelled `blocked:architect`
@@ -21,7 +22,14 @@ from typing import Any
 
 PART_OF = re.compile(r"^Part of #(\d+)", re.M)
 FOUND_IN = re.compile(r"Found in #(\d+)")
-CHANGES = re.compile(r"\AVERDICT: CHANGES_REQUESTED [0-9a-f]{40}\s*$", re.M)  # same line shape as merge_pr.py
+CHANGES = re.compile(r"\AVERDICT: CHANGES_REQUESTED [0-9a-f]{40}(?: tests=\d+)?\s*$", re.M)  # same line shape as merge_pr.py
+DISPATCH = re.compile(r"^DISPATCH builder lane:\S+ round=\d+ at (\S+)\s*$", re.M)
+
+
+def started_at(story: dict[str, Any] | None, fallback: datetime) -> datetime:
+    """The first `DISPATCH builder ...` comment on the story issue; the issue's creation if there is none."""
+    times = [when(m.group(1)) for c in (story or {}).get("comments", []) if (m := DISPATCH.search(c["body"]))]
+    return min(times) if times else fallback
 
 
 def when(stamp: str) -> datetime:
@@ -67,7 +75,7 @@ def compute(snap: dict[str, Any], now: datetime | None = None) -> dict[str, Any]
             merged_at[pull["number"]] = merged
             if story is not None:
                 merged_at[story] = merged
-        started = when(issues[story]["created_at"]) if story in issues else opened
+        started = started_at(issues.get(story), when(issues[story]["created_at"]) if story in issues else opened)
         lane = lane_of(issues.get(story))
         rounds = sum(1 for c in pull.get("comments", []) if CHANGES.search(c["body"]))
         hours = round((merged - started).total_seconds() / 3600, 2) if merged else None
@@ -105,10 +113,11 @@ def gh(*args: str) -> Any:
 
 
 def fetch() -> dict[str, Any]:
-    issues = gh("issue", "list", "--state", "all", "--limit", "1000", "--json", "number,createdAt,labels,body")
+    issues = gh("issue", "list", "--state", "all", "--limit", "1000", "--json", "number,createdAt,labels,body,comments")
     prs = gh("pr", "list", "--state", "all", "--limit", "1000", "--json", "number,body,createdAt,mergedAt,state,closedAt,comments")
     return {
-        "issues": [{**i, "created_at": i["createdAt"]} for i in issues],
+        "issues": [{**i, "created_at": i["createdAt"],
+                    "comments": [{"body": c["body"], "created_at": c["createdAt"]} for c in i["comments"]]} for i in issues],
         "prs": [{**p, "created_at": p["createdAt"], "merged_at": p["mergedAt"], "closed_at": p["closedAt"],
                  "comments": [{"body": c["body"], "created_at": c["createdAt"]} for c in p["comments"]]} for p in prs],
     }
