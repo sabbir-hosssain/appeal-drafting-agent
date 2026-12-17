@@ -11,6 +11,7 @@ src/appeals/schema.py
 src/appeals/decide.py
 src/appeals/policy.py
 src/appeals/grounding.py
+src/appeals/letter.py
 src/sandbox/*
 config/*
 data/codes/*
@@ -23,6 +24,7 @@ data/holdout/manifest.json
 scoring/gates.yaml
 scoring/caps.json
 scripts/merge_pr.py
+scripts/census.py
 scripts/holdout.py
 scripts/live.py
 scripts/redaction_check.py

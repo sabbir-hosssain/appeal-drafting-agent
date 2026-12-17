@@ -13,4 +13,4 @@ Tags: FACT (source) · STATED (architect) · INFERENCE. The packet is `docs/gate
 | 2026-12-17 | The eight decisions in `docs/gate-1-packet.md` §5 are approved as recommended, the changes in §4 included. STATED, in chat. | | No: what the run builds on is fixed |
 | 2026-12-17 | The label spot-check is done, with no changes asked for. STATED, in chat. | | |
 
-**Gate 1 passed on 17 Dec 2026.** Architect minutes: not yet recorded.
+**Gate 1 passed on 17 Dec 2026.** Architect minutes: 70 (STATED, in chat).
