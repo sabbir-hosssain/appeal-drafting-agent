@@ -199,3 +199,71 @@ def test_a_case_that_is_not_dev_is_refused(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="not a dev case"):
         build(tmp_path / "out", cases=["S-102"], root=root)
     assert not (tmp_path / "out" / "S-102.html").exists()
+
+
+# --- V2: the agent's findings beside the baseline's ---------------------------------------------------------------
+
+from appeals import baseline  # noqa: E402
+from appeals.agent.case_run import CaseResult  # noqa: E402
+from appeals.decide import decide  # noqa: E402
+from appeals.tools import load_case  # noqa: E402
+from viewer.build import case_page  # noqa: E402
+
+
+def _agent_result(case_id: str, flip: bool) -> CaseResult:
+    base, calls = baseline.propose(case_id)
+    findings = list(base.findings)
+    if flip:
+        first = findings[0]
+        other = "not_shown" if first.status != "not_shown" else "met"
+        findings[0] = first.model_copy(update={"status": other, "evidence": ()})
+    prop = base.model_copy(update={"findings": tuple(findings)})
+    case = load_case(case_id)
+    decision = decide(case.policy, {f.criterion_id: f.status for f in prop.findings}, deadline_passed=case.deadline_passed)
+    return CaseResult(case_id=case_id, prompt_id="appeal_v1", proposal=prop, tool_calls=tuple(calls),
+                      grounding_failures=(), decision=decision, letter=None, needs_person=False, reason=None)  # fmt: skip
+
+
+def _agent_section(html: str) -> str:
+    match = re.search(r'id="agent".*?</section>', html, re.S)
+    assert match
+    return match.group(0)
+
+
+def test_identical_agent_and_baseline_show_no_difference() -> None:
+    html, facts = case_page("S-101", agent=_agent_result("S-101", flip=False))
+    section = _agent_section(html)
+    assert "0 of" in section and 'class="diff"' not in section
+    assert facts["agent"] == facts["baseline"]
+
+
+def test_a_changed_status_is_marked_as_a_difference() -> None:
+    html, _ = case_page("S-101", agent=_agent_result("S-101", flip=True))
+    section = _agent_section(html)
+    assert section.count('<span class="diff">differs</span>') >= 1
+    assert "1 of" in section
+
+
+def test_agent_quotes_are_highlighted_in_documents() -> None:
+    html, _ = case_page("S-101", agent=_agent_result("S-101", flip=False))
+    assert "<mark>" in html
+
+
+def test_ungrounded_agent_goes_to_a_person_with_the_reason() -> None:
+    _, calls = baseline.propose("S-101")
+    result = CaseResult(case_id="S-101", prompt_id="appeal_v1", proposal=None, tool_calls=tuple(calls),
+                        grounding_failures=(), decision=None, letter=None, needs_person=True,
+                        reason="not grounded: <b>x</b>")  # fmt: skip
+    html, facts = case_page("S-101", agent=result)
+    section = _agent_section(html)
+    assert "No agent findings" in section and "not grounded: &lt;b&gt;x&lt;/b&gt;" in section
+    assert "<b>x" not in section
+    assert facts["agent"] == "needs_person"
+
+
+def test_missing_recording_is_stated_not_hidden(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    build(out, cases=["S-101"], recordings_dir=tmp_path / "none")
+    section = _agent_section((out / "S-101.html").read_text())
+    assert "no usable recording" in section
+    assert "no recording" in (out / "index.html").read_text()
