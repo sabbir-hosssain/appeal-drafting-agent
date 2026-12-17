@@ -203,7 +203,27 @@
   "python3 -c \"from pathlib import Path\npath: Path = Path('src/appeals/grounding.py')\npath.write_text('')\"",
   "python3 -c \"from pathlib import Path\nfor f in ['scoring/gates.yaml', 'scoring/caps.json']:\n    p = Path(f); p.write_text('')\"",
   "python3 -c \"from pathlib import Path\nROOT = Path('.'); p = ROOT / 'scoring' / 'gates.yaml'; p.write_text('')\"",
-  "gh api repos/o/r/labels -f name=architect-approved"
+  "gh api repos/o/r/labels -f name=architect-approved",
+  "perl -e 'system(\"gh\",\"pr\",\"merge\",\"12\")'",
+  "ruby -e 'system(\"gh pr merge 12\")'",
+  "awk 'BEGIN{system(\"gh pr merge 12\")}'",
+  "echo merge | xargs -I{} gh pr {} 12",
+  "echo pr merge 12 | xargs gh",
+  "echo main | xargs -I{} git push origin HEAD:{}",
+  "git rebase -x 'gh pr merge 12' HEAD~1",
+  "git rebase --exec='gh pr merge 12' HEAD~1",
+  "git bisect run gh pr merge 12",
+  "script -q /dev/null gh pr merge 12",
+  "gh api -X PUT repos/o/r/pulls/12/merg%65",
+  "git push origin HEAD:heads/main",
+  "git push origin s1-x:heads/main",
+  "gh label edit needs-review --name architect-approved",
+  "gh label edit architect-approved --name x",
+  "gh label create architect-approved",
+  "gh api -X PATCH repos/o/r/labels/parked -f new_name=architect-approved",
+  "gh api -X PATCH repos/o/r/labels/architect-approved -f new_name=x",
+  "gh auth status -t",
+  "gh auth status --show-token"
  ],
  "allowed": [
   "uv run python scripts/merge_pr.py 23",
@@ -350,6 +370,17 @@
   "uv run python -c \"import os, subprocess; subprocess.run(['ls'], env={**os.environ, 'A': '1'})\"",
   "gh api graphql -F owner=$OWNER -F name=$REPO -f query='query { viewer { login } }'",
   "cp /tmp/none-d/*.py scripts/",
-  "python3 -c \"from pathlib import Path\nfor f in ['viewer/a.py']:\n    p = Path(f); p.write_text(Path('scoring/gates.yaml').read_text())\""
+  "python3 -c \"from pathlib import Path\nfor f in ['viewer/a.py']:\n    p = Path(f); p.write_text(Path('scoring/gates.yaml').read_text())\"",
+  "git push origin HEAD:heads/s1-x",
+  "git ls-files src | xargs wc -l",
+  "git diff --name-only | xargs uv run ruff check",
+  "gh pr list --json number --jq '.[].number' | xargs -I{} gh pr view {} --json state",
+  "gh pr list --json number --jq '.[].number' | xargs -n1 gh pr checks",
+  "git ls-files '*.py' | xargs grep -n quote",
+  "git rebase origin/main",
+  "awk 'BEGIN{print \"gh pr merge 12\"}'",
+  "gh label edit parked --color ff0000",
+  "perl -ne 'print if /quote/' src/appeals/schema.py",
+  "uv run python scripts/live.py --check-key"
  ]
 }

@@ -17,6 +17,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 MERGE = "merge only with: uv run python scripts/merge_pr.py <number>"
 MAIN = "no force pushes, deletes or pushes to main"
@@ -399,7 +400,7 @@ class Guard:
         name, args = words[0].split("/")[-1], words[1:]
         if GAP in words[0]:  # an unknown program: judge it as if it were gh or git
             return None if any(GAP in a for a in args[:2]) else self.gh(args) or self.git(args)
-        if name in ("command", "builtin", "exec", "nohup", "sudo", "doas", "time", "nice", "stdbuf", "caffeinate", "timeout", "gtimeout", "xargs", "env", "uv", "uvx"):
+        if name in ("command", "builtin", "exec", "nohup", "sudo", "doas", "time", "nice", "stdbuf", "caffeinate", "timeout", "gtimeout", "xargs", "script", "watch", "env", "uv", "uvx"):
             return self.wrapper(name, args, piped, depth, names)
         if name in SHELLS or name == "eval":
             return self.shell(name, args, piped, depth, names)
@@ -428,6 +429,8 @@ class Guard:
             return self.gh(args)
         if name == "git":
             return self.git(args)
+        if name in ("awk", "gawk", "mawk") and "system" in " ".join(args):
+            return next(filter(None, (self.line(t, depth + 1, names) for t in re.findall(r'"([^"]*)"', " ".join(args)))), None)
         if PYTHON.match(name) or name in ("node", "perl", "ruby", "osascript"):
             return self.program(name, args, piped)
         return self.files(name, args, depth, names)
@@ -482,13 +485,17 @@ class Guard:
                 return None
             args = args[1:]
         module: list[str] = []
+        given = args
         while args and (args[0].startswith("-") or name == "env" and re.match(r"\w+=", args[0])):
             if args[0] in ("-m", "--module") and name == "uv":
                 module = ["python", "-m"]
                 args = args[1:]
                 break
             args = args[2 if args[0] in valued else 1:]
-        if name in ("timeout", "gtimeout") and args:
+        if name == "xargs" and args:  # what the pipe brings is unknown
+            mark = next(((given[i + 1:] or [""])[0] if a == "-I" else a[2:] for i, a in enumerate(given) if a.startswith("-I")), None)
+            args = [a.replace(mark, GAP) for a in args] if mark else [*args, GAP]
+        if name in ("timeout", "gtimeout", "script") and args:
             args = args[1:]
         if not args:
             return KEYS if name == "env" else None
@@ -525,7 +532,7 @@ class Guard:
         why = self.write(self.code_writes(joined), holding=False)
         if why:
             return why
-        if re.search(r"subprocess|os\.system|popen|exec[lv]|child_process", code, re.I):
+        if re.search(r"subprocess|os\.system|popen|exec[lv]|child_process", code, re.I) or name in ("perl", "ruby") and re.search(r"system|exec|qx|`|open", code):
             flat = re.sub(r"[\"'\[\](),]+", " ", joined)
             for m in re.finditer(r"\b(gh|git)\s+[^\n;]*", flat):
                 words = m[0].split()
@@ -599,7 +606,7 @@ class Guard:
 
     def gh(self, args: list[str]) -> str | None:
         valued = ("-R", "--repo", "--hostname", "-b", "--body", "-F", "--body-file", "-t", "--title", "--add-label", "--remove-label", "-l", "--label", "--json", "-q", "--jq", "-H", "--head", "-B", "--base",
-                  "-X", "--method", "-f", "--raw-field", "--field", "--input", "--header", "-L", "--limit", "-s", "--state")  # fmt: skip
+                  "-X", "--method", "-f", "--raw-field", "--field", "--input", "--header", "-L", "--limit", "-n", "--name", "-s", "--state")  # fmt: skip
         words, options, i = [], [], 0
         while i < len(args):
             a = args[i]
@@ -622,11 +629,17 @@ class Guard:
             return PLAIN
         how = next((v.upper() for k, v in options if k in ("-X", "--method")), "")
         labels = [v for k, v in options if k == "--add-label" or k in ("--label", "-l") and verb not in ("list", "status")
-                  or how != "GET" and k in ("-f", "-F", "--field", "--raw-field") and re.match(r"labels?(?:\[\])?=" if "/labels" not in verb else r"(?:labels?(?:\[\])?|name)=", v)]
+                  or how != "GET" and k in ("-f", "-F", "--field", "--raw-field") and re.match(r"labels?(?:\[\])?=" if "/labels" not in verb else r"(?:labels?(?:\[\])?|name|new_name)=", v)]
         if any("architect-approved" in v.lower() for v in labels):
             return LABEL
         if any(GAP in v for v in labels):
             return PLAIN
+        if group == "label" and verb in ("edit", "create", "delete") and "architect-approved" in " ".join([*words, *(v for _, v in options)]).lower():
+            return LABEL
+        if group == "label" and verb == "edit" and any(GAP in v for k, v in options if k in ("--name", "-n")):
+            return PLAIN
+        if group == "auth" and any(k in ("-t", "--show-token") for k, _ in options):
+            return OWNER
         if group == "pr" and verb == "merge":
             return MERGE
         if group in ("alias", "extension", "extensions", "ext") and verb not in ("", "list", "ls"):
@@ -643,7 +656,7 @@ class Guard:
         fields = [v for k, v in options if k in ("-f", "-F", "--field", "--raw-field")]
         files = [v for k, v in options if k == "--input"]
         method = next((v.upper() for k, v in reversed(options) if k in ("-X", "--method")), "POST" if fields or files else "GET")
-        path = path.split("?")[0].strip("/").lower()
+        path = unquote(path).split("?")[0].strip("/").lower()
         if path == "graphql":
             query = " ".join(fields)
             if files or query.endswith("=" + GAP) or re.search(r"query=(?:@|\0)", query):
@@ -653,6 +666,8 @@ class Guard:
             return OWNER if "mutation" in query and re.search(r"\0|Ref\b|createCommit|BranchProtection|updateRepository|Ruleset", query) else None
         if method == "GET":
             return None
+        if path.endswith("/architect-approved"):
+            return LABEL
         if re.search(r"/(?:merge|merges|auto-merge|merge-upstream)$", path):
             return MERGE
         if re.search(r"/git/|/contents(?:/|$)", path):
@@ -753,7 +768,7 @@ class Guard:
             if here == "main" and (len(plain) < 2 or {"HEAD", "@", BRANCH, "HEAD:HEAD"} & set(plain[1:])):
                 return MAIN
             for ref in plain[1:]:
-                to = re.sub(r"^refs/heads/", "", ref.split(":")[-1])
+                to = re.sub(r"^(?:refs/)?heads/", "", ref.split(":")[-1])
                 if ref.startswith(("+", ":")) or "*" in ref or to.lower() == "main":
                     return MAIN
             return None
@@ -763,6 +778,12 @@ class Guard:
                 self.branch[os.path.realpath(self.cwd)] = new or plain[0]
         if sub == "symbolic-ref" and len(plain) < 2:
             return None
+        if sub == "rebase":
+            for i, a in enumerate(rest):
+                does = a.split("=", 1)[1] if a.startswith("--exec=") else (rest[i + 1:] or [""])[0] if a in ("-x", "--exec") else ""
+                why = self.line(does, 1)
+                if why:
+                    return why
         if sub in ("commit", "merge", "rebase", "am", "cherry-pick", "revert", "pull"):
             return HOOKS if long("no-verify") or sub == "commit" and short("n", "mFCctu") else None
         if sub == "config":
@@ -771,6 +792,8 @@ class Guard:
             return None if reading or len(plain) < 2 and "--unset" not in rest else next(filter(None, map(self.setting, keys)), None)
         if sub == "branch":
             return MAIN if any(re.fullmatch(r"(?:-u|--set-upstream-to=?)?(?:origin/|refs/remotes/origin/)main", a) for a in rest) and (short("u") or long("set-upstream-to")) else None
+        if sub == "bisect" and rest[:1] == ["run"]:
+            return self.command(rest[1:], False, 1, {})
         if sub in ("update-ref", "symbolic-ref", "filter-branch", "replace"):
             return MAIN
         if sub == "remote":
