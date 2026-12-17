@@ -234,3 +234,55 @@ def test_no_request_not_claimed_when_the_plan_approved() -> None:
 def test_effect_on_relationships_or_work() -> None:
     f = file(doc("D1", "progress_note", "2026-05-20", "She skipped her sister's visit and handed back two projects to her manager."))
     assert status(b.impact(f)) == "met"
+
+
+# round 3: the harm word itself must be affirmed, and a negation after the phrase counts too
+
+
+def test_urgent_negated_or_other_person_harm_is_not_met() -> None:
+    for text in ("No history of stroke in the past week.", "She is not at risk of stroke; review again in two weeks.",
+                 "Her father had a stroke two weeks ago."):  # fmt: skip
+        assert status(b.urgent(file(doc("D1", "progress_note", "2026-05-20", text)))) != "met", text
+
+
+def test_urgent_harm_with_a_delay_still_counts() -> None:
+    f = file(doc("D1", "progress_note", "2026-05-20", "Waiting two more weeks risks a stroke for her."))
+    assert status(b.urgent(f)) == "met"
+
+
+def test_affirmed_reads_the_clause_around_the_phrase() -> None:
+    assert not b.affirmed("No history of stroke in the past week.", r"stroke")
+    assert not b.affirmed("The stroke risk was not raised.", r"stroke")
+    assert b.affirmed("It was not raised; waiting risks a stroke.", r"stroke")
+    assert b.affirmed("Same device, no breaks.", r"no breaks")
+
+
+def test_no_draft_from_a_plan_notice_alone() -> None:
+    f = file(doc("D1", "progress_note", "2026-05-20", "No history of stroke in the past week."),
+             doc("D2", "payer_letter", "2026-05-21", "This notice explains our decision on the claim."))  # fmt: skip
+    assert status(b.urgent(f)) != "met"
+    assert status(b.notified(f)) != "met"
+
+
+def test_notified_needs_the_provider_to_have_told_the_plan() -> None:
+    f = file(doc("D1", "phone_log", "2026-05-21", "We notified the plan of the admission by phone."))
+    assert status(b.notified(f)) == "met"
+
+
+def test_a_negation_after_the_phrase_blocks_it() -> None:
+    lower = file(doc("D1", "progress_note", "2026-03-01", "Self-help workbook not used."),
+                 doc("D2", "progress_note", "2026-04-30", "Self-help workbook still not used."))  # fmt: skip
+    assert status(b.lower_level(lower)) != "met"
+    for text in ("Consent given: no.", "She did not, at the visit or by phone afterwards, give consent; agreement pending."):
+        assert status(b.consent(file(doc("D1", "progress_note", "2026-05-01", text)))) != "met", text
+    long = "Coverage was not, after a long and very careful review, restored from 1 January 2026."
+    assert status(b.retroactive(file(doc("D1", "payer_letter", "2026-07-01", long)))) != "met"
+    for text in ("Cellular upload failed; readings never arrived.", "The cellular link is switched off on this cuff."):
+        assert status(b.device(file(doc("D1", "device_log", "2026-05-02", text)))) != "met", text
+
+
+def test_plan_error_needs_an_error_word() -> None:
+    f = file(doc("D1", "payer_letter", "2026-07-06", "Our system shows the claim arrived 140 days after the service."))
+    assert status(b.plan_error(f)) != "met"
+    ok = file(doc("D1", "payer_letter", "2026-07-06", "A system error on our side delayed the claim."))
+    assert status(b.plan_error(ok)) == "met"

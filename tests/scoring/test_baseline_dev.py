@@ -84,6 +84,39 @@ def test_quotes_are_word_for_word() -> None:
                 assert e.quote in texts[e.doc_id]
 
 
+def copied_sentence(pattern: str, dev_sentences: list[str]) -> str | None:
+    """A dev sentence of eight words or more that the whole pattern, or one of its alternatives, matches from end to end."""
+    try:
+        compiled = re.compile(pattern, re.IGNORECASE)
+    except re.error:
+        return None
+    for s in dev_sentences:
+        if len(s.split()) >= 8 and (compiled.fullmatch(s) or compiled.fullmatch(s.rstrip(".!?"))):
+            return s
+    return None
+
+
+def dev_sentences() -> list[str]:
+    docs = [d for case_id in DEV for d in json.loads((ROOT / "data" / "cases" / case_id / "documents.json").read_text())]
+    return [s for d in docs for s in baseline.split_sentences(d["text"])]
+
+
+def test_copy_check_catches_evasions() -> None:
+    sentences = dev_sentences()
+    sample = next(s for s in sentences if len(s.split()) >= 8)
+    plain = sample.rstrip(".")
+    for pattern in (plain, "x|" + re.sub(r"\s+", r"\\s", plain), re.sub(r"(\w+)( \w+)$", r"(?:\1)\2", plain), rf"\b{plain}\b"):
+        assert copied_sentence(pattern, sentences), pattern
+
+
+def test_no_pattern_matches_a_whole_dev_sentence() -> None:
+    sentences = dev_sentences()
+    source = (ROOT / "src" / "appeals" / "baseline.py").read_text()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            assert not copied_sentence(node.value, sentences), node.value
+
+
 def test_no_rule_keys_on_a_case_or_copies_a_sentence() -> None:
     source = (ROOT / "src" / "appeals" / "baseline.py").read_text()
     assert not re.search(r"S-1\d\d|PT-1\d\d", source)

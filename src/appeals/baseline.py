@@ -74,18 +74,21 @@ def on_date(doc: dict[str, Any]) -> date:
     return date.fromisoformat(doc["date"])
 
 
-_NEGATION = r"\b(?:no|not|never|without|nor)\b|n't"
+_NEGATION = (r"\b(?:no|not|never|without|nor|none|off|pending|history|father|mother|brother|sister|husband|wife|family)\b"
+             r"|n't|\bfail\w*")  # a negation, a failure, or a harm that belongs to someone else
 _REFUSAL = r"\b(?:refus|declin|denied|unable|awaiting)"
+_CLAUSE = r";|\bbut\b|, so\b"
 
 
 def affirmed(sentence: str, pattern: str) -> bool:
-    """The pattern occurs and is not negated: no negation in the six words before it, no refusal word in the sentence.
+    """The pattern occurs in a clause that holds no negation (before or after it) and the sentence holds no refusal word.
 
-    A rule that cannot tell a statement from its negation stays cautious, so a doubtful sentence does not count."""
+    A clause ends at a semicolon, "but" or ", so". A rule that cannot tell a statement from its negation stays cautious,
+    so a doubtful sentence does not count."""
     if re.search(_REFUSAL, sentence, re.IGNORECASE):
         return False
-    return any(not re.search(_NEGATION, " ".join(sentence[: m.start()].split()[-6:]), re.IGNORECASE)
-               for m in re.finditer(pattern, sentence, re.IGNORECASE))  # fmt: skip
+    return any(re.search(pattern, c, re.IGNORECASE) and not re.search(_NEGATION, re.sub(pattern, " ", c, flags=re.IGNORECASE), re.IGNORECASE)
+               for c in re.split(_CLAUSE, sentence, flags=re.IGNORECASE))
 
 
 def find(docs: list[dict[str, Any]], pattern: str, unless: str = r"(?!)", guard: bool = False) -> Hit | None:
@@ -294,8 +297,14 @@ def urgent(f: File) -> Hit:
     no = says_no(docs, r"\b(?:not urgent|routine|planned|elective|could have waited)\b|\bnothing\b[^.]*\bneeded\b")
     if no != SILENT:
         return no
-    waiting = r"(?=.*\b(?:wait\w*|delay\w*|week\w*|days)\b).*(?:stroke|dangerous|serious harm)"  # a harm counts only with a delay
-    return find(docs, rf"urgent|serious risk|could not wait|emergency|{waiting}", guard=True) or SILENT
+    for doc in docs:
+        for s in sentences(doc):
+            if affirmed(s, r"urgent|serious risk|could not wait|emergency"):
+                return ("met", doc["doc_id"], s[:400])
+            for clause in re.split(_CLAUSE, s, flags=re.IGNORECASE):  # a harm counts only with a delay in the same clause
+                if re.search(r"\b(?:wait\w*|delay\w*|week\w*|days)\b", clause, re.IGNORECASE) and affirmed(clause, r"stroke|dangerous|serious harm"):
+                    return ("met", doc["doc_id"], s[:400])
+    return SILENT
 
 
 def notified(f: File) -> Hit:
@@ -307,7 +316,8 @@ def notified(f: File) -> Hit:
         while left:
             limit += timedelta(days=1)
             left -= limit.weekday() < 5
-        hit = find([doc], r"notif|notice|told the plan|reported|called the plan", guard=True)
+        sent = r"notif|told the plan|reported|called the plan" + ("" if doc["type"] == "payer_letter" else r"|notice (?:form|of)")
+        hit = find([doc], sent, guard=True)  # the plan's own notice is not ours
         if hit:
             return ("met" if on <= limit else "not_met", hit[1], hit[2])
     return SILENT
@@ -438,7 +448,7 @@ def other_remit(f: File) -> Hit:
 
 
 def plan_error(f: File) -> Hit:
-    return find(f.of("payer_letter"), r"\bour (?:own )?(?:system|error|fault|mistake|side)\b|system (?:error|outage|fault)|\bnever reached\b",
+    return find(f.of("payer_letter"), r"\b(?:error|fault|mistake|outage)\b|\b(?:happened|occurred|was) on our (?:side|end)\b",
                 guard=True) or SILENT
 
 
