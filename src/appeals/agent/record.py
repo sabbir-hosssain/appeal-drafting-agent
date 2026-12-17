@@ -57,8 +57,12 @@ def started_by_live_py(launcher: Path = LAUNCHER_PATH) -> bool:
 
     An allowlist (decisions/1.md). `ps` joins the arguments with spaces, so one argument holding a space cannot be
     told from two. The check therefore reads plain whitespace-separated words, accepts no option of any kind (not
-    even -W or -X, whose values could hide a path) and needs the first operand to be the launcher itself, read
-    against the parent's directory when relative. Every other form is refused.
+    even -W or -X, whose values could hide a path) and needs the first word after the program to be the launcher,
+    read against the parent's directory when relative. Every other form is refused.
+
+    LIMIT: a script path that itself contains a space still passes when its first word is the launcher. For
+    example a decoy file "live x" next to a symlink "live" to scripts/live.py is read as the launcher. Not a
+    security boundary.
     """
     words = parent_command().split()
     if len(words) < 2 or not re.fullmatch(r"python[\d.]*", Path(words[0]).name):
