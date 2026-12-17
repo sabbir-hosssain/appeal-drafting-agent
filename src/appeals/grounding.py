@@ -2,8 +2,8 @@
 
 1. case       the proposal is about the run's case and the policy this run fetched, one finding per criterion
 2. document   each quote comes from a document this run opened, and the document belongs to the claim's patient
-3. quote      the quote is in that document word for word (runs of whitespace are treated as one space)
-4. statement  no date, amount or identifier; any other number is in the finding's own quotes or the criterion's text
+3. quote      the quote is in that document word for word (runs of whitespace are treated as one space) and isn't blank
+4. statement  one line; no date, amount, identifier or signature; any other number is in the finding's own quotes or the criterion's text
 """
 
 from __future__ import annotations
@@ -18,8 +18,10 @@ _MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
 BANNED = {
     "a date": re.compile(rf"\d{{4}}-\d{{2}}-\d{{2}}|\b\d{{1,2}}/\d{{1,2}}/\d{{2,4}}\b|\b\d{{1,2}} {_MONTH}\b|\b{_MONTH} \d{{1,2}}\b", re.IGNORECASE),
     "an amount": re.compile(r"\$|\bdollars?\b|\b\d+\.\d{2}\b", re.IGNORECASE),
+    "a signature": re.compile(r"\bsigned\s*:", re.IGNORECASE),
     "an identifier": re.compile(r"\b(?:PT|TH|S|D|tc)-?\d+\b|\bSHPLAN\w+"),
 }  # fmt: skip
+SHORTEST_QUOTE = 5  # letters and digits; the schema counts spaces too, and a blank quote is in every document
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 
 
@@ -61,6 +63,10 @@ def check(proposal: AppealProposal, calls: Sequence[ToolCallRecord], case_id: st
                 out.append(Failure(rule="document", where=where, detail=f"{item.doc_id} belongs to another patient"))
             elif _flat(item.quote) not in _flat(doc["text"]):
                 out.append(Failure(rule="quote", where=where, detail=f"not in {item.doc_id} word for word"))
+            if sum(c.isalnum() for c in item.quote) < SHORTEST_QUOTE:
+                out.append(Failure(rule="quote", where=where, detail="too short to show anything"))
+        if len(finding.statement.splitlines()) > 1:
+            out.append(Failure(rule="statement", where=where, detail="holds a line break; a statement is one line"))
         for what, pattern in BANNED.items():
             if pattern.search(finding.statement):
                 out.append(Failure(rule="statement", where=where, detail=f"holds {what}; code writes those"))
