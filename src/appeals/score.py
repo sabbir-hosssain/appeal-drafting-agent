@@ -45,6 +45,12 @@ def score_case(case_id: str, proposal: AppealProposal | None, grounded: bool, ro
                      criteria_total=len(label.criteria), criteria_right=len(label.criteria) - len(wrong), wrong=wrong)  # fmt: skip
 
 
+def case_ids(split: str, root: Path = CASES) -> list[str]:
+    """The built cases whose label says they belong to `split`. Test cases exist only after the split is opened."""
+    paths = sorted(root.glob("S-*/label.json"))
+    return [p.parent.name for p in paths if json.loads(p.read_text()).get("split") == split]
+
+
 def summary(scores: list[CaseScore]) -> dict[str, str | int]:
     n = len(scores)
     return {
