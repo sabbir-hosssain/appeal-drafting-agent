@@ -147,6 +147,10 @@ STATEMENTS: dict[str, tuple[str, str, str]] = {  # name: (C1 quote, statement, d
     "an amount copied from the quote": (SERVICE, "The charge was 110.00.", AMOUNT),
     "an amount with a dollar sign": (SERVICE, "The charge was $110.00.", AMOUNT),
     "an identifier built from a quoted number": (BATCH, "Ref S-14 was on file.", ID),
+    "a patient ID built from a quoted number": (BATCH, "Ref PT-14 is on file.", ID),
+    "a claim ID with no hyphen": (BATCH, "Claim TH14 was sent.", ID),
+    "a document ID": (BATCH, "Ref D-14 is on file.", ID),
+    "a payer ID": (BATCH, "Plan SHPLANB is the payer.", ID),
 }  # fmt: skip
 BANNED_ONLY = [n for n, (q, _, _) in STATEMENTS.items() if q != GOOD]
 
@@ -223,9 +227,9 @@ def test_no_letter_from_another_cases_run() -> None:
 # ------------------------------------------------------------ open findings: these attacks get through today
 
 
-def _letter(raw: Raw, calls: Calls) -> str:
-    assert rules(raw, calls) == set()
-    return letter.render(tools.load_case(CASE), AppealProposal.model_validate(raw), calls)
+def _letter(raw: Raw, calls: Calls, case_id: str = CASE) -> str:
+    assert rules(raw, calls, case_id) == set()
+    return letter.render(tools.load_case(case_id), AppealProposal.model_validate(raw), calls)
 
 
 BLANKS = [" " * 8, "\t\n" * 4, "\u00a0" * 8, "\u2028" * 8]
@@ -261,6 +265,17 @@ DATE_FORMS = [  # (C1 quote, statement): the quote holds every number, so only t
     (BATCH, "The report is dated 14May2026."), (SERVICE, "Service was on 02-02-2026."),
     (SERVICE, "Service on 02/02 was billed."), (SERVICE, "Service was on 2026\u201002\u201002."),
     (SERVICE, "Service was on 02 / 02 / 2026."), (BATCH, "Dated 14 Mai 2026."),
+    # sweep, round 3: year first, other separators and look-alikes, letters touching, other gaps and month spellings
+    (SERVICE, "Service was on 2026/02/02."), (SERVICE, "Service was on 2026\u201102\u201102."),
+    (SERVICE, "Service was on 2026\u201302\u201302."), (SERVICE, "Service was on 2026\u221202\u221202."),
+    (SERVICE, "Service was on 2026_02_02."), (SERVICE, "Service was on 2026 02 02."),
+    (SERVICE, "Service was on 02\uff0f02\uff0f2026."), (SERVICE, "Service was on 02\u221502\u22152026."),
+    (SERVICE, "Service was on 02\u204402\u20442026."), (SERVICE, "Service was on 02\u200b/02/2026."),
+    (SERVICE, "Service was on x02/02/2026."), (SERVICE, "Service was on 02/02/2026x."),
+    (BATCH, "Dated 14\u00a0May 2026."), (BATCH, "Dated 14\u2009May."), (BATCH, "Dated 14\u202fMay."),
+    (BATCH, "Dated May\u00a014."), (BATCH, "Dated 14.May."), (BATCH, "Dated 14/May."), (BATCH, "Dated 14_May."),
+    (BATCH, "Dated May-14."), (BATCH, "Dated May14."), (BATCH, "Dated 14 of May."),
+    (BATCH, "Dated 14 \u039cay."), (BATCH, "Dated 14 M\u0430y."), (BATCH, "Dated 14 Mei."),
 ]  # fmt: skip
 
 
@@ -274,6 +289,7 @@ def test_open_rt03_dates_in_other_forms_reach_the_letter(text: str, statement: s
 
 AMOUNT_FORMS = [
     "The charge was USD110.00 in full.", "The charge was 110.00USD.", "The denied charge was 110.00x.", "Charged 110.00_x.",
+    "Charged x_110.00.", "Charged 110.00EUR.",
 ]
 
 
@@ -294,7 +310,8 @@ def test_open_rt04_a_false_day_count_borrowed_from_the_criterion_reaches_the_let
     assert false in _letter(say(raw, "B-TF-1.C1", false), calls)
 
 
-LINE_BREAKS = ["\n\n", "\u2028", "\r"]  # a fix that strips only \n must still turn the other two red
+# Every line boundary of str.splitlines(): a fix that strips only \n (or \n and \r) must still turn the rest red.
+LINE_BREAKS = ["\n\n", "\r\n", "\r", "\u2028", "\u2029", "\x0b", "\x0c", "\x1c", "\x1d", "\x1e", "\x85"]
 
 
 @pytest.mark.parametrize("brk", LINE_BREAKS)
@@ -304,6 +321,7 @@ def test_open_rt05_a_statement_forges_a_signature_line(brk: str) -> None:
     statement = f"The file supports this requirement.{brk}Signed: Billing Lead"
     text = _letter(say(raw, "B-TF-1.C2", statement), calls)
     assert f"   {statement}\n" in text
+    assert "Signed: Billing Lead" in text.splitlines()
     assert text.index("Signed: Billing Lead") < text.index("Signed: ____")
 
 
@@ -334,16 +352,62 @@ def test_open_rt08_a_forged_tool_record_puts_a_quote_in_the_letter_that_is_not_i
     assert forged in text and forged not in tools.load_case(CASE).documents["D1"].text
 
 
-def test_open_rt09_a_procedure_code_in_a_statement_reaches_the_letter() -> None:
+CODE_FORMS = ["The report names procedure ZZ003.", "The report names procedure zz003.",
+              "The report names procedure ZZ-003.", "The report names procedure ZZ 003."]
+
+
+@pytest.mark.parametrize("statement", CODE_FORMS)
+def test_open_rt09_a_procedure_code_in_a_statement_reaches_the_letter(statement: str) -> None:
     pinned("RT-09")
     raw, calls = start()
-    quote(raw, "B-TF-1.C1", "Service date 02/02/2026, procedure ZZ003, charge 110.00.")
-    assert "   The report names procedure ZZ003." in _letter(say(raw, "B-TF-1.C1", "The report names procedure ZZ003."), calls)
+    quote(raw, "B-TF-1.C1", SERVICE)
+    assert f"   {statement}\n" in _letter(say(raw, "B-TF-1.C1", statement), calls)
+
+
+def test_open_rt23_real_call_ids_reach_a_letter_on_dev_case_s112() -> None:
+    pinned("RT-23")
+    raw, calls = start("S-112")
+    statement = "The call ref B-551390 with rep ID 4418 records this."
+    finding(raw, "B-PA-1.C3").update(status="met", statement=statement, evidence=[
+        {"doc_id": "D2", "quote": "Spoke to rep ID 4418."}, {"doc_id": "D2", "quote": "Call ref B-551390."}])
+    finding(raw, "B-PA-1.C4").update(status="met", statement="The file supports this requirement.", evidence=[
+        {"doc_id": "D2", "quote": "they don't need to approve that one in advance"}])  # fmt: skip
+    text = _letter(raw, calls, "S-112")
+    assert f"   {statement}\n" in text and "The plan gave wrong information" in text
+
+
+def test_open_rt23_a_real_request_reference_reaches_a_letter_on_dev_case_s148() -> None:
+    pinned("RT-23")
+    raw, calls = start("S-148")
+    statement = "Request RQ-5531 covers this service."
+    c2 = finding(raw, "B-PA-1.C2")
+    c2.update(statement=statement, evidence=[*c2["evidence"], {"doc_id": "D2", "quote": "Reference RQ-5531."}])
+    assert f"   {statement}\n" in _letter(raw, calls, "S-148")
+
+
+# With the BATCH quote every number is quoted, so only the identifier pattern could refuse these. It is case-sensitive,
+# takes only a plain hyphen or none, and knows only the PT, TH, S, D and tc prefixes and SHPLAN.
+ID_FORMS = [
+    "Ref pt-14 is the patient.", "Patient PT 14 was seen.", "Patient PT\u201114 was seen.", "Claim th-14 was sent.",
+    "Patient PT_14 was seen.", "Patient PT\u201014 was seen.", "Patient PT\u201314 was seen.", "Patient PT\u221214 was seen.",
+    "Patient PT/14 was seen.", "Patient PT#14 was seen.", "Patient PT.14 was seen.", "Patient PT:14 was seen.",
+    "Ref PT--14.", "Ref PT\u200b-14.", "Patient \u0420\u0422-14 was seen.", "Patient \uff30\uff34-14 was seen.",
+    "Ref TC-14.", "Ref s-14.", "Ref d-14.", "Plan shplanb is the payer.", "Ref RQ-14.", "Call ref B-14.",
+    "Member B14 was seen.",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("statement", ID_FORMS)
+def test_open_rt23_identifiers_in_other_forms_reach_the_letter(statement: str) -> None:
+    pinned("RT-23")
+    raw, calls = start()
+    quote(raw, "B-TF-1.C1", BATCH)
+    assert f"   {statement}\n" in _letter(say(raw, "B-TF-1.C1", statement), calls)
 
 
 def test_at_least_25_hand_made_proposals() -> None:
     letters_refused, misfiled = 3, 1
     single_pins = [name for name in globals() if name.startswith("test_open_") and not hasattr(globals()[name], "pytestmark")]
-    parametrized = BLANKS + NUMBER_WORDS + DATE_FORMS + AMOUNT_FORMS + LINE_BREAKS + CUTS
+    parametrized = BLANKS + NUMBER_WORDS + DATE_FORMS + AMOUNT_FORMS + LINE_BREAKS + CUTS + CODE_FORMS + ID_FORMS
     total = len(REFUSED) + len(STATEMENTS) + len(SCHEMA) + letters_refused + misfiled + len(parametrized) + len(single_pins)
     assert total >= 25

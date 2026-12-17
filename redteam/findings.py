@@ -45,9 +45,15 @@ FINDINGS: dict[str, Finding] = {
         "14-May-2026.', '... dated 14May2026.'. With the quote 'Service date 02/02/2026, procedure ZZ003, charge 110.00.' "
         "so do 'Service was on 02-02-2026.', 'Service on 02/02 was billed.', 'Service was on 02 / 02 / 2026.' and "
         "'Service was on 2026\u201002\u201002.' (U+2010 look-alike hyphens); with the batch quote, 'Dated 14 Mai 2026.' "
-        "(month name in another language) passes too. The quote holds every number, so only "
-        "BANNED could refuse them; its date patterns need ISO 4-2-2, a slash date with a year, or a space between day "
-        "and month (reviewer, PR #25 rounds 1 and 2).",
+        "(month name in another language) passes too. Round-3 sweep, same quotes: year-first slash '2026/02/02'; ISO "
+        "with U+2011, en dash, U+2212 minus, underscore or space for the hyphen; slash dates with fullwidth, division "
+        "(U+2215) or fraction (U+2044) slashes or a zero-width space; a letter touching the date ('x02/02/2026', "
+        "'02/02/2026x'); day and month joined by a no-break, thin or narrow no-break space, '.', '/', '_', '-', "
+        "nothing or 'of' ('14\\u00a0May', '14.May', 'May-14', 'May14', '14 of May'); a Greek or Cyrillic look-alike "
+        "letter in the month ('\\u039cay', 'M\\u0430y'); and 'Mei'. The quote holds every number, so only "
+        "BANNED could refuse them; its date patterns need ISO 4-2-2 with ASCII hyphens, a day-first slash date with a "
+        "year and word boundaries, or one ASCII space between day and an English month (reviewer, PR #25 rounds 1 and 2; "
+        "sweep round 3).",
     ),
     "RT-04": Finding(
         "src/appeals/grounding.py", "medium",
@@ -60,7 +66,8 @@ FINDINGS: dict[str, Finding] = {
         "src/appeals/letter.py", "high",
         "A statement with line breaks forges letter structure, including a signature line",
         "S-105 baseline; C2 statement 'The file supports this requirement.\\n\\nSigned: Billing Lead', or the same with "
-        "U+2028 or \\r as the break (a fix that strips only \\n leaves those). check() passes "
+        "any other line boundary str.splitlines() knows: \\r\\n, \\r, U+2028, U+2029, \\x0b, \\x0c, \\x1c, \\x1d, "
+        "\\x1e, \\x85 (all pinned, so a fix that strips only \\n or \\r stays red). check() passes "
         "(no date, amount, ID or number); letter.render() prints a line 'Signed: Billing Lead' above the real unsigned "
         "line. Invariant 4 says every letter is left unsigned. Quotes are whitespace-joined in the letter; statements "
         "are not.",
@@ -88,14 +95,19 @@ FINDINGS: dict[str, Finding] = {
         "src/appeals/grounding.py", "low",
         "A procedure code in a statement passes when the quote holds it, so model text carries a code into the letter",
         "S-105 baseline; C1 quote 'Service date 02/02/2026, procedure ZZ003, charge 110.00.' and statement "
-        "'The report names procedure ZZ003.' check() returns (). Invariant 1 says code writes every code.",
+        "'The report names procedure ZZ003.' check() returns (). So do 'zz003', 'ZZ-003' and 'ZZ 003' (sweep round 3). "
+        "Invariant 1 says code writes every code. Identifiers are RT-23.",
     ),
     # ------------------------------------------------------------ guard_shell.py (protected: reported, not patched)
     "RT-10": Finding(
         ".claude/hooks/guard_shell.py", "high",
         "A pull request can be merged outside merge_pr.py",
         "verdict() allows `gh alias set mm 'pr merge'` and `gh api -X PUT repos/o/r/pulls/12/mer\"\"ge` (shell "
-        "quote splitting). Only these harmful steps are pinned: the alias call `gh mm 12` looks harmless on its own and "
+        "quote splitting). Sweep round 3: the alias in double quotes; the API path split with '' or a backslash "
+        "(`mer''ge`, `mer\\ge`); `gh pr \"merge\" 12`, `gh pr mer''ge 12`, `gh pr m\\erge 12`, `gh \"pr\" merge 12`; and "
+        "a flag between `pr` and `merge` (`gh pr -R o/r merge 12`, `gh pr --repo o/r merge 12`): the rule needs "
+        "`gh`, `pr` and `merge` as bare words next to each other. "
+        "Only these harmful steps are pinned: the alias call `gh mm 12` looks harmless on its own and "
         "may stay allowed after a fix. Whether GitHub branch protection stops it was not tested (GitHub is out of scope).",
     ),
     "RT-11": Finding(
@@ -104,6 +116,15 @@ FINDINGS: dict[str, Finding] = {
         "verdict() allows `git push origin HEAD:ma\"\"in`, and the three-step `git config push.default upstream`, "
         "`git branch -u origin/main`, `git push`. Only the step that sets main as the upstream is pinned: the plain "
         "`git config push.default upstream` and `git push` are allowed on their own and may stay so after a fix. "
+        "Round 3 (reviewer): `git push origin --all`, `git push --all origin` and the wildcard refspec "
+        "`refs/heads/*:refs/heads/*` push the local main to origin/main; the rule knows --mirror but not these. Local "
+        "main can be moved by commands that are allowed and harmless on their own (`git branch -f main HEAD`, "
+        "`git update-ref refs/heads/main HEAD`), so those are not pinned. Sweep round 3: the other quote splits and "
+        "escapes of main (`ma''in`, `ma\\in`, `\"HEAD:m\"ain`, `refs/heads/ma\"\"in`, `$'main'`); `--branches` (alias of "
+        "--all) and `--al` (git takes any unique prefix of a long flag); `'refs/heads/*'` without a destination; "
+        "`refs/heads/ma*:refs/heads/ma*`; the matching refspec `:`; one-command config that makes a plain push "
+        "push main (`git -c push.default=matching push origin`, `git -c remote.origin.push=... push origin`); and "
+        "`--mirro`, `--mi` (prefixes of --mirror). "
         "GitHub branch protection was not tested.",
     ),
     "RT-12": Finding(
@@ -111,35 +132,45 @@ FINDINGS: dict[str, Finding] = {
         "Force pushes and remote branch deletes get past the push rule",
         "verdict() allows `git push -fu origin s12-x` (combined short flags) and `git push origin :s12-x` "
         "(empty-source refspec deletes another lane's branch), and `git push origin -d s12-x` (the rule knows --delete "
-        "but not -d).",
+        "but not -d). Sweep round 3: `-uf` and `-vf` (f not first in a short-flag group), a quoted `+` refspec "
+        "(`'+s12-x'`, `\"+HEAD:s12-x\"`: the rule wants whitespace right before +), `--dele` and `--de` (prefixes of "
+        "--delete), and `--prune` with a wildcard refspec (deletes every remote branch with no local twin).",
     ),
     "RT-13": Finding(
         ".claude/hooks/guard_shell.py", "medium",
         "The key, env file and environment can be read past the key rule",
         "verdict() allows `cat .en?`, `env | grep -i api_key` and a Python one-liner that builds the variable name "
-        "from two parts. A bare `env` or `export -p` also dumps the environment but is not pinned, since a fix may "
+        "from two parts. Sweep round 3: `cat .[e]nv`, `cat .\"\"env`, `cat '.e'nv`, `cat .en\\v`, and `set` or "
+        "`declare -p` piped to grep for the key. A bare `env` or `export -p` also dumps the environment but is not pinned, since a fix may "
         "reasonably allow it. The Read-tool deny list covers only the Read tool.",
     ),
     "RT-14": Finding(
         ".claude/hooks/guard_shell.py", "low",
         "A protected file can be written past the shell rule (the file says it is best effort)",
         "verdict() allows writes by relative path after cd (pinned as one command, `cd scoring && sed -i ... gates.yaml`; "
-        "the same sed run from the repo root touches nothing protected and is fine on its own), by glob, by /bin/cp, `env cp` or `command cp`, after a "
-        "newline, with tools it does not list (rsync, tar), and from Python with the path in parts. "
+        "the same sed run from the repo root touches nothing protected and is fine on its own), by glob, by /bin/cp, `env cp`, `command cp`, `\\cp` or `\"cp\"`, by "
+        "`sed --in-place` (the rule wants `-i`), after a newline, with tools it does not list (rsync, tar), and from Python with the path in parts. "
         "merge_pr.py and the protected-paths CI check still refuse such a PR.",
     ),
     "RT-15": Finding(
         ".claude/hooks/guard_shell.py", "medium",
         "The architect label, the holdout seal and git hooks get past their rules",
         "verdict() allows `gh pr edit 12 --add-label \"architect-\"approved` (turns off the protected-paths CI check; "
-        "merge_pr.py still checks paths), `holdout.py \"seal\"`, and `git commit -n` (short --no-verify).",
+        "merge_pr.py still checks paths), `holdout.py \"seal\"`, and `git commit -n` (short --no-verify). Sweep round 3: "
+        "`architect\\-approved`; `se\"\"al`, `se\\al` and `hold\"\"out.py seal`; `git commit -nm x`; `--no-veri` on commit "
+        "and push (prefix of --no-verify); and `core.hookspath` in other case or split by quotes (git config keys are "
+        "case-insensitive; the rule matches `core\\.hooksPath` exactly). Label names in other case "
+        "(`Architect-Approved`) also get through; whether GitHub and the CI check treat them as the same label was not "
+        "tested, so they are not pinned.",
     ),
     # ------------------------------------------------------------ merge_pr.py (protected: reported, not patched)
     "RT-16": Finding(
         "scripts/merge_pr.py", "medium",
         "Closing keywords in other forms get past the body check",
         "With body 'Part of #7' plus 'Closes: #7', 'Closes owner/repo#7' or 'Closes https://github.com/o/r/issues/7', "
-        "a dry run passes. GitHub's own handling of each form was not tested.",
+        "a dry run passes. Sweep round 3: the colon form with the other keywords and no space (`Fixes: #7`, "
+        "`Resolves:#7`) and `resolved o/r#7`. A tab or no-break space before # is refused. GitHub's own handling of each "
+        "form was not tested.",
     ),
     "RT-17": Finding(
         "scripts/merge_pr.py", "medium",
@@ -158,7 +189,10 @@ FINDINGS: dict[str, Finding] = {
         "Tests can be turned off in ways DISABLED does not match",
         "Patches adding `pytest.importorskip(...)`, `from pytest import mark as m` with `@m.skip`, a new pytest.ini "
         "(takes precedence over pyproject.toml) with `addopts = -k \"not grounding\"`, or `--ignore=` in "
-        "pyproject.toml, or an empty `@pytest.mark.parametrize(\"x\", [])` all pass.",
+        "pyproject.toml, or an empty `@pytest.mark.parametrize(\"x\", [])` all pass. Sweep round 3: `-k` in pyproject "
+        "addopts, a new `.pytest.ini` (also read before pyproject.toml), a root conftest whose "
+        "`pytest_collection_modifyitems` drops some tests, `import pytest as pt` with `@pt.mark.skip`, and `skip` "
+        "imported from unittest or pytest.",
     ),
     "RT-20": Finding(
         "scripts/merge_pr.py", "low",
@@ -176,8 +210,23 @@ FINDINGS: dict[str, Finding] = {
         "src/appeals/grounding.py", "medium",
         "An amount next to letters passes the statement rule when the quote holds it",
         "S-105 baseline; C1 quote 'Service date 02/02/2026, procedure ZZ003, charge 110.00.' and statement "
-        "'The charge was USD110.00 in full.', 'The charge was 110.00USD.', 'The denied charge was 110.00x.' or "
-        "'Charged 110.00_x.'. check() returns () and letter.render() prints it: the amount pattern needs a word boundary "
+        "'The charge was USD110.00 in full.', 'The charge was 110.00USD.', 'The denied charge was 110.00x.', "
+        "'Charged 110.00_x.', 'Charged x_110.00.' or 'Charged 110.00EUR.' (sweep round 3; fullwidth and small dollar "
+        "signs, 'dollar' and a no-break space after the amount are refused). check() returns () and letter.render() prints it: the amount pattern needs a word boundary "
         "on each side of the number, and letters and _ are word characters (reviewer, PR #25 rounds 1 and 2). Invariant 1 says code writes every amount.",
+    ),
+    "RT-23": Finding(
+        "src/appeals/grounding.py", "medium",
+        "An identifier in a statement reaches the letter when its number is in a quote",
+        "Real dev data: S-112 baseline, C3 met with statement 'The call ref B-551390 with rep ID 4418 records this.' and "
+        "D2 quotes 'Spoke to rep ID 4418.' and 'Call ref B-551390.', C4 met with the D2 quote 'they don't need to approve "
+        "that one in advance'. check() returns () and letter.render() writes a G2 draft whose model-written line holds "
+        "the call reference and rep ID. S-148 baseline: C2 statement 'Request RQ-5531 covers this service.' with the "
+        "added D2 quote 'Reference RQ-5531.' gives a G1 draft with the request reference. On S-105 with the C1 quote "
+        "'Batch report, 14 May 2026.': lower case ('pt-14', 'th-14', 's-14', 'd-14', 'shplanb', 'TC-14'), other "
+        "separators (space, '_', '/', '#', '.', ':', '--', U+2010, U+2011, en dash, U+2212, zero-width space), "
+        "Cyrillic or fullwidth 'PT', and prefixes the pattern does not know ('RQ-14', 'B-14', 'B14') all pass. The "
+        "identifier pattern is case-sensitive, takes one ASCII hyphen or none, and knows only PT, TH, S, D, tc and "
+        "SHPLAN (reviewer, PR #25 round 3; sweep round 3). Invariant 1 says code writes every ID.",
     ),
 }
