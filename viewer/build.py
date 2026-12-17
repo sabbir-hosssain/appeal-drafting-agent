@@ -1,0 +1,233 @@
+"""Build the static viewer: an index and one page per case, from the baseline's output (docs/PLAN.md, V1).
+
+Plain HTML and one inline stylesheet. No script, no outside address, no patient names (the tools give IDs only and this
+module never reads a name field). Every piece of document text is escaped. Dev cases only: the test split stays sealed.
+
+    uv run python -m viewer.build [out_dir] [case ids...]
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from collections.abc import Sequence
+from html import escape
+from pathlib import Path
+
+from appeals import baseline
+from appeals.decide import decide
+from appeals.grounding import check
+from appeals.letter import NoLetter, render
+from appeals.schema import AppealProposal, Decision
+from appeals.score import load_label
+from appeals.tools import CASES, Case, load_case
+from sandbox.schema import ToolCallRecord
+
+DEFAULT_OUT = Path(__file__).resolve().parent / "dist"
+CSS = """
+:root{color-scheme:light dark;--bg:#fbfbf8;--fg:#1d1f23;--mut:#5b616b;--line:#d7d9de;--card:#fff;--mark:#ffe58a;
+--ok:#14683a;--bad:#a3281f;--warn:#8a5a00;--link:#0b4fb3}
+@media (prefers-color-scheme: dark){:root{--bg:#14161a;--fg:#e8e9ec;--mut:#a3a8b1;--line:#363a42;--card:#1c1f25;
+--mark:#6b5a12;--ok:#6fd49a;--bad:#ff8f86;--warn:#f0c060;--link:#8db8ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main,header,nav{max-width:60rem;margin:0 auto;padding:.75rem 1rem}
+a{color:var(--link)}
+a:focus-visible,summary:focus-visible,:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:.5rem;background:var(--card);padding:.5rem;z-index:2}
+h1{font-size:1.4rem;margin:.5rem 0}h2{font-size:1.15rem;margin:0 0 .5rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem;margin:1rem 0;max-width:100%}
+section,p,li,td,th,pre,summary,dd{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;margin:0;font:inherit}
+mark{background:var(--mark);color:inherit;padding:0 .1em}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);
+padding:.35rem .4rem}
+.met,.draft{color:var(--ok)}.not_met,.do_not_appeal{color:var(--bad)}.not_shown,.needs_evidence{color:var(--warn)}
+.tag{font-weight:600}.mut{color:var(--mut)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.2rem 1rem;margin:0}dd{margin:0}
+@media (max-width:30rem){dl{grid-template-columns:1fr}th,td{padding:.3rem .2rem}main,header,nav{padding:.5rem}}
+"""
+
+
+def highlight(text: str, quotes: Sequence[str]) -> str:
+    """The text as escaped HTML with each quote in <mark>. Runs of whitespace match each other; a miss marks nothing."""
+    spans: list[tuple[int, int]] = []
+    for quote in quotes:
+        words = quote.split()
+        if words and (m := re.search(r"\s+".join(re.escape(w) for w in words), text)):
+            spans.append(m.span())
+    out, pos = [], 0
+    for start, end in sorted(spans):
+        if start < pos:
+            start = pos
+        if end <= start:
+            continue
+        out += [escape(text[pos:start]), "<mark>", escape(text[start:end]), "</mark>"]
+        pos = end
+    out.append(escape(text[pos:]))
+    return "".join(out)
+
+
+def _page(title: str, body: str) -> str:
+    return (
+        '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        f"<title>{escape(title)}</title><style>{CSS}</style></head><body>"
+        f'<a class="skip" href="#main">Skip to content</a><header><strong>Appeal drafting agent</strong> '
+        f'<span class="mut">synthetic data, baseline output</span></header><main id="main">{body}</main></body></html>\n'
+    )
+
+
+def _tag(value: str) -> str:
+    return f'<span class="tag {escape(value)}">{escape(value.replace("_", " "))}</span>'
+
+
+def _dl(rows: Sequence[tuple[str, str]]) -> str:
+    return "<dl>" + "".join(f"<dt>{escape(k)}</dt><dd>{escape(v)}</dd>" for k, v in rows) + "</dl>"
+
+
+def _denial(case: Case, denial: dict[str, object]) -> str:
+    rows = [(k.replace("_", " "), str(v)) for k, v in denial.items()]
+    return f'<section id="denial"><h2>Denial</h2>{_dl(rows)}</section>'
+
+
+def _policy(case: Case) -> str:
+    p = case.policy
+    grounds = "".join(
+        f"<h3>{escape(g.title)} <span class=\"mut\">({escape(g.id)})</span></h3><ul>"
+        + "".join(f"<li><strong>{escape(c.id)}</strong> {escape(c.text)}</li>" for c in g.criteria)
+        + "</ul>"
+        for g in p.grounds
+    )
+    meta = f"{p.policy_id}, effective {p.effective_from}" + (f" to {p.effective_to}" if p.effective_to else "")
+    return f'<section id="policy"><h2>Policy in force: {escape(p.title)}</h2><p class="mut">{escape(meta)}</p>{grounds}</section>'
+
+
+def _documents(case: Case, proposal: AppealProposal) -> str:
+    quotes: dict[str, list[str]] = {}
+    for f in proposal.findings:
+        for e in f.evidence:
+            quotes.setdefault(e.doc_id, []).append(e.quote)
+    own = case.claim.patient.id
+    items = []
+    for doc in case.documents.values():
+        flag = "" if doc.patient_id == own else ' <span class="not_met tag">another patient</span>'
+        head = escape(f"{doc.doc_id}: {doc.type.replace('_', ' ')}, {doc.date}, {doc.author} ({doc.patient_id})")
+        items.append(
+            f'<details id="doc-{escape(doc.doc_id)}"{" open" if doc.doc_id in quotes else ""}>'
+            f"<summary>{head}{flag}</summary><pre>{highlight(doc.text, quotes.get(doc.doc_id, []))}</pre></details>"
+        )
+    return '<section id="documents"><h2>Documents</h2>' + "".join(items) + "</section>"
+
+
+def _findings(case: Case, proposal: AppealProposal, label_status: dict[str, str]) -> str:
+    rows = []
+    for f in proposal.findings:
+        key = label_status.get(f.criterion_id, "")
+        verdict = "matches the label" if key == f.status else f"label says {key.replace('_', ' ')}"
+        quotes = "".join(
+            f'<div><a href="#doc-{escape(e.doc_id)}">{escape(e.doc_id)}</a>: &ldquo;{escape(e.quote)}&rdquo;</div>'
+            for e in f.evidence
+        )
+        rows.append(
+            f"<tr><td>{escape(f.criterion_id)}</td><td>{_tag(f.status)}<br><span class=\"mut\">{escape(verdict)}</span></td>"
+            f"<td>{escape(f.statement)}{quotes}</td></tr>"
+        )
+    return (
+        '<section id="findings"><h2>Findings</h2><p class="mut">Written by the baseline rules, not a model.</p>'
+        '<table><thead><tr><th>Criterion</th><th>Status</th><th>Statement and quotes</th></tr></thead><tbody>'
+        + "".join(rows) + "</tbody></table></section>"
+    )
+
+
+def _outcome(decision: Decision, expected: str, grounded: bool) -> str:
+    rows = [("Baseline outcome", decision.outcome), ("Expected outcome", expected),
+            ("Quotes grounded", "yes" if grounded else "no"), ("Ground", decision.ground_id or "none"),
+            ("Missing", ", ".join(decision.missing) or "none"), ("Blocking", ", ".join(decision.blocking) or "none"),
+            ("Deadline passed", "yes" if decision.deadline_passed else "no")]  # fmt: skip
+    agree = "agrees with the label" if decision.outcome == expected else "differs from the label"
+    return (f'<section id="outcome"><h2>Outcome</h2><p>{_tag(decision.outcome)} <span class="mut">{agree}</span></p>'
+            f"{_dl(rows)}</section>")  # fmt: skip
+
+
+def _letter(case: Case, proposal: AppealProposal, calls: Sequence[ToolCallRecord], decision: Decision) -> str:
+    try:
+        body = f"<pre>{escape(render(case, proposal, calls))}</pre>"
+    except NoLetter as exc:
+        body = f'<p class="mut">No letter. {escape(str(exc))}</p>'
+    return f'<section id="letter"><h2>Letter</h2>{body}</section>'
+
+
+def _label(case: Case, case_id: str) -> str:
+    label = load_label(case_id)
+    rows = "".join(f"<tr><td>{escape(k)}</td><td>{_tag(v)}</td><td>{escape(', '.join(label.evidence.get(k, ())))}</td></tr>"
+                   for k, v in label.criteria.items())
+    extra = [("Expected outcome", label.expected_outcome), ("Policy", label.policy_id), ("Trap", label.trap or "none"),
+             ("Rationale", label.rationale)]  # fmt: skip
+    return (f'<section id="label"><h2>Label</h2>{_dl(extra)}<table><thead><tr><th>Criterion</th><th>Status</th>'
+            f"<th>Settled by</th></tr></thead><tbody>{rows}</tbody></table></section>")  # fmt: skip
+
+
+def _baseline_note(case_id: str, calls: Sequence[ToolCallRecord]) -> str:
+    names = ", ".join(c.tool for c in calls)
+    return (f'<section id="baseline"><h2>Baseline</h2><p>Hand-written rules per criterion, no model. '
+            f"It made {len(calls)} read-only tool calls on {escape(case_id)}: {escape(names)}.</p></section>")  # fmt: skip
+
+
+def case_page(case_id: str, root: Path = CASES) -> tuple[str, dict[str, str]]:
+    """The page for one case, and the facts the index shows about it."""
+    case = load_case(case_id, root)
+    proposal, calls = baseline.propose(case_id, root=root)
+    label = load_label(case_id, root)
+    statuses = {f.criterion_id: f.status for f in proposal.findings}
+    decision = decide(case.policy, statuses, deadline_passed=case.deadline_passed)
+    grounded = not check(proposal, calls, case_id)
+    denial = calls[0].output
+    body = (
+        f'<nav><a href="index.html">All cases</a></nav><h1>{escape(case_id)}: {escape(case.policy.title)}</h1>'
+        + _denial(case, denial) + _policy(case) + _documents(case, proposal)
+        + _findings(case, proposal, dict(label.criteria)) + _outcome(decision, label.expected_outcome, grounded)
+        + _letter(case, proposal, calls, decision) + _label(case, case_id) + _baseline_note(case_id, calls)
+    )  # fmt: skip
+    facts = {"case_id": case_id, "policy": case.policy.policy_id, "baseline": decision.outcome,
+             "expected": label.expected_outcome}  # fmt: skip
+    return _page(f"{case_id} appeal review", body), facts
+
+
+def _index(rows: Sequence[dict[str, str]]) -> str:
+    lines = "".join(
+        f'<tr><td><a href="{escape(r["case_id"])}.html">{escape(r["case_id"])}</a></td><td>{escape(r["policy"])}</td>'
+        f'<td>{_tag(r["baseline"])}</td><td>{_tag(r["expected"])}</td></tr>' for r in rows
+    )
+    right = sum(r["baseline"] == r["expected"] for r in rows)
+    return _page("Appeal review cases", (
+        f"<h1>Cases</h1><p>The baseline's outcome matches the label on {right} of {len(rows)} dev cases.</p>"
+        '<section><table><thead><tr><th>Case</th><th>Policy</th><th>Baseline</th><th>Expected</th></tr></thead>'
+        f"<tbody>{lines}</tbody></table></section>"))  # fmt: skip
+
+
+def build(out: Path, cases: Sequence[str] | None = None, root: Path = CASES) -> list[Path]:
+    """Write index.html and one page per case into `out`. Only dev cases; anything else raises."""
+    ids = list(cases) if cases else sorted(p.name for p in root.iterdir() if (p / "case.json").is_file())
+    for case_id in ids:
+        label_file = root / case_id / "label.json"
+        if not label_file.is_file():
+            raise ValueError(f"no case {case_id}")
+        if json.loads(label_file.read_text()).get("split") != "dev":
+            raise ValueError(f"{case_id} is not a dev case")
+    out.mkdir(parents=True, exist_ok=True)
+    written, rows = [], []
+    for case_id in ids:
+        html, facts = case_page(case_id, root)
+        (out / f"{case_id}.html").write_text(html)
+        written.append(out / f"{case_id}.html")
+        rows.append(facts)
+    (out / "index.html").write_text(_index(rows))
+    return [out / "index.html", *written]
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    target = Path(args[0]) if args else DEFAULT_OUT
+    print(f"wrote {len(build(target, args[1:] or None))} pages to {target}")
