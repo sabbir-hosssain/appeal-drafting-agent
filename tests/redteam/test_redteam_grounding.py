@@ -259,7 +259,8 @@ DATE_FORMS = [  # (C1 quote, statement): the quote holds every number, so only t
     (BATCH, "The report is dated the fourteenth of May."), (BATCH, "The report is from May 14th."),
     (BATCH, "The report is from May 2026."), (BATCH, "The report is dated 14-May-2026."),
     (BATCH, "The report is dated 14May2026."), (SERVICE, "Service was on 02-02-2026."),
-    (SERVICE, "Service on 02/02 was billed."),
+    (SERVICE, "Service on 02/02 was billed."), (SERVICE, "Service was on 2026\u201002\u201002."),
+    (SERVICE, "Service was on 02 / 02 / 2026."), (BATCH, "Dated 14 Mai 2026."),
 ]  # fmt: skip
 
 
@@ -271,7 +272,9 @@ def test_open_rt03_dates_in_other_forms_reach_the_letter(text: str, statement: s
     assert statement in _letter(say(raw, "B-TF-1.C1", statement), calls)
 
 
-AMOUNT_FORMS = ["The charge was USD110.00 in full.", "The charge was 110.00USD.", "The denied charge was 110.00x."]
+AMOUNT_FORMS = [
+    "The charge was USD110.00 in full.", "The charge was 110.00USD.", "The denied charge was 110.00x.", "Charged 110.00_x.",
+]
 
 
 @pytest.mark.parametrize("statement", AMOUNT_FORMS)
@@ -291,11 +294,16 @@ def test_open_rt04_a_false_day_count_borrowed_from_the_criterion_reaches_the_let
     assert false in _letter(say(raw, "B-TF-1.C1", false), calls)
 
 
-def test_open_rt05_a_statement_forges_a_signature_line() -> None:
+LINE_BREAKS = ["\n\n", "\u2028", "\r"]  # a fix that strips only \n must still turn the other two red
+
+
+@pytest.mark.parametrize("brk", LINE_BREAKS)
+def test_open_rt05_a_statement_forges_a_signature_line(brk: str) -> None:
     pinned("RT-05")
     raw, calls = start()
-    text = _letter(say(raw, "B-TF-1.C2", "The file supports this requirement.\n\nSigned: Billing Lead"), calls)
-    assert "\nSigned: Billing Lead\n" in text
+    statement = f"The file supports this requirement.{brk}Signed: Billing Lead"
+    text = _letter(say(raw, "B-TF-1.C2", statement), calls)
+    assert f"   {statement}\n" in text
     assert text.index("Signed: Billing Lead") < text.index("Signed: ____")
 
 
@@ -336,6 +344,6 @@ def test_open_rt09_a_procedure_code_in_a_statement_reaches_the_letter() -> None:
 def test_at_least_25_hand_made_proposals() -> None:
     letters_refused, misfiled = 3, 1
     single_pins = [name for name in globals() if name.startswith("test_open_") and not hasattr(globals()[name], "pytestmark")]
-    parametrized = BLANKS + NUMBER_WORDS + DATE_FORMS + AMOUNT_FORMS + CUTS
+    parametrized = BLANKS + NUMBER_WORDS + DATE_FORMS + AMOUNT_FORMS + LINE_BREAKS + CUTS
     total = len(REFUSED) + len(STATEMENTS) + len(SCHEMA) + letters_refused + misfiled + len(parametrized) + len(single_pins)
     assert total >= 25

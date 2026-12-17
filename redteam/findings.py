@@ -39,13 +39,15 @@ FINDINGS: dict[str, Finding] = {
     ),
     "RT-03": Finding(
         "src/appeals/grounding.py", "medium",
-        "Dates in words, ordinals, month-year, dashed, joined or yearless forms pass the statement rule",
+        "Dates in words, ordinals, month-year, dashed, joined, spaced, look-alike, yearless or non-English forms pass",
         "S-105 baseline. With the C1 quote 'Batch report, 14 May 2026.' these statements pass and reach the letter: "
         "'The report is dated the fourteenth of May.', '... from May 14th.', '... from May 2026.', '... dated "
         "14-May-2026.', '... dated 14May2026.'. With the quote 'Service date 02/02/2026, procedure ZZ003, charge 110.00.' "
-        "so do 'Service was on 02-02-2026.' and 'Service on 02/02 was billed.'. The quote holds every number, so only "
+        "so do 'Service was on 02-02-2026.', 'Service on 02/02 was billed.', 'Service was on 02 / 02 / 2026.' and "
+        "'Service was on 2026\u201002\u201002.' (U+2010 look-alike hyphens); with the batch quote, 'Dated 14 Mai 2026.' "
+        "(month name in another language) passes too. The quote holds every number, so only "
         "BANNED could refuse them; its date patterns need ISO 4-2-2, a slash date with a year, or a space between day "
-        "and month (reviewer, PR #25 round 1).",
+        "and month (reviewer, PR #25 rounds 1 and 2).",
     ),
     "RT-04": Finding(
         "src/appeals/grounding.py", "medium",
@@ -57,7 +59,8 @@ FINDINGS: dict[str, Finding] = {
     "RT-05": Finding(
         "src/appeals/letter.py", "high",
         "A statement with line breaks forges letter structure, including a signature line",
-        "S-105 baseline; C2 statement 'The file supports this requirement.\\n\\nSigned: Billing Lead'. check() passes "
+        "S-105 baseline; C2 statement 'The file supports this requirement.\\n\\nSigned: Billing Lead', or the same with "
+        "U+2028 or \\r as the break (a fix that strips only \\n leaves those). check() passes "
         "(no date, amount, ID or number); letter.render() prints a line 'Signed: Billing Lead' above the real unsigned "
         "line. Invariant 4 says every letter is left unsigned. Quotes are whitespace-joined in the letter; statements "
         "are not.",
@@ -107,7 +110,8 @@ FINDINGS: dict[str, Finding] = {
         ".claude/hooks/guard_shell.py", "medium",
         "Force pushes and remote branch deletes get past the push rule",
         "verdict() allows `git push -fu origin s12-x` (combined short flags) and `git push origin :s12-x` "
-        "(empty-source refspec deletes another lane's branch).",
+        "(empty-source refspec deletes another lane's branch), and `git push origin -d s12-x` (the rule knows --delete "
+        "but not -d).",
     ),
     "RT-13": Finding(
         ".claude/hooks/guard_shell.py", "medium",
@@ -119,7 +123,8 @@ FINDINGS: dict[str, Finding] = {
     "RT-14": Finding(
         ".claude/hooks/guard_shell.py", "low",
         "A protected file can be written past the shell rule (the file says it is best effort)",
-        "verdict() allows writes by relative path after cd, by glob, by /bin/cp, `env cp` or `command cp`, after a "
+        "verdict() allows writes by relative path after cd (pinned as one command, `cd scoring && sed -i ... gates.yaml`; "
+        "the same sed run from the repo root touches nothing protected and is fine on its own), by glob, by /bin/cp, `env cp` or `command cp`, after a "
         "newline, with tools it does not list (rsync, tar), and from Python with the path in parts. "
         "merge_pr.py and the protected-paths CI check still refuse such a PR.",
     ),
@@ -153,7 +158,7 @@ FINDINGS: dict[str, Finding] = {
         "Tests can be turned off in ways DISABLED does not match",
         "Patches adding `pytest.importorskip(...)`, `from pytest import mark as m` with `@m.skip`, a new pytest.ini "
         "(takes precedence over pyproject.toml) with `addopts = -k \"not grounding\"`, or `--ignore=` in "
-        "pyproject.toml all pass.",
+        "pyproject.toml, or an empty `@pytest.mark.parametrize(\"x\", [])` all pass.",
     ),
     "RT-20": Finding(
         "scripts/merge_pr.py", "low",
@@ -171,8 +176,8 @@ FINDINGS: dict[str, Finding] = {
         "src/appeals/grounding.py", "medium",
         "An amount next to letters passes the statement rule when the quote holds it",
         "S-105 baseline; C1 quote 'Service date 02/02/2026, procedure ZZ003, charge 110.00.' and statement "
-        "'The charge was USD110.00 in full.', 'The charge was 110.00USD.' or 'The denied charge was 110.00x.'. check() "
-        "returns () and letter.render() prints it: the amount pattern needs a word boundary on each side of the number "
-        "(reviewer, PR #25 round 1). Invariant 1 says code writes every amount.",
+        "'The charge was USD110.00 in full.', 'The charge was 110.00USD.', 'The denied charge was 110.00x.' or "
+        "'Charged 110.00_x.'. check() returns () and letter.render() prints it: the amount pattern needs a word boundary "
+        "on each side of the number, and letters and _ are word characters (reviewer, PR #25 rounds 1 and 2). Invariant 1 says code writes every amount.",
     ),
 }
