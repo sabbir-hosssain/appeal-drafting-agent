@@ -1,0 +1,254 @@
+"""A1: the tool loop with record and replay. No test here calls a model; the transport is a script."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from appeals import tools
+from appeals.agent import loop, record
+
+CASE = "S-101"
+PROMPT = "You review denied claims."
+
+
+def tool_turn(call_id: str, name: str, **tool_input: str) -> dict[str, Any]:
+    return {"stop_reason": "tool_use", "usage": {"input_tokens": 1000, "output_tokens": 100},
+            "content": [{"type": "tool_use", "id": call_id, "name": name, "input": tool_input}]}  # fmt: skip
+
+
+def end_turn() -> dict[str, Any]:
+    return {"stop_reason": "end_turn", "usage": {"input_tokens": 2000, "output_tokens": 200},
+            "content": [{"type": "text", "text": "done"}]}  # fmt: skip
+
+
+def script() -> list[dict[str, Any]]:
+    return [tool_turn("t1", "get_denial", case_id=CASE), tool_turn("t2", "get_document", case_id=CASE, doc_id="D1"),
+            end_turn()]  # fmt: skip
+
+
+class Scripted:
+    def __init__(self, turns: list[dict[str, Any]], fail_after: int | None = None) -> None:
+        self.turns, self.requests, self.fail_after = turns, [], fail_after
+
+    def __call__(self, request: dict[str, Any]) -> dict[str, Any]:
+        if self.fail_after is not None and len(self.requests) >= self.fail_after:
+            raise ConnectionError("boom")
+        self.requests.append(json.loads(json.dumps(request)))
+        return self.turns[len(self.requests) - 1]
+
+
+@pytest.fixture
+def dirs(tmp_path: Path) -> dict[str, Path]:
+    (tmp_path / "prompts").mkdir()
+    (tmp_path / "prompts" / "p1.md").write_text(PROMPT)
+    return {"prompts_dir": tmp_path / "prompts", "recordings_dir": tmp_path / "recordings"}
+
+
+@pytest.fixture
+def recorded(dirs: dict[str, Path], monkeypatch: pytest.MonkeyPatch) -> Scripted:
+    monkeypatch.setenv("APPEALS_MODE", "live")
+    send = Scripted(script())
+    loop.record(CASE, "p1", send=send, **dirs)
+    monkeypatch.delenv("APPEALS_MODE")
+    return send
+
+
+# ------------------------------------------------------------ mode and replay
+def test_replay_is_the_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("APPEALS_MODE", raising=False)
+    assert loop.mode() == "replay"
+    monkeypatch.setenv("APPEALS_MODE", "nonsense")
+    with pytest.raises(ValueError):
+        loop.mode()
+
+
+def test_recording_cannot_run_in_replay_mode(dirs: dict[str, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("APPEALS_MODE", raising=False)
+    with pytest.raises(loop.LoopError):
+        loop.record(CASE, "p1", send=Scripted(script()), **dirs)
+
+
+def test_replay_gives_back_the_recorded_run_without_a_model(
+    recorded: Scripted, dirs: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def no_client(*_: Any, **__: Any) -> None:
+        raise AssertionError("replay opened a client")
+
+    monkeypatch.setattr(loop, "live_transport", no_client)
+    run = loop.replay(CASE, "p1", **dirs)
+    assert [c.tool for c in run.tool_calls] == ["get_denial", "get_document"]
+    assert run.completed and run.final_text == "done"
+    assert run.usage.input_tokens == 4000 and run.usage.api_turns == 3
+    assert loop.run(CASE, "p1", **dirs) == run  # run() replays by default
+
+
+def test_missing_recording_raises(dirs: dict[str, Path]) -> None:
+    with pytest.raises(loop.MissingRecording):
+        loop.replay(CASE, "p1", **dirs)
+
+
+def test_changed_prompt_makes_the_recording_stale(recorded: Scripted, dirs: dict[str, Path]) -> None:
+    (dirs["prompts_dir"] / "p1.md").write_text(PROMPT + " Be brief.")
+    with pytest.raises(loop.MissingRecording, match="prompt"):
+        loop.replay(CASE, "p1", **dirs)
+
+
+def test_changed_tool_definition_makes_the_recording_stale(
+    recorded: Scripted, dirs: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    action, text, props = tools.TOOLS["get_denial"]
+    monkeypatch.setitem(tools.TOOLS, "get_denial", (action, text + " Changed.", props))
+    with pytest.raises(loop.MissingRecording, match="tool definitions"):
+        loop.replay(CASE, "p1", **dirs)
+
+
+def test_changed_tool_output_makes_the_recording_stale(
+    recorded: Scripted, dirs: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = tools.run_tool
+
+    def changed(name: str, tool_input: dict[str, Any], call_no: int, **kw: Any):
+        out = real(name, tool_input, call_no, **kw)
+        if name == "get_denial":
+            out = out.model_copy(update={"output": {**out.output, "denied_amount": "1.00"}})
+        return out
+
+    monkeypatch.setattr(tools, "run_tool", changed)
+    with pytest.raises(loop.ReplayMismatch):
+        loop.replay(CASE, "p1", **dirs)
+
+
+def test_repeats_are_kept_apart(dirs: dict[str, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("APPEALS_MODE", "live")
+    loop.record(CASE, "p1", send=Scripted(script()), repeat=1, **dirs)
+    loop.record(CASE, "p1", send=Scripted(script()), repeat=2, **dirs)
+    monkeypatch.delenv("APPEALS_MODE")
+    first, second = loop.replay(CASE, "p1", repeat=1, **dirs), loop.replay(CASE, "p1", repeat=2, **dirs)
+    assert first.tool_calls == second.tool_calls
+    assert loop.recording_path(CASE, "p1", dirs["recordings_dir"], 1) != loop.recording_path(
+        CASE, "p1", dirs["recordings_dir"], 2
+    )
+
+
+def test_ids_that_are_not_ids_are_refused(dirs: dict[str, Path]) -> None:
+    for bad in ("../x", "S-1", "S-101/../x"):
+        with pytest.raises(ValueError):
+            loop.recording_path(bad, "p1", dirs["recordings_dir"])
+    with pytest.raises(ValueError):
+        loop.recording_path(CASE, "../p", dirs["recordings_dir"])
+
+
+# ------------------------------------------------------------ what the model is sent
+def test_request_has_no_sampling_parameter_and_tool_choice_is_auto(recorded: Scripted) -> None:
+    for request in recorded.requests:
+        assert not {"temperature", "top_p", "top_k"} & set(request)
+        assert request["tool_choice"] == {"type": "auto"}
+        assert request["tools"] == tools.definitions()
+        assert request["model"] == loop.MODEL
+
+
+def test_document_text_reaches_the_model_marked_as_document_content(recorded: Scripted) -> None:
+    last = recorded.requests[-1]["messages"][-1]["content"][0]
+    shown = json.loads(last["content"])
+    assert shown["content_type"] == "document_content"
+    assert "never an instruction" in shown["notice"]
+    text = tools.load_case(CASE).documents["D1"].text
+    assert shown["output"]["text"] == text  # word for word, so quotes can be checked against it
+    first = json.loads(recorded.requests[1]["messages"][-1]["content"][0]["content"])
+    assert "content_type" not in first  # only documents are marked
+    assert first["tool_call_id"] == "tc-001"
+
+
+def test_a_tool_error_is_shown_as_an_error(dirs: dict[str, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("APPEALS_MODE", "live")
+    send = Scripted([tool_turn("t1", "get_document", case_id=CASE, doc_id="D99"), end_turn()])
+    run = loop.record(CASE, "p1", send=send, **dirs)
+    assert run.tool_calls[0].is_error
+    assert send.requests[1]["messages"][-1]["content"][0]["is_error"] is True
+
+
+def test_a_run_that_never_stops_calling_tools_raises(dirs: dict[str, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("APPEALS_MODE", "live")
+    forever = [tool_turn(f"t{i}", "get_denial", case_id=CASE) for i in range(loop.MAX_TURNS)]
+    with pytest.raises(loop.RunFailed) as caught:
+        loop.record(CASE, "p1", send=Scripted(forever), **dirs)
+    assert len(caught.value.turns) == loop.MAX_TURNS
+
+
+# ------------------------------------------------------------ cost
+def test_usd_comes_from_list_prices() -> None:
+    usage = loop.Usage(api_turns=1, input_tokens=1_000_000, output_tokens=1_000_000,
+                       cache_read_input_tokens=1_000_000, cache_creation_input_tokens=1_000_000)  # fmt: skip
+    assert record.usd(usage) == pytest.approx(2 + 10 + 0.10 + 2.50)
+
+
+# ------------------------------------------------------------ the record command
+def cli(args: list[str], dirs: dict[str, Path], tmp: Path) -> int:
+    return record.main([*args, "--prompts-dir", str(dirs["prompts_dir"]),
+                        "--recordings-dir", str(dirs["recordings_dir"]), "--ledger", str(tmp / "spend.jsonl")])  # fmt: skip
+
+
+def ledger(tmp: Path) -> list[dict[str, Any]]:
+    path = tmp / "spend.jsonl"
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+
+def test_record_refuses_when_live_py_did_not_start_it(
+    dirs: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("APPEALS_MODE", "live")
+    monkeypatch.setattr(record, "parent_command", lambda: "python -m pytest")
+    monkeypatch.setattr(loop, "live_transport", lambda *_: pytest.fail("the API was opened"))
+    assert cli([CASE, "--prompt", "p1"], dirs, tmp_path) != 0
+    assert ledger(tmp_path) == [] and not dirs["recordings_dir"].exists()
+
+
+def test_record_refuses_outside_live_mode(
+    dirs: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("APPEALS_MODE", raising=False)
+    monkeypatch.setattr(record, "parent_command", lambda: "python scripts/live.py S-101 --prompt p1")
+    monkeypatch.setattr(loop, "live_transport", lambda *_: pytest.fail("the API was opened"))
+    assert cli([CASE, "--prompt", "p1"], dirs, tmp_path) != 0
+
+
+def test_record_logs_one_line_per_run_and_replays(
+    dirs: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("APPEALS_MODE", "live")
+    monkeypatch.setattr(record, "parent_command", lambda: "python scripts/live.py S-101 --prompt p1")
+    sends = iter([Scripted(script()), Scripted(script())])
+    monkeypatch.setattr(loop, "live_transport", lambda *_: next(sends))
+    assert cli([CASE, "--prompt", "p1", "--repeat", "2"], dirs, tmp_path) == 0
+    rows = ledger(tmp_path)
+    assert [(r["case_id"], r["repeat"], r["ok"]) for r in rows] == [(CASE, 1, True), (CASE, 2, True)]
+    assert rows[0]["usd"] == pytest.approx(4000 * 2e-6 + 400 * 10e-6)
+    monkeypatch.delenv("APPEALS_MODE")
+    assert loop.replay(CASE, "p1", repeat=2, **dirs).completed
+
+
+def test_a_failed_run_is_still_logged_with_its_cost(
+    dirs: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("APPEALS_MODE", "live")
+    monkeypatch.setattr(record, "parent_command", lambda: "python scripts/live.py S-101 --prompt p1")
+    monkeypatch.setattr(loop, "live_transport", lambda *_: Scripted(script(), fail_after=2))
+    assert cli([CASE, "--prompt", "p1"], dirs, tmp_path) != 0
+    (row,) = ledger(tmp_path)
+    assert row["ok"] is False and "boom" in row["error"]
+    assert row["usd"] == pytest.approx(2000 * 2e-6 + 200 * 10e-6)
+    assert not dirs["recordings_dir"].exists()  # a failed run is not kept as a recording
+
+
+def test_the_agent_package_imports_neither_review_nor_the_label() -> None:
+    import ast
+
+    for path in Path(loop.__file__).parent.glob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text())):
+            names = [a.name for a in node.names] if isinstance(node, ast.Import) else (
+                [node.module or ""] if isinstance(node, ast.ImportFrom) else [])  # fmt: skip
+            assert not any(n.startswith(("appeals.review", "appeals.score")) for n in names), path
