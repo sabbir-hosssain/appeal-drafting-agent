@@ -1,11 +1,15 @@
 """The findings register and the attack tests agree: every open finding is pinned by a test, every fixed finding has a
 test that its attack is refused, and every pin or refusal names a registered finding.
 
-A pin (`pinned(...)`) or refusal (`fixed(...)`) counts only if it runs: a call in the AST of a test function (so a
-commented-out call does not count) in a module that is not skipped as a whole (no skip, skipif or xfail in its
-`pytestmark`, no module-level `pytest.skip` or `importorskip`), whose function carries no skip or xfail mark and whose
-every parametrize list is non-empty (so an emptied list, which pytest skips, does not count). Guard and merge tests pass
-the finding as a variable; for those, the finding is a key of a non-empty table of attacks.
+A pin (`pinned(...)`) or refusal (`fixed(...)`) counts when it meets these static conditions: a call in the AST of a
+test function (so a commented-out call does not count) in a module that is not skipped as a whole (no skip, skipif or
+xfail in its `pytestmark`, no module-level `pytest.skip` or `importorskip`), whose function carries no skip or xfail
+mark and whose every parametrize list is non-empty (so an emptied list, which pytest skips, does not count). Guard and
+merge tests pass the finding as a variable; for those, the finding is a key of a non-empty table of attacks.
+
+Limit: this reads the code; it does not run it. A call that is present but never reached still counts, for example
+one after an early `return`, inside `if False:`, or after a statement that raises a skip inside the test (review of
+round 6 showed `return` before `pinned("RT-04")` still counts). Reviewers look for those.
 """
 
 from __future__ import annotations

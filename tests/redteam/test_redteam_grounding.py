@@ -410,8 +410,12 @@ def test_open_rt23_a_real_request_reference_reaches_a_letter_on_dev_case_s148() 
     pinned("RT-23")
     raw, calls = start("S-148")
     statement = "Request RQ-5531 covers this service."
-    c2 = finding(raw, "B-PA-1.C2")
-    c2.update(statement=statement, evidence=[*c2["evidence"], {"doc_id": "D2", "quote": "Reference RQ-5531."}])
+    # the baseline's ground-1 findings as they stood before main's baseline.py change, written out so the pin
+    # rests on grounding alone, not on what the baseline happens to judge
+    finding(raw, "B-PA-1.C1").update(status="met", statement="The file supports this requirement.", evidence=[
+        {"doc_id": "D2", "quote": "Requests typed directly into the portal show the result on screen, along with the approved dates and quantity."}])
+    finding(raw, "B-PA-1.C2").update(status="met", statement=statement, evidence=[
+        {"doc_id": "D2", "quote": "Service: ZZ010, behavioural health session, 45 minutes."}, {"doc_id": "D2", "quote": "Reference RQ-5531."}])  # fmt: skip
     assert f"   {statement}\n" in _letter(raw, calls, "S-148")
 
 
