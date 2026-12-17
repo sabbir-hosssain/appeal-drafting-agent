@@ -335,13 +335,15 @@ def record(case_id: str, prompt_id: str, *, send: Transport | None = None, repea
     if send is None:
         send = live_transport()
     calls, turns = _drive(case_id, system, send, output_format)
-    run = _as_run(case_id, prompt_id, key, calls, turns)
-    if not run.completed:  # cut off (max_tokens), refused or paused: not a run worth keeping
-        raise RunFailed(f"{case_id}: the run ended with stop_reason {run.stop_reason}, not end_turn", turns)
     try:
+        run = _as_run(case_id, prompt_id, key, calls, turns)
+        if not run.completed:  # cut off (max_tokens), refused or paused: not a run worth keeping
+            raise RunFailed(f"{case_id}: the run ended with stop_reason {run.stop_reason}, not end_turn", turns)
         _save(path, key, turns, run.usage)
-    except LoopError as exc:  # the turns were paid for even though nothing was kept
-        raise RunFailed(str(exc), turns) from exc
+    except RunFailed:
+        raise
+    except Exception as exc:  # a failed save, a full disk: the turns were paid for even though nothing was kept
+        raise RunFailed(f"{case_id}: {type(exc).__name__}: {exc}", turns) from exc
     return run
 
 

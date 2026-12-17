@@ -11,7 +11,6 @@ import argparse
 import json
 import os
 import re
-import shlex
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -54,20 +53,18 @@ def parent_cwd() -> Path | None:
 
 
 def started_by_live_py(launcher: Path = LAUNCHER_PATH) -> bool:
-    """True when the parent is a python interpreter whose script argument is the existing file `launcher`.
+    """True when the parent is `python* <script> [args]` and `<script>` is the existing file `launcher`.
 
-    An allowlist (decisions/1.md): the program is named python*, then any number of `-W value` / `-X value` pairs,
-    then the script as the first operand (never starting with `-`), read against the parent's directory when
-    relative, and it must be the same file as `launcher`. Every other form is refused.
+    An allowlist (decisions/1.md). `ps` joins the arguments with spaces, so one argument holding a space cannot be
+    told from two. The check therefore reads plain whitespace-separated words, accepts no option of any kind (not
+    even -W or -X, whose values could hide a path) and needs the first operand to be the launcher itself, read
+    against the parent's directory when relative. Every other form is refused.
     """
-    try:
-        words = shlex.split(parent_command())
-    except ValueError:
+    words = parent_command().split()
+    if len(words) < 2 or not re.fullmatch(r"python[\d.]*", Path(words[0]).name):
         return False
-    if not words or not re.fullmatch(r"python[\d.]*", Path(words[0]).name):
-        return False
-    script = _script_argument(words[1:])
-    if script is None:
+    script = words[1]
+    if script.startswith(("-", "'", '"')):  # an option, stdin or a quoted word: refused, never interpreted
         return False
     path = Path(script)
     if not path.is_absolute():  # `uv run python scripts/live.py`: relative to the parent's directory, not ours
@@ -79,22 +76,6 @@ def started_by_live_py(launcher: Path = LAUNCHER_PATH) -> bool:
         return os.path.samefile(path, launcher)
     except OSError:  # a path that does not exist is not the launcher
         return False
-
-
-def _script_argument(args: Sequence[str]) -> str | None:
-    """The script of the one accepted form: `[-W value | -X value]... <script> [args]`. Anything else is None.
-
-    An allowlist: no other option, no `-`, `-c`, `-m` or `--` is understood, so none can hide code or stdin behind
-    a script-looking word.
-    """
-    rest = list(args)
-    while rest and rest[0] in ("-W", "-X"):
-        if len(rest) < 3:  # the option needs its value and a script after it
-            return None
-        rest = rest[2:]
-    if not rest or rest[0].startswith("-"):
-        return None
-    return rest[0]
 
 
 def _log(ledger: Path, row: dict[str, Any]) -> None:

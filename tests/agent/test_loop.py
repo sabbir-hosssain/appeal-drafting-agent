@@ -457,11 +457,50 @@ def loop_imports_forbidden(tree: Any) -> bool:
     return False
 
 
-def test_interpreter_options_with_values_are_skipped(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(
-        record, "parent_command", lambda: f"/x/.venv/bin/python3.12 -X dev -W error {record.LAUNCHER_PATH} S-101"
-    )
+@pytest.mark.parametrize(
+    "command",
+    [
+        "python -W error {launcher} S-101",  # option forms are not accepted at all (decisions/1.md)
+        "python -X dev {launcher}",
+        "python -W 'x {launcher}'",  # one quoted argument that holds the launcher path, once ps has joined argv
+        "python -W 'a b' {launcher}",
+        "python -X 'y {launcher}'",
+        "python '{launcher} x'",  # one argument with a space in it
+    ],
+)
+def test_crafted_arguments_with_spaces_or_options_are_not_the_launcher(
+    command: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(record, "parent_command", lambda: command.format(launcher=record.LAUNCHER_PATH))
+    assert record.started_by_live_py() is False
+
+
+def test_a_plain_python_run_of_the_launcher_still_passes(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(record, "parent_command", lambda: f"/x/.venv/bin/python3.12 {record.LAUNCHER_PATH} S-101")
     assert record.started_by_live_py() is True
+
+
+def test_a_recordings_folder_that_cannot_be_written_still_logs_the_spend(
+    dirs: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    blocker = tmp_path / "not_a_folder"
+    blocker.write_text("x")  # a file where the recordings folder should be: the save fails
+    dirs = {**dirs, "recordings_dir": blocker}
+    assert live_cli(dirs, tmp_path, monkeypatch, [CASE], Scripted(script())) != 0
+    (row,) = ledger(tmp_path)
+    assert row["ok"] is False and row["usd"] > 0 and row["api_turns"] > 0
+
+
+def test_an_unexpected_error_after_a_paid_turn_still_logs_the_spend(
+    dirs: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def boom(*_: Any) -> None:
+        raise RuntimeError("disk on fire")
+
+    monkeypatch.setattr(loop, "_as_run", boom)
+    assert live_cli(dirs, tmp_path, monkeypatch, [CASE], Scripted(script())) != 0
+    (row,) = ledger(tmp_path)
+    assert row["ok"] is False and row["usd"] > 0
 
 
 def test_an_unreadable_parent_directory_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
