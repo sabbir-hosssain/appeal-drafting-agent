@@ -3,7 +3,8 @@
 Extracted: ISO, M/D/Y, "Month D, YYYY" and "D Month YYYY" dates; digit amounts; capital-led IDs that hold a digit,
 and "SH Plan X". Each fact is keyed by its value and the label of its line (the text before the first colon). Facts
 are compared in the order they appear, so swapping two values, or swapping two labels (Date / Appeal due by), is a
-change. Prose edits change nothing. An amount keeps its commas unless they are valid thousands separators. A value
+change. Any other change to a line that holds a fact is a change too, shown as the old and new line (kind "line"), so
+words added around an unchanged value are caught. Edits to lines with no fact are prose and change nothing. An amount keeps its commas unless they are valid thousands separators. A value
 rewritten in a form not extracted (words for an amount, a lowercased ID) shows as removed only, but it still counts
 as a change.
 """
@@ -71,7 +72,34 @@ def changed_facts(generated: str, edited: str) -> list[FactChange]:
         removed, added = _ordered_diff(before[kind], after[kind])
         if removed or added:
             out.append(FactChange(kind, _show(removed, added), _show(added, removed)))
+    gone_lines, new_lines = _line_changes(_fact_lines(generated), _fact_lines(edited))
+    if gone_lines or new_lines:
+        out.append(FactChange("line", gone_lines, new_lines))
     return out
+
+
+def _fact_lines(text: str) -> list[str]:
+    """Lines that hold a date, amount or ID, whitespace-normalised."""
+    return [" ".join(ln.split()) for ln in text.splitlines() if any(_line_facts(ln).values())]
+
+
+def _skeleton(line: str) -> str:
+    """The line with every extracted fact masked, so only the words around the facts are compared."""
+    line = _DATE.sub("#", line)
+    line = _ID.sub("#", _PAYER.sub("#", line))
+    return _NUMBER.sub("#", line)
+
+
+def _line_changes(old: list[str], new: list[str]) -> tuple[list[str], list[str]]:
+    """Fact lines whose words changed. A changed value alone is reported by its kind, not here."""
+    removed: list[str] = []
+    added: list[str] = []
+    a, b = [_skeleton(x) for x in old], [_skeleton(x) for x in new]
+    for tag, i1, i2, j1, j2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag != "equal":
+            removed += old[i1:i2]
+            added += new[j1:j2]
+    return removed, added
 
 
 def _show(own: list[Fact], other: list[Fact]) -> list[str]:

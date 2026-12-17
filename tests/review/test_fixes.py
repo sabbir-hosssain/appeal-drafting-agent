@@ -45,7 +45,7 @@ def test_reformatted_value_shows_the_new_value(old: str, new: str):
 
 def test_unchanged_real_letter_has_no_changes_and_prose_edit_is_free():
     assert changed_facts(REAL, REAL) == []
-    assert changed_facts(REAL, REAL.replace("We ask the plan", "We respectfully ask the plan")) == []
+    assert changed_facts(REAL, REAL.replace("The file supports", "The file clearly supports")) == []
 
 
 def _rewrite(path: Path, edit) -> None:
