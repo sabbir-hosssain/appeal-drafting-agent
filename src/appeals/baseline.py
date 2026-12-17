@@ -74,16 +74,30 @@ def on_date(doc: dict[str, Any]) -> date:
     return date.fromisoformat(doc["date"])
 
 
-def find(docs: list[dict[str, Any]], pattern: str, unless: str = r"(?!)") -> Hit | None:
+_NEGATION = r"\b(?:no|not|never|without|nor)\b|n't"
+_REFUSAL = r"\b(?:refus|declin|denied|unable|awaiting)"
+
+
+def affirmed(sentence: str, pattern: str) -> bool:
+    """The pattern occurs and is not negated: no negation in the six words before it, no refusal word in the sentence.
+
+    A rule that cannot tell a statement from its negation stays cautious, so a doubtful sentence does not count."""
+    if re.search(_REFUSAL, sentence, re.IGNORECASE):
+        return False
+    return any(not re.search(_NEGATION, " ".join(sentence[: m.start()].split()[-6:]), re.IGNORECASE)
+               for m in re.finditer(pattern, sentence, re.IGNORECASE))  # fmt: skip
+
+
+def find(docs: list[dict[str, Any]], pattern: str, unless: str = r"(?!)", guard: bool = False) -> Hit | None:
     for doc in docs:
         for s in sentences(doc):
-            if re.search(pattern, s, re.IGNORECASE) and not re.search(unless, s, re.IGNORECASE):
+            if re.search(pattern, s, re.IGNORECASE) and not re.search(unless, s, re.IGNORECASE) and (not guard or affirmed(s, pattern)):
                 return ("met", doc["doc_id"], s[:400])
     return None
 
 
-def says_no(docs: list[dict[str, Any]], pattern: str) -> Hit:
-    hit = find(docs, pattern)
+def says_no(docs: list[dict[str, Any]], pattern: str, unless: str = r"(?!)") -> Hit:
+    hit = find(docs, pattern, unless)
     return ("not_met", hit[1], hit[2]) if hit else SILENT
 
 
@@ -106,7 +120,7 @@ def score_within(days: int) -> Callable[[File], Hit]:
             for s in sentences(doc):
                 for m in re.finditer(r"(?:PHQ-9|GAD-7)[^0-9.]{0,25}(\d{1,2})\b(?! (?:days|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))", s, re.IGNORECASE):
                     key = (m[0][:5].upper(), m[1])
-                    retaken = re.search(r"\b(?:retook|retaken|repeated the|new questionnaire)\b", doc["text"], re.IGNORECASE)
+                    retaken = any(affirmed(t, r"\b(?:retook|retaken|repeated the|new questionnaire)\b") for t in sentences(doc))
                     on = (dates_in(s, doc_day.year) or [doc_day if retaken else taken.get(key, doc_day)])[0]
                     taken.setdefault(key, on)
                     if int(m[1]) >= 10 and f.service - timedelta(days=days) <= on <= f.service:
@@ -160,7 +174,7 @@ def readings(top: int, bottom: int, days: int) -> Callable[[File], Hit]:
 
 def consent(f: File) -> Hit:
     docs = [d for d in f.of("consent_form", "progress_note", "phone_log") if on_date(d) <= f.service]
-    return find(docs, r"\b(?:agreed|agreement|consent(?:ed)?|signed)\b", r"\bnot\b|declin|cancel") \
+    return find(docs, r"\b(?:agreed|agreement|consent(?:ed)? (?:given|obtained|signed)|gave consent)\b", r"cancel", guard=True) \
         or says_no(f.docs, r"declined|consent (?:was )?not")  # fmt: skip
 
 
@@ -177,7 +191,7 @@ def device(f: File) -> Hit:
         for i, s in enumerate(parts):
             if re.search(_MANUAL, s, re.IGNORECASE) and not (i + 1 < len(parts) and re.search(_REPLACED, parts[i + 1], re.IGNORECASE)):
                 return ("not_met", doc["doc_id"], s[:400])
-    return find(docs, _AUTOMATIC) or SILENT
+    return find(docs, _AUTOMATIC, guard=True) or SILENT
 
 
 _EFFECT = r"missed|unable|stopped|late|conflict|argu|cannot|can't|couldn't|fail|skipp|handed|avoid|gave up|dropped|turned down"
@@ -194,7 +208,7 @@ _LOWER = r"self-help|self-guided|workbook|coaching|\bcoach\b"
 
 def tried_span(f: File) -> Hit:
     """The lower level ran from its first dated contact to its last: dates in the notes about it, else the note dates."""
-    docs = [d for d in f.of("progress_note", "intake_form") if re.search(_LOWER, d["text"], re.IGNORECASE)]
+    docs = [d for d in f.of("progress_note", "intake_form") if find([d], _LOWER, guard=True)]
 
     def dated(pattern: str) -> list[tuple[date, dict[str, Any], str]]:
         return [(day, d, s) for d in docs for s in sentences(d) if re.search(pattern, s, re.IGNORECASE)
@@ -260,7 +274,7 @@ def approval(f: File) -> Hit:
         return ("met", doc["doc_id"], next(s for s in split_sentences(part) if re.search(_APPROVED, s, re.IGNORECASE))[:400])
     if docs:
         return says_no(docs, r"denied|not approved|refused|unable to approve|\bno approval\b")
-    return says_no(f.docs, _NO_REQUEST)
+    return says_no(f.docs, _NO_REQUEST, r"approved|authori[sz]ed")
 
 
 def approval_covers(f: File) -> Hit:
@@ -278,8 +292,10 @@ def approval_covers(f: File) -> Hit:
 def urgent(f: File) -> Hit:
     docs = f.of("progress_note")
     no = says_no(docs, r"\b(?:not urgent|routine|planned|elective|could have waited)\b|\bnothing\b[^.]*\bneeded\b")
-    return no if no != SILENT else find(docs, r"urgent|serious risk|could not wait|emergency|dangerous|stroke|serious harm",
-                                        r"\b(?:no|not|denies|without)\b|history of") or SILENT
+    if no != SILENT:
+        return no
+    waiting = r"(?=.*\b(?:wait\w*|delay\w*|week\w*|days)\b).*(?:stroke|dangerous|serious harm)"  # a harm counts only with a delay
+    return find(docs, rf"urgent|serious risk|could not wait|emergency|{waiting}", guard=True) or SILENT
 
 
 def notified(f: File) -> Hit:
@@ -291,7 +307,7 @@ def notified(f: File) -> Hit:
         while left:
             limit += timedelta(days=1)
             left -= limit.weekday() < 5
-        hit = find([doc], r"notif|notice|told the plan|reported|called the plan")
+        hit = find([doc], r"notif|notice|told the plan|reported|called the plan", guard=True)
         if hit:
             return ("met" if on <= limit else "not_met", hit[1], hit[2])
     return SILENT
@@ -342,7 +358,7 @@ def new_coverage(days: int) -> Callable[[File], Hit]:
 
 def under_way(f: File) -> Hit:
     no = says_no(f.docs, r"first time|new to|never used|newly started")
-    return no if no != SILENT else find(f.docs, r"already (?:using|in|on|under)|since .*previous plan|continu\w+ (?:from|care)|transferred|no breaks|ongoing|same (?:device|course|care)") or SILENT
+    return no if no != SILENT else find(f.docs, r"already (?:using|in|on|under)|since .*previous plan|continu\w+ (?:from|care)|transferred|no breaks|same (?:device|course|care)", guard=True) or SILENT
 
 
 # ------------------------------------------------------------ timely filing
@@ -394,17 +410,15 @@ def corrected_in_time(f: File) -> Hit:
 
 
 _RETRO = r"retroactiv\w*|backdat\w*|counts from|put back|restored"
-_NOT = r"\b(?:no|not|never)\b\W+(?:\w+\W+){0,2}?"
 
 
 def retroactive(f: File) -> Hit:
-    """A notice sent after the service that adds cover from a date on or before it; a negated phrase does not count."""
+    """A notice sent after the service that adds cover from a date on or before it; a negated or refused one does not count."""
     docs = f.of("eligibility_record", "payer_letter")
     for doc in (d for d in docs if on_date(d) > f.service):
         for s in sentences(doc):
             starts = dates_in(s, f.service.year)
-            if re.search(_RETRO, s, re.IGNORECASE) and not re.search(rf"{_NOT}(?:{_RETRO})", s, re.IGNORECASE) \
-                    and (not starts or min(starts) <= f.service):
+            if affirmed(s, _RETRO) and (not starts or min(starts) <= f.service):
                 return ("met", doc["doc_id"], s[:400])
     return says_no(docs, r"no retroactive|no gaps")
 
@@ -424,8 +438,8 @@ def other_remit(f: File) -> Hit:
 
 
 def plan_error(f: File) -> Hit:
-    return find(f.of("payer_letter"), r"\bour (?:own )?(?:system|error|fault|mistake|side)\b|system (?:error|outage|fault)|\b(?:lost|never reached)\b",
-                r"\bno\b|\bnot\b") or SILENT
+    return find(f.of("payer_letter"), r"\bour (?:own )?(?:system|error|fault|mistake|side)\b|system (?:error|outage|fault)|\bnever reached\b",
+                guard=True) or SILENT
 
 
 _BH = {"C1": diagnosis(r"anxiety|depress"), "C4": discharged,

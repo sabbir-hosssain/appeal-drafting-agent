@@ -176,6 +176,61 @@ def test_discharge_counts_from_the_last_day_not_the_latest_date() -> None:
     assert status(b.discharged(f)) == "not_met"
 
 
+# round 2: a rule that cannot tell a statement from its negation stays cautious
+
+
+def test_consent_needs_a_consent_statement_not_a_signature_on_the_note() -> None:
+    for text in ("Electronically signed by the clinician.", "Consent form sent to the patient for signature; awaiting return."):
+        assert status(b.consent(file(doc("D1", "progress_note", "2026-05-01", text)))) != "met"
+    assert status(b.consent(file(doc("D1", "progress_note", "2026-05-01", "The patient agreed to the programme.")))) == "met"
+
+
+def test_under_way_needs_the_same_care_before_coverage() -> None:
+    assert status(b.under_way(file(doc("D1", "progress_note", "2026-05-01", "Ongoing headaches.")))) != "met"
+
+
+def test_lower_level_negated_mentions_do_not_count() -> None:
+    f = file(doc("D1", "progress_note", "2026-03-01", "She has not tried any self-help."),
+             doc("D2", "progress_note", "2026-04-30", "Still no self-help workbook or coaching."))  # fmt: skip
+    assert status(b.lower_level(f)) != "met"
+
+
+def test_retroactive_refusal_is_not_a_restoration() -> None:
+    for text in ("Your request that coverage be restored from 1 January 2026 has been refused.",
+                 "Coverage was not, after a full review, restored from 1 January 2026."):  # fmt: skip
+        assert status(b.retroactive(file(doc("D1", "payer_letter", "2026-07-01", text)))) != "met"
+
+
+def test_urgent_needs_waiting_and_risk_together() -> None:
+    assert status(b.urgent(file(doc("D1", "progress_note", "2026-05-20", "Her father had a stroke in 2019.")))) != "met"
+
+
+def test_plan_error_is_the_plans_not_the_providers() -> None:
+    f = file(doc("D1", "payer_letter", "2026-07-06", "Our records show your office lost the original claim."))
+    assert status(b.plan_error(f)) != "met"
+
+
+def test_notified_ignores_a_notice_about_a_denial() -> None:
+    f = file(doc("D1", "payer_letter", "2026-05-21", "This notice explains why the claim was denied."))
+    assert status(b.notified(f)) != "met"
+
+
+def test_a_stated_non_retake_is_not_a_retake() -> None:
+    first = doc("D1", "intake_form", "2026-04-01", "Questionnaires done today, 1 April 2026. GAD-7 total: 12.")
+    again = doc("D2", "progress_note", "2026-07-10", "She has not retaken the questionnaire. GAD-7: 12.")
+    assert status(b.score_within(30)(file(first, again, service="2026-07-12"))) == "not_met"
+
+
+def test_device_with_no_automatic_upload_is_not_met_as_automatic() -> None:
+    f = file(doc("D1", "device_log", "2026-05-02", "This cuff has no cellular link and no automatic upload."))
+    assert status(b.device(f)) != "met"
+
+
+def test_no_request_not_claimed_when_the_plan_approved() -> None:
+    f = file(doc("D1", "billing_note", "2026-06-01", "Staff did not need to ask again: the plan approved the request on 2 May."))
+    assert status(b.approval(f)) != "not_met"
+
+
 def test_effect_on_relationships_or_work() -> None:
     f = file(doc("D1", "progress_note", "2026-05-20", "She skipped her sister's visit and handed back two projects to her manager."))
     assert status(b.impact(f)) == "met"

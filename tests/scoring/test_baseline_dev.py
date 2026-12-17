@@ -70,6 +70,7 @@ def test_dev_does_not_regress() -> None:
     assert len(scores) == len(DEV)
     assert sum(s.criteria_right for s in scores) >= CRITERIA_FLOOR
     assert sum(s.outcome_right for s in scores) >= OUTCOME_FLOOR
+    assert all(s.grounded for s in scores)
     assert not [s for s in scores if s.bad_letter]
     assert not [s for s in scores if s.expected == "draft" and s.proposed != "draft"]
 
@@ -91,7 +92,9 @@ def test_no_rule_keys_on_a_case_or_copies_a_sentence() -> None:
     sentences = {s.lower().rstrip(".!?") for d in docs for s in baseline.split_sentences(d["text"])}
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
-            for run in re.findall(r"[A-Za-z0-9'\- ]{8,}", node.value):
+            plain = re.sub(r"\\[sSwWbBdD][+*?]?|\\.", " ", node.value)  # a regex space or word-break is a space
+            for run in re.findall(r"[A-Za-z0-9'\- ]{8,}", plain):
+                run = re.sub(r"\s+", " ", run)
                 run = run.strip().lower()
                 assert len(run.split()) < 3 or run not in sentences, run  # a whole sentence of a dev document
                 assert len(run.split()) < 6 or run not in flat, run  # a long stretch of one
