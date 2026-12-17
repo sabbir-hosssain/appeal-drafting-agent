@@ -286,3 +286,46 @@ def test_plan_error_needs_an_error_word() -> None:
     assert status(b.plan_error(f)) != "met"
     ok = file(doc("D1", "payer_letter", "2026-07-06", "A system error on our side delayed the claim."))
     assert status(b.plan_error(ok)) == "met"
+
+
+# round 4: narrow to what main did; a doubtful sentence is not_shown
+
+
+def test_plan_error_is_the_plans_own_not_the_providers() -> None:
+    for text in ("Your claim was late because of a billing error at your office.", "The claim form you sent had an error in the member ID.",
+                 "We found a coding mistake in the claim you submitted."):  # fmt: skip
+        assert status(b.plan_error(file(doc("D1", "payer_letter", "2026-06-01", text)))) != "met", text
+
+
+def test_urgent_hedges_denials_and_missing_delay_stay_cautious() -> None:
+    for text in ("Waiting two weeks is safe and poses little risk of stroke.", "Waiting two weeks carries minimal risk of stroke.",
+                 "A short delay of a few days is unlikely to cause a stroke.", "Patient denies any emergency.",
+                 "Stroke is a risk in this patient."):  # fmt: skip
+        assert status(b.urgent(file(doc("D1", "progress_note", "2026-05-20", text)))) != "met", text
+
+
+def test_urgent_end_to_end_hedge_and_notice_give_no_draft() -> None:
+    f = file(doc("D1", "progress_note", "2026-05-20", "Waiting two weeks is safe and poses little risk of stroke."),
+             doc("D2", "phone_log", "2026-05-21", "We notified the plan of the visit by phone."))  # fmt: skip
+    assert status(b.urgent(f)) != "met"
+
+
+def test_retroactive_conditional_offer_is_not_a_restoration() -> None:
+    for text in ("Coverage could be restored from 1 January 2026 if you send proof of income.", "If restored, coverage counts from 1 January 2026."):
+        assert status(b.retroactive(file(doc("D1", "payer_letter", "2026-07-01", text)))) != "met", text
+
+
+def test_notified_needs_the_plan_told_about_the_service() -> None:
+    for text in ("Patient reported dizziness by phone.", "Patient called the plan about her card."):
+        assert status(b.notified(file(doc("D1", "phone_log", "2026-05-21", text)))) != "met", text
+
+
+def test_consent_needs_consent_to_the_programme() -> None:
+    for text in ("She agreed to come back in a month.", "Agreement on the visit schedule was reached."):
+        assert status(b.consent(file(doc("D1", "progress_note", "2026-05-01", text)))) != "met", text
+    assert status(b.consent(file(doc("D1", "phone_log", "2026-05-01", "The patient agreed to the monitoring, copay included.")))) == "met"
+
+
+def test_device_sim_slot_and_reminders_are_not_automatic_sending() -> None:
+    for text in ("The cuff has a SIM slot, which is empty.", "The app sends an automatic reminder; she enters each reading herself."):
+        assert status(b.device(file(doc("D1", "device_log", "2026-05-02", text)))) != "met", text

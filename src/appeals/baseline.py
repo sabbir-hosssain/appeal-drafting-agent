@@ -75,7 +75,8 @@ def on_date(doc: dict[str, Any]) -> date:
 
 
 _NEGATION = (r"\b(?:no|not|never|without|nor|none|off|pending|history|father|mother|brother|sister|husband|wife|family)\b"
-             r"|n't|\bfail\w*")  # a negation, a failure, or a harm that belongs to someone else
+             r"|\b(?:denies|deny|safe|low|little|minimal|unlikely)\b"
+             r"|n't|\bfail\w*")  # a negation, a hedge, a condition, a failure, or a harm that belongs to someone else
 _REFUSAL = r"\b(?:refus|declin|denied|unable|awaiting)"
 _CLAUSE = r";|\bbut\b|, so\b"
 
@@ -177,12 +178,13 @@ def readings(top: int, bottom: int, days: int) -> Callable[[File], Hit]:
 
 def consent(f: File) -> Hit:
     docs = [d for d in f.of("consent_form", "progress_note", "phone_log") if on_date(d) <= f.service]
-    return find(docs, r"\b(?:agreed|agreement|consent(?:ed)? (?:given|obtained|signed)|gave consent)\b", r"cancel", guard=True) \
+    said = r"\b(?:agreed (?:verbally|to the (?:monitoring|programme|program|plan|treatment))|patient agreement|consent(?:ed)? (?:given|obtained|signed)|gave consent)\b"
+    return find(docs, said, r"cancel", guard=True) \
         or says_no(f.docs, r"declined|consent (?:was )?not")  # fmt: skip
 
 
-_MANUAL = r"\btyp(?:e|es|ed|ing)\b[^.]*\b(?:in|reading|readings|numbers)\b|\bmanual|by hand|\bkeys?\b[^.]*\b(?:in|into)\b"
-_AUTOMATIC = r"automatic|transmit|cellular|\bSIM\b|without any action"
+_MANUAL = r"\b(?:typ(?:e|es|ed|ing)|enter(?:s|ed|ing)?)\b[^.]*\b(?:in|reading|readings|numbers)\b|\bmanual|by hand|\bkeys?\b[^.]*\b(?:in|into)\b"
+_AUTOMATIC = r"automatic(?! reminder)|transmit|cellular|\bown SIM\b|without any action"
 _REPLACED = r"\bback\b|\binstead\b|\breplaced\b|\bswapped\b"
 
 
@@ -316,7 +318,8 @@ def notified(f: File) -> Hit:
         while left:
             limit += timedelta(days=1)
             left -= limit.weekday() < 5
-        sent = r"notif|told the plan|reported|called the plan" + ("" if doc["type"] == "payer_letter" else r"|notice (?:form|of)")
+        told = r"(?:notif\w*|told|informed|reported|called)\b[^.]*\bplan\b[^.]*\b(?:visit|admission|admitted|stay|service|setup|set-up|monitoring)\b"
+        sent = told + ("" if doc["type"] == "payer_letter" else r"|notice (?:form|of)")
         hit = find([doc], sent, guard=True)  # the plan's own notice is not ours
         if hit:
             return ("met" if on <= limit else "not_met", hit[1], hit[2])
@@ -428,7 +431,8 @@ def retroactive(f: File) -> Hit:
     for doc in (d for d in docs if on_date(d) > f.service):
         for s in sentences(doc):
             starts = dates_in(s, f.service.year)
-            if affirmed(s, _RETRO) and (not starts or min(starts) <= f.service):
+            if affirmed(s, _RETRO) and not re.search(r"\b(?:if|could|would|may|might|should|unless)\b", s, re.IGNORECASE) \
+                    and (not starts or min(starts) <= f.service):  # fmt: skip
                 return ("met", doc["doc_id"], s[:400])
     return says_no(docs, r"no retroactive|no gaps")
 
@@ -448,8 +452,8 @@ def other_remit(f: File) -> Hit:
 
 
 def plan_error(f: File) -> Hit:
-    return find(f.of("payer_letter"), r"\b(?:error|fault|mistake|outage)\b|\b(?:happened|occurred|was) on our (?:side|end)\b",
-                guard=True) or SILENT
+    own = r"\bour (?:own )?(?:system|computer)s?\b[^.]*\b(?:error|fault|mistake|outage)\b|\bsystem (?:error|outage|fault)\b|\bon our (?:side|end)\b"
+    return find(f.of("payer_letter"), own, r"\byour (?:office|clinic|practice)\b|\byou (?:sent|submitted)\b", guard=True) or SILENT
 
 
 _BH = {"C1": diagnosis(r"anxiety|depress"), "C4": discharged,
