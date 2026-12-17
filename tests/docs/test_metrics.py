@@ -220,3 +220,17 @@ def test_finding_against_a_story_uses_its_earliest_merge_in_either_pr_order() ->
     follow_up = pr(11, 1, "2026-12-17T13:00:00Z", "2026-12-17T14:00:00Z")
     for order in ([first, follow_up], [follow_up, first]):
         assert run(with_prs(order, issues))["findings_after_merge"] == 1
+
+
+def test_dispatch_line_with_extra_text_still_starts_the_clock() -> None:
+    for text in ("DISPATCH builder lane:docs round=1 at 2026-12-17T09:00:00Z. Orchestrator checked prices.", "DISPATCH builder lane:docs round=1 (resume) at 2026-12-17T09:00:00Z"):
+        snap = with_prs([pr(10, 1, "2026-12-17T09:30:00Z", "2026-12-17T10:00:00Z")], dispatch_story(text))
+        assert run(snap)["stories"][0]["hours_to_merge"] == 1.0
+
+
+def test_only_builder_dispatch_comments_start_the_clock() -> None:
+    early = {"body": "DISPATCH reviewer PR #10 at 2026-12-17T08:10:00Z", "created_at": "2026-12-17T08:10:00Z"}
+    chatter = {"body": "DISPATCH of the plan is next", "created_at": "2026-12-17T08:20:00Z"}
+    story = dispatch_story("DISPATCH builder lane:docs round=1 at 2026-12-17T09:00:00Z")
+    story[0]["comments"] = [early, chatter, *story[0]["comments"]]
+    assert run(with_prs([pr(10, 1, "2026-12-17T09:30:00Z", "2026-12-17T10:00:00Z")], story))["stories"][0]["hours_to_merge"] == 1.0

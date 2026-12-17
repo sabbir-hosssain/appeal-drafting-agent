@@ -27,7 +27,7 @@ from typing import Any
 PART_OF = re.compile(r"^Part of #(\d+)", re.M)
 FOUND_IN = re.compile(r"Found in #(\d+)")
 CHANGES = re.compile(r"\AVERDICT: CHANGES_REQUESTED [0-9a-f]{40}(?: tests=\d+)?\s*$", re.M)  # same line shape as merge_pr.py
-DISPATCH = re.compile(r"^DISPATCH builder lane:\S+ round=\d+ at \S+\s*$", re.M)  # the time is read from GitHub, not the text
+DISPATCH = re.compile(r"^DISPATCH builder lane:\S+ round=\d+\b", re.M)  # prefix only: the time comes from GitHub, extra text is fine
 
 
 def started_at(story: dict[str, Any] | None, fallback: datetime) -> datetime:
