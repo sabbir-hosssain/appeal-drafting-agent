@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -43,20 +44,30 @@ def parent_command() -> str:
 
 def parent_cwd() -> Path | None:
     """The working directory of the process that started this one, or None when it cannot be read."""
-    done = subprocess.run(["lsof", "-a", "-p", str(os.getppid()), "-d", "cwd", "-Fn"], capture_output=True, text=True,
-                          check=False)  # fmt: skip
+    try:
+        done = subprocess.run(["lsof", "-a", "-p", str(os.getppid()), "-d", "cwd", "-Fn"], capture_output=True,
+                              text=True, check=False)  # fmt: skip
+    except OSError:  # no lsof on this machine
+        return None
     names = [line[1:] for line in done.stdout.splitlines() if line.startswith("n")]
     return Path(names[0]) if names else None
 
 
 def started_by_live_py(launcher: Path = LAUNCHER_PATH) -> bool:
-    """True when the parent is an interpreter running `launcher`: its first non-option argument is that file."""
+    """True when the parent is a python interpreter whose script argument is the existing file `launcher`.
+
+    The program must be named python*; the leading options are walked (-W and -X take a value; any cluster holding
+    `c` or `m` is refused, as the next word would be code or a module, not a file); the script is then the first
+    non-option word, read against the parent's directory when relative, and must be the same file as `launcher`.
+    """
     try:
         words = shlex.split(parent_command())
     except ValueError:
         return False
-    script = next((w for w in words[1:] if not w.startswith("-")), None)
-    if script is None or words[1:2] and words[1] == "-c":
+    if not words or not re.fullmatch(r"python[\d.]*", Path(words[0]).name):
+        return False
+    script = _script_argument(words[1:])
+    if script is None:
         return False
     path = Path(script)
     if not path.is_absolute():  # `uv run python scripts/live.py`: relative to the parent's directory, not ours
@@ -64,7 +75,25 @@ def started_by_live_py(launcher: Path = LAUNCHER_PATH) -> bool:
         if base is None:
             return False
         path = base / path
-    return path.resolve() == Path(launcher).resolve()
+    try:
+        return os.path.samefile(path, launcher)
+    except OSError:  # a path that does not exist is not the launcher
+        return False
+
+
+def _script_argument(args: Sequence[str]) -> str | None:
+    """The script named after python's leading options, or None when the command runs code or a module."""
+    skip = False
+    for word in args:
+        if skip:
+            skip = False
+        elif word == "--" or not word.startswith("-"):
+            return word if word != "--" else None
+        elif word.startswith("--") or {"c", "m"} & set(word[1:]):
+            return None
+        elif word[1:] in ("W", "X"):
+            skip = True
+    return None
 
 
 def _log(ledger: Path, row: dict[str, Any]) -> None:

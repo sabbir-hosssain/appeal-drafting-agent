@@ -383,6 +383,42 @@ def test_launcher_detection_uses_the_real_parent_process(tmp_path: Path) -> None
     assert record.started_by_live_py() is False  # the test runner is not the launcher
 
 
+@pytest.mark.parametrize(
+    "command",
+    [
+        "/usr/bin/find {launcher} -exec python x ;",  # not an interpreter
+        'python -I -c "code#/../scripts/live.py"',  # -c hidden behind another flag
+        'python -Ic "code#/../scripts/live.py"',  # combined flags
+        "python -m somemodule {launcher}",  # -m runs a module, not the file
+        "python -X dev -c {launcher}",
+    ],
+)
+def test_only_an_interpreter_running_the_file_is_the_launcher(command: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(record, "parent_command", lambda: command.format(launcher=record.LAUNCHER_PATH))
+    assert record.started_by_live_py() is False
+
+
+def test_interpreter_options_with_values_are_skipped(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        record, "parent_command", lambda: f"/x/.venv/bin/python3.12 -X dev -W error {record.LAUNCHER_PATH} S-101"
+    )
+    assert record.started_by_live_py() is True
+
+
+def test_an_unreadable_parent_directory_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(record, "parent_command", lambda: "python scripts/live.py S-101")
+    monkeypatch.setattr(record, "parent_cwd", lambda: None)
+    assert record.started_by_live_py() is False
+
+
+def test_a_missing_lsof_means_no_directory(monkeypatch: pytest.MonkeyPatch) -> None:
+    def boom(*_: Any, **__: Any) -> None:
+        raise FileNotFoundError("lsof")
+
+    monkeypatch.setattr(record.subprocess, "run", boom)
+    assert record.parent_cwd() is None
+
+
 def test_a_relative_launcher_path_is_read_against_the_parents_directory(tmp_path: Path) -> None:
     import os
     import subprocess
