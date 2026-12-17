@@ -186,6 +186,32 @@ def test_usd_comes_from_list_prices() -> None:
     assert float(record.usd(usage)) == pytest.approx(2 + 10 + 0.10 + 2.50)
 
 
+@pytest.mark.parametrize(
+    ("field", "dollars_per_million"),
+    [("input_tokens", "2.00"), ("output_tokens", "10.00"), ("cache_read_input_tokens", "0.10"),
+     ("cache_creation_input_tokens", "2.50")],
+)  # fmt: skip
+def test_each_list_price_is_pinned_on_its_own(field: str, dollars_per_million: str) -> None:
+    from decimal import Decimal
+
+    counts = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+    usage = loop.Usage(api_turns=1, **{**counts, field: 1_000_000})
+    assert record.usd(usage) == Decimal(dollars_per_million)
+
+
+def test_live_mode_without_live_py_refuses_to_open_the_api(
+    dirs: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("APPEALS_MODE", "live")
+    monkeypatch.setattr(record, "parent_command", lambda: "python -m pytest")
+    monkeypatch.setattr(loop, "live_transport", lambda *_: pytest.fail("the API was opened"))
+    with pytest.raises(loop.LoopError, match="live.py"):
+        loop.record(CASE, "p1", **dirs)  # no injected transport
+    with pytest.raises(loop.LoopError):
+        loop.run(CASE, "p1", **dirs)
+    assert not dirs["recordings_dir"].exists()
+
+
 # ------------------------------------------------------------ the record command
 def cli(args: list[str], dirs: dict[str, Path], tmp: Path) -> int:
     return record.main([*args, "--prompts-dir", str(dirs["prompts_dir"]),

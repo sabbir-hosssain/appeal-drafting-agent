@@ -328,7 +328,13 @@ def record(case_id: str, prompt_id: str, *, send: Transport | None = None, repea
     path = recording_path(case_id, prompt_id, recordings_dir, repeat)
     system = load_prompt(prompt_id, prompts_dir)
     key = recording_key(system, tools.definitions(), case_id)
-    calls, turns = _drive(case_id, system, send or live_transport(), output_format)
+    if send is None:
+        from appeals.agent import record as launcher  # late: record imports this module
+
+        if not launcher.started_by_live_py():
+            raise LoopError("a live call must be started by scripts/live.py, which keeps the spend ledger")
+        send = live_transport()
+    calls, turns = _drive(case_id, system, send, output_format)
     run = _as_run(case_id, prompt_id, key, calls, turns)
     if not run.completed:  # cut off (max_tokens), refused or paused: not a run worth keeping
         raise RunFailed(f"{case_id}: the run ended with stop_reason {run.stop_reason}, not end_turn", turns)
@@ -341,7 +347,8 @@ def record(case_id: str, prompt_id: str, *, send: Transport | None = None, repea
 
 def run(case_id: str, prompt_id: str, *, repeat: int = 1, recordings_dir: Path = RECORDINGS_DIR,
         prompts_dir: Path = PROMPTS_DIR, output_format: dict[str, Any] | None = None) -> AgentRun:  # fmt: skip
-    """Replay, unless APPEALS_MODE=live, in which case call the model and record."""
-    action = record if mode() == "live" else replay
-    return action(case_id, prompt_id, repeat=repeat, recordings_dir=recordings_dir, prompts_dir=prompts_dir,
+    """Replay. Never calls a model: the only way into a live call is `appeals.agent.record` (via scripts/live.py)."""
+    if mode() == "live":
+        raise LoopError("run() only replays; record live runs with scripts/live.py")
+    return replay(case_id, prompt_id, repeat=repeat, recordings_dir=recordings_dir, prompts_dir=prompts_dir,
                   output_format=output_format)  # fmt: skip
