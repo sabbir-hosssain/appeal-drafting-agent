@@ -64,7 +64,11 @@ def key_problem(key: str, client: Callable[..., Any] | None = None) -> str | Non
     try:
         (client or anthropic.Anthropic)(api_key=key, max_retries=2).models.retrieve(MODEL)
     except anthropic.APIStatusError as exc:
-        return f"the API refused the key in .env (HTTP {exc.status_code}); the architect must replace it"
+        if exc.status_code in (401, 403):
+            return f"the API refused the key in .env (HTTP {exc.status_code}); the architect must replace it"
+        if exc.status_code == 404:
+            return f"the API doesn't know the model {MODEL}"
+        return f"the API is busy or failing (HTTP {exc.status_code}); the key may be fine, so try again in a few minutes"
     except anthropic.APIError as exc:
         return f"the API can't be reached ({type(exc).__name__}); try again later"
     return None

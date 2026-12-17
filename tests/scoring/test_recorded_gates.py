@@ -9,6 +9,7 @@ failure must stay in the file and lead the report (docs/HARNESS_DESIGN.md sectio
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -41,3 +42,22 @@ def test_a_failed_gate_fails_the_build_on_dev_and_must_be_reported_on_test() -> 
     assert problems("dev", gates, honest, honest)
     assert problems("test", gates, honest, honest) == []
     assert problems("test", gates, honest, hidden)
+
+
+def unreported(root: Path) -> bool:
+    """The sealed split was opened, but its result isn't in the repo."""
+    return (root / "data" / "holdout" / "OPENED.json").exists() and not (root / "results" / "test.json").exists()
+
+
+def test_once_the_split_is_opened_its_result_must_be_committed() -> None:
+    assert not unreported(run.ROOT), "commit results/test.json in the same pull request as OPENED.json, whatever it says"
+
+
+def test_an_opened_split_without_a_result_is_noticed(tmp_path: Path) -> None:
+    assert not unreported(tmp_path)
+    (tmp_path / "data" / "holdout").mkdir(parents=True)
+    (tmp_path / "data" / "holdout" / "OPENED.json").write_text("{}")
+    assert unreported(tmp_path)
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results" / "test.json").write_text("{}")
+    assert not unreported(tmp_path)

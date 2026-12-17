@@ -59,8 +59,8 @@ builder -> PR "Part of #N" -> CI -> reviewer verdict for the head commit
 | A parked story blocks others | Try once more with a new builder before anything behind it is parked |
 | A story needs a file in another lane | Open a small story for that lane; don't cross |
 | A hard gate fails on dev | New prompt version or a code fix, within the caps |
-| A hard gate fails on test | Report it. Never tune, never re-open. The packet leads with it. CI stays green, but fails if the results file doesn't match its replay, so the failure can't be hidden |
-| Live calls fail | `live.py` refuses a batch when the API refuses the key, and stops after two cases in a row fail. Fix a bad request in code and go on. A refused key needs the architect |
+| A hard gate fails on test | Report it. Never tune, never re-open. The packet leads with it. CI stays green, but fails if the split is open and the results file is missing or doesn't match its replay. The scorer is frozen with the rest, and `scoring.run` exits 1 on a failed gate, which is expected here |
+| Live calls fail | `live.py` refuses a batch when the API refuses the key, and stops after two cases in a row fail. Fix a bad request in code and go on. A refused key (HTTP 401 or 403) needs the architect. If the API is busy, wait and try again |
 | Spend or run cap reached | Stop live work, finish the rest, say what wasn't run |
 | A reviewer and builder disagree | On a blocking finding the stricter reading wins; record it |
 | The X12 oracle disagrees with us | Park it with both outputs |

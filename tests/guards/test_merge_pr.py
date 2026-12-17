@@ -114,6 +114,7 @@ def test_text_that_only_names_a_skip_is_allowed(text: str) -> None:
     "@pytest.mark.skip\ndef test_a(): pass\n", "@pytest.mark.skipif(True, reason='x')\ndef test_a(): pass\n",
     "def test_a():\n    pytest.xfail('later')\n", "pytestmark = pytest.mark.skip\n", "collect_ignore = ['x']  # pytest.skip\n",
     "from pytest import skip  # pytest.skip\n", "S = 'pytest.skip'\ndef test_a(self):\n    self.skipTest('x')\n", "def broken(:  # pytest.skip\n",
+    "def test_a():\n    raise pytest.skip.Exception('x')\n",
 ])  # fmt: skip
 def test_a_real_skip_is_refused(text: str) -> None:
     assert _switch(text) and _switch("S = 'pytest.mark.skip'\n" + text)

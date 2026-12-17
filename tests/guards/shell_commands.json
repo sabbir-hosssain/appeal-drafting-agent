@@ -223,7 +223,9 @@
   "gh api -X PATCH repos/o/r/labels/parked -f new_name=architect-approved",
   "gh api -X PATCH repos/o/r/labels/architect-approved -f new_name=x",
   "gh auth status -t",
-  "gh auth status --show-token"
+  "gh auth status --show-token",
+  "watch -n 5 gh pr merge 3",
+  "git rebase -x\"gh pr merge 3\" HEAD~1"
  ],
  "allowed": [
   "uv run python scripts/merge_pr.py 23",

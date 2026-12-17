@@ -69,6 +69,18 @@ def test_a_refused_key_is_reported_without_repeating_it() -> None:
     assert why and "401" in why and "planted" not in why
 
 
+@pytest.mark.parametrize("status,says", [(403, "must replace"), (404, "doesn't know the model"), (429, "try again"), (500, "try again"), (529, "try again")])
+def test_only_a_refused_key_asks_for_a_new_one(status: int, says: str) -> None:
+    class Fails(Refuses):
+        def retrieve(self, model: str) -> None:
+            error = anthropic.APIStatusError.__new__(anthropic.APIStatusError)
+            error.args, error.status_code = ("x",), status
+            raise error
+
+    why = live.key_problem("sk-ant-planted", client=Fails)
+    assert why and says in why and (("must replace" in why) == (status == 403))
+
+
 def test_an_accepted_key_is_no_problem() -> None:
     class Accepts(Refuses):
         def retrieve(self, model: str) -> None:

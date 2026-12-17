@@ -123,7 +123,7 @@ def source(api: Api, path: str, ref: str) -> str | None:
 def switches(text: str) -> Counter[str]:
     """Each place where the code itself, not a string or a comment, could turn a test off."""
     tree = ast.parse(text)
-    handled = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Attribute) and n.attr == "Exception"}  # except pytest.skip.Exception
+    handled = {id(n) for h in ast.walk(tree) if isinstance(h, ast.ExceptHandler) and h.type for n in ast.walk(h.type)}  # except pytest.skip.Exception
     found: Counter[str] = Counter()
     for node in ast.walk(tree):
         if isinstance(node, ast.Attribute) and node.attr in SWITCHES and id(node) not in handled:

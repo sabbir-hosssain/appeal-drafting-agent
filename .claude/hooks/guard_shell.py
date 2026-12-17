@@ -477,7 +477,7 @@ class Guard:
     def wrapper(self, name: str, args: list[str], piped: bool, depth: int, names: dict[str, str]) -> str | None:
         """`env X=1 cmd`, `timeout 60 cmd`, `uv run cmd`: judge cmd."""
         valued = {"env": ("-u", "-C", "-S"), "xargs": ("-I", "-n", "-P", "-L", "-d", "-s", "-E"), "nice": ("-n",), "sudo": ("-u", "-g"), "timeout": ("-s", "-k"), "gtimeout": ("-s", "-k"),
-                  "uv": ("--project", "--directory", "--python", "-p", "--with", "--env-file", "--extra", "--group", "-m", "--module"), "caffeinate": ("-t", "-w")}.get(name, ())
+                  "uv": ("--project", "--directory", "--python", "-p", "--with", "--env-file", "--extra", "--group", "-m", "--module"), "caffeinate": ("-t", "-w"), "watch": ("-n", "--interval")}.get(name, ())
         if any(self.key_file(a) for a in args):
             return KEYS
         if name == "uv":
@@ -780,7 +780,7 @@ class Guard:
             return None
         if sub == "rebase":
             for i, a in enumerate(rest):
-                does = a.split("=", 1)[1] if a.startswith("--exec=") else (rest[i + 1:] or [""])[0] if a in ("-x", "--exec") else ""
+                does = a.split("=", 1)[1] if a.startswith("--exec=") else (rest[i + 1:] or [""])[0] if a in ("-x", "--exec") else a[2:] if a.startswith("-x") else ""
                 why = self.line(does, 1)
                 if why:
                     return why
