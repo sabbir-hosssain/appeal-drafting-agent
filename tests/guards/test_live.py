@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -40,3 +41,13 @@ def test_a_malformed_key_file_is_never_echoed(tmp_path: Path) -> None:
 
 def test_key_shapes_are_masked() -> None:
     assert live.KEY.sub("[key]", "bad key sk-ant-api03-abc_DEF") == "bad key [key]"
+
+
+def test_a_worktree_uses_the_main_checkouts_key_file(tmp_path: Path) -> None:
+    main, lane = tmp_path / "main", tmp_path / "main" / ".claude" / "worktrees" / "agent"
+    git = ["git", "-c", "user.name=x", "-c", "user.email=x@example.com"]
+    subprocess.run([*git, "init", "-q", str(main)], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], cwd=main, check=True)
+    subprocess.run([*git, "worktree", "add", "-q", str(lane)], cwd=main, check=True, capture_output=True)
+    assert live.key_file(lane).resolve() == (main / ".env").resolve()
+    assert live.key_file(main).resolve() == (main / ".env").resolve()

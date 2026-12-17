@@ -22,7 +22,7 @@ A public demo. A claim has been denied. The agent reads the claim, a fictional p
 ## Commands
 - uv sync · uv run ruff check . · uv run pytest -q -n auto · uv run python -m data.generator.build
 - uv run python scripts/live.py S-101 S-102 --prompt <prompt_id>
-One command at a time: no chains, heredocs or wrapper scripts. Report a blocked command in the PR; don't work around it.
+One command at a time: no chains, heredocs or wrapper scripts. If a hook says NOT RUN, rephrase the command. If it says BLOCKED, report it in the PR and don't work around it.
 
 ## Lanes (write only your own paths)
 - lane:agent → src/appeals/agent/, prompts/ (new files only), recordings/, results/spend.jsonl, tests/agent/
