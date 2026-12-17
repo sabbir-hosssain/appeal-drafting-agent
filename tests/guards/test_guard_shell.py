@@ -1,5 +1,5 @@
 """The shell guard against many commands: shell_commands.json holds the red team's bypasses (RT-10 to RT-15, RT-24), more
-tricks, and everyday commands that must pass. Sample text only: no command here is ever run."""
+tricks, and everyday commands that must pass on any branch. Sample text only: no command here is ever run."""
 
 from __future__ import annotations
 
@@ -77,7 +77,8 @@ def test_a_plain_push_is_judged_by_the_branch_it_sends(tmp_path: Path) -> None:
     for name, blocked in (("main", True), ("s1-x", False)):
         repo = tmp_path / name
         subprocess.run(["git", "init", "-q", "-b", name, str(repo)], check=True)
-        for command in ("git push", "git push -u origin HEAD", 'git push origin "$(git branch --show-current)"'):
+        for command in ("git push", "git push -u origin HEAD", 'git push origin "$(git branch --show-current)"',
+                        "BR=$(git branch --show-current); git push -u origin $BR"):  # fmt: skip
             assert bool(verdicts([command, str(repo)])[0]) is blocked, (name, command)
 
 

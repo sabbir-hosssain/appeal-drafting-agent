@@ -21,4 +21,6 @@ Tags: FACT (source) · STATED (architect) · INFERENCE. Part of #27.
 | 2026-12-17 | `live.py` uses the main checkout's `.env` when it runs in a lane's worktree. FACT: worktrees have no `.env`, so every live story would have failed. Found by the independent review of this PR. | The agents still never see the key | Yes |
 | 2026-12-17 | `letter.py` and `census.py` become protected; tests are retired only through `tests/guards/retired.txt`. INFERENCE: needed for the fixes above to hold. | No lane owns `letter.py`, and the signature fix is in it | Yes |
 
+**Before the restart.** FACT (audit rerun by the architect with the new guard): it would stop 5 of the 1,364 commands that ran, plus 11 that had already failed or been refused. STATED: $0 spent in the Console; 45 architect minutes on this stop.
+
 **Still open by choice** (red team's numbers; they stay in its register): numbers and dates in words, true-looking numbers from the wrong place, cut quotes, trust in the recorded tool output, and codes in statements (RT-02 to RT-04, RT-06 to RT-09); closing keywords with a colon or URL (RT-16), a dropped parametrize case or weaker assertion (RT-18), an approval with `tests=0` (RT-20), `tools.py` and `baseline.py` not protected (RT-21), amounts and IDs in unusual spellings (RT-22, RT-23).
