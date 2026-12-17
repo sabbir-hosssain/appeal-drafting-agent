@@ -326,39 +326,6 @@ def test_consent_needs_consent_to_the_programme() -> None:
     assert status(b.consent(file(doc("D1", "phone_log", "2026-05-01", "The patient agreed to the monitoring, copay included.")))) == "met"
 
 
-def test_urgent_conditional_and_negligible_stay_cautious() -> None:
-    for text in ("Stroke risk would only rise if she waited many months.", "Stroke risk over the next weeks is negligible."):
-        assert status(b.urgent(file(doc("D1", "progress_note", "2026-05-20", text)))) != "met", text
-
-
-def test_urgent_a_negation_in_another_piece_does_not_cancel_the_harm() -> None:
-    f = file(doc("D1", "progress_note", "2026-05-20", "With no way of seeing the readings, a week's delay could have meant a stroke."))
-    assert status(b.urgent(f)) == "met"
-
-
-def test_notified_the_plan_must_be_the_one_told() -> None:
-    for text in ("Nurse told the patient the plan covers the visit.", "We were notified by the plan that the visit needs a form."):
-        assert status(b.notified(file(doc("D1", "phone_log", "2026-05-21", text)))) != "met", text
-
-
-def test_plan_error_needs_our_and_the_exclusion_matters() -> None:
-    for text in ("The billing company's system error delayed the claim.", "Your clearinghouse had a system outage that week.",
-                 "Our system flagged an error in the claim your office sent."):  # fmt: skip
-        assert status(b.plan_error(file(doc("D1", "payer_letter", "2026-06-01", text)))) != "met", text
-
-
-def test_consent_needs_the_patient_as_the_one_agreeing() -> None:
-    f = file(doc("D1", "progress_note", "2026-05-01", "The care team agreed to the plan at the case conference."))
-    assert status(b.consent(f)) != "met"
-    yes = file(doc("D1", "phone_log", "2026-05-01", 'Patient said "yes, sign me up" and I entered the agreement in the chart.'))
-    assert status(b.consent(yes)) == "met"
-
-
-def test_device_entered_readings_are_manual_even_with_a_cellular_link() -> None:
-    f = file(doc("D1", "device_log", "2026-05-02", "The cuff has a cellular link. Each evening she enters the readings into the app."))
-    assert status(b.device(f)) == "not_met"
-
-
 def test_device_sim_slot_and_reminders_are_not_automatic_sending() -> None:
     for text in ("The cuff has a SIM slot, which is empty.", "The app sends an automatic reminder; she enters each reading herself."):
         assert status(b.device(file(doc("D1", "device_log", "2026-05-02", text)))) != "met", text

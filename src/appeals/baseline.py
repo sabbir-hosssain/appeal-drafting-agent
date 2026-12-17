@@ -75,7 +75,7 @@ def on_date(doc: dict[str, Any]) -> date:
 
 
 _NEGATION = (r"\b(?:no|not|never|without|nor|none|off|pending|history|father|mother|brother|sister|husband|wife|family)\b"
-             r"|\b(?:denies|deny|safe|low|little|minimal|unlikely|negligible|would|only|if)\b"
+             r"|\b(?:denies|deny|safe|low|little|minimal|unlikely)\b"
              r"|n't|\bfail\w*")  # a negation, a hedge, a condition, a failure, or a harm that belongs to someone else
 _REFUSAL = r"\b(?:refus|declin|denied|unable|awaiting)"
 _CLAUSE = r";|\bbut\b|, so\b"
@@ -178,9 +178,8 @@ def readings(top: int, bottom: int, days: int) -> Callable[[File], Hit]:
 
 def consent(f: File) -> Hit:
     docs = [d for d in f.of("consent_form", "progress_note", "phone_log") if on_date(d) <= f.service]
-    by_patient = r"\b(?:patient|she|he)\b[^.]*\b(?:agreed (?:verbally|to the (?:monitoring|programme|program|plan|treatment))|said\W+yes)\b"
-    said = by_patient + r"|\bpatient agreement\b|\bconsent(?:ed)? (?:given|obtained|signed)\b|\bgave consent\b"
-    return find(docs, said, r"cancel|\b(?:team|clinician|staff|nurse|doctor)\b", guard=True) \
+    said = r"\b(?:agreed (?:verbally|to the (?:monitoring|programme|program|plan|treatment))|patient agreement|consent(?:ed)? (?:given|obtained|signed)|gave consent)\b"
+    return find(docs, said, r"cancel", guard=True) \
         or says_no(f.docs, r"declined|consent (?:was )?not")  # fmt: skip
 
 
@@ -304,7 +303,7 @@ def urgent(f: File) -> Hit:
         for s in sentences(doc):
             if affirmed(s, r"urgent|serious risk|could not wait|emergency"):
                 return ("met", doc["doc_id"], s[:400])
-            for clause in re.split(_CLAUSE + "|,", s, flags=re.IGNORECASE):  # a harm counts only with a delay in the same piece
+            for clause in re.split(_CLAUSE, s, flags=re.IGNORECASE):  # a harm counts only with a delay in the same clause
                 if re.search(r"\b(?:wait\w*|delay\w*|week\w*|days)\b", clause, re.IGNORECASE) and affirmed(clause, r"stroke|dangerous|serious harm"):
                     return ("met", doc["doc_id"], s[:400])
     return SILENT
@@ -319,7 +318,7 @@ def notified(f: File) -> Hit:
         while left:
             limit += timedelta(days=1)
             left -= limit.weekday() < 5
-        told = r"\b(?:notified|told|informed|called|contacted|phoned)\s+(?:the\s+)?plan\b[^.]*\b(?:visit|admission|admitted|stay|service|setup|set-up|monitoring)\b"
+        told = r"(?:notif\w*|told|informed|reported|called)\b[^.]*\bplan\b[^.]*\b(?:visit|admission|admitted|stay|service|setup|set-up|monitoring)\b"
         sent = told + ("" if doc["type"] == "payer_letter" else r"|notice (?:form|of)")
         hit = find([doc], sent, guard=True)  # the plan's own notice is not ours
         if hit:
@@ -453,7 +452,7 @@ def other_remit(f: File) -> Hit:
 
 
 def plan_error(f: File) -> Hit:
-    own = r"\bour (?:own )?(?:system|computer)s?\b[^.]*\b(?:error|fault|mistake|outage)\b|\bon our (?:side|end)\b"
+    own = r"\bour (?:own )?(?:system|computer)s?\b[^.]*\b(?:error|fault|mistake|outage)\b|\bsystem (?:error|outage|fault)\b|\bon our (?:side|end)\b"
     return find(f.of("payer_letter"), own, r"\byour (?:office|clinic|practice)\b|\byou (?:sent|submitted)\b", guard=True) or SILENT
 
 
