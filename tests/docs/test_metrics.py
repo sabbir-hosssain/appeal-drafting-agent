@@ -79,3 +79,60 @@ def test_report_is_markdown_with_every_number() -> None:
 def test_story_link_is_read_from_part_of() -> None:
     assert metrics.story_of({"body": "text\nPart of #42\n"}) == 42
     assert metrics.story_of({"body": "no link"}) is None
+
+
+def with_prs(prs: list[dict[str, Any]], issues: list[dict[str, Any]]) -> dict[str, Any]:
+    return {"issues": issues, "prs": prs}
+
+
+def test_closed_unmerged_pr_ends_its_span_and_shows_closed() -> None:
+    issues = [issue(1, "2026-12-17T08:00:00Z", ["lane:docs"]), issue(2, "2026-12-17T08:00:00Z", ["lane:agent"])]
+    abandoned = {**pr(10, 1, "2026-12-17T09:00:00Z", None), "state": "CLOSED", "closed_at": "2026-12-17T09:30:00Z"}
+    redo = pr(11, 1, "2026-12-17T12:00:00Z", "2026-12-17T13:00:00Z")
+    other = pr(12, 2, "2026-12-17T20:00:00Z", "2026-12-17T21:00:00Z")
+    out = metrics.compute(with_prs([abandoned, redo, other], issues))
+    assert out["max_parallel_lanes"] == 1
+    assert "| closed |" in metrics.render(out)
+
+
+def test_unlinked_pr_is_not_a_lane() -> None:
+    issues = [issue(1, "2026-12-17T08:00:00Z", ["lane:docs"])]
+    prs = [pr(10, 1, "2026-12-17T09:00:00Z", "2026-12-17T10:00:00Z"),
+           {**pr(30, 1, "2026-12-17T09:00:00Z", "2026-12-17T10:00:00Z"), "body": "Records for wave 1"}]
+    assert metrics.compute(with_prs(prs, issues))["max_parallel_lanes"] == 1
+
+
+def test_back_to_back_prs_in_two_lanes_do_not_overlap() -> None:
+    issues = [issue(1, "2026-12-17T08:00:00Z", ["lane:docs"]), issue(2, "2026-12-17T08:00:00Z", ["lane:agent"])]
+    prs = [pr(10, 1, "2026-12-17T09:00:00Z", "2026-12-17T10:00:00Z"), pr(11, 2, "2026-12-17T10:00:00Z", "2026-12-17T11:00:00Z")]
+    assert metrics.compute(with_prs(prs, issues))["max_parallel_lanes"] == 1
+
+
+def test_two_prs_in_one_lane_count_as_one_lane() -> None:
+    issues = [issue(1, "2026-12-17T08:00:00Z", ["lane:docs"]), issue(2, "2026-12-17T08:00:00Z", ["lane:docs"])]
+    prs = [pr(10, 1, "2026-12-17T09:00:00Z", "2026-12-17T11:00:00Z"), pr(11, 2, "2026-12-17T09:30:00Z", "2026-12-17T10:30:00Z")]
+    assert metrics.compute(with_prs(prs, issues))["max_parallel_lanes"] == 1
+
+
+def test_found_in_without_finding_label_is_not_a_finding() -> None:
+    snap = snapshot()
+    snap["issues"] = [issue(1, "2026-12-17T08:00:00Z", ["lane:docs"]), issue(9, "2026-12-17T12:00:00Z", ["chore"], "Found in #10")]
+    assert metrics.compute(snap)["findings_after_merge"] == 0
+
+
+def test_verdict_line_must_match_exactly_to_count_as_a_round() -> None:
+    bad = [f"VERDICT: CHANGES_REQUESTED {SHA}0", f"VERDICT: CHANGES_REQUESTED {SHA}ZZZ", f"note\nVERDICT: CHANGES_REQUESTED {SHA}"]
+    snap = with_prs([pr(10, 1, "2026-12-17T09:00:00Z", "2026-12-17T10:00:00Z", bad)], [issue(1, "2026-12-17T08:00:00Z", ["lane:docs"])])
+    assert metrics.compute(snap)["stories"][0]["review_rounds"] == 0
+
+
+def test_fetch_maps_gh_json_fields(monkeypatch: Any) -> None:
+    def fake(*args: str) -> Any:
+        if args[0] == "issue":
+            return [{"number": 1, "createdAt": "2026-12-17T08:00:00Z", "labels": [{"name": "lane:docs"}], "body": ""}]
+        return [{"number": 10, "body": "Part of #1", "createdAt": "2026-12-17T09:00:00Z", "mergedAt": None, "state": "CLOSED",
+                 "closedAt": "2026-12-17T09:30:00Z", "comments": [{"body": "hi", "createdAt": "2026-12-17T09:10:00Z"}]}]
+
+    monkeypatch.setattr(metrics, "gh", fake)
+    out = metrics.compute(metrics.fetch())
+    assert out["stories"][0]["state"] == "closed" and out["max_parallel_lanes"] == 1

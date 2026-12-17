@@ -21,7 +21,7 @@ from typing import Any
 
 PART_OF = re.compile(r"^Part of #(\d+)", re.M)
 FOUND_IN = re.compile(r"Found in #(\d+)")
-CHANGES = re.compile(r"\AVERDICT: CHANGES_REQUESTED [0-9a-f]{40}")
+CHANGES = re.compile(r"\AVERDICT: CHANGES_REQUESTED [0-9a-f]{40}\s*$", re.M)  # same line shape as merge_pr.py
 
 
 def when(stamp: str) -> datetime:
@@ -71,8 +71,12 @@ def compute(snap: dict[str, Any], now: datetime | None = None) -> dict[str, Any]
         lane = lane_of(issues.get(story))
         rounds = sum(1 for c in pull.get("comments", []) if CHANGES.search(c["body"]))
         hours = round((merged - started).total_seconds() / 3600, 2) if merged else None
-        stories.append({"story": story, "pr": pull["number"], "lane": lane, "review_rounds": rounds, "hours_to_merge": hours})
-        spans.append((opened, merged or now, lane))
+        closed = pull.get("closed_at") if pull.get("state", "").upper() == "CLOSED" and not merged else None
+        state = "merged" if merged else "closed" if closed else "open"
+        stories.append({"story": story, "pr": pull["number"], "lane": lane, "review_rounds": rounds, "hours_to_merge": hours,
+                        "state": state})
+        if story is not None:  # a PR with no `Part of #N` is not a lane
+            spans.append((opened, merged or (when(closed) if closed else now), lane))
     stops = sum(1 for i in issues.values() if "blocked:architect" in labels(i))
     late = 0
     for i in issues.values():
@@ -86,7 +90,7 @@ def compute(snap: dict[str, Any], now: datetime | None = None) -> dict[str, Any]
 def render(out: dict[str, Any]) -> str:
     rows = ["| Story | PR | Lane | Hours to merge | Review rounds |", "|---|---|---|---|---|"]
     for s in out["stories"]:
-        hours = "open" if s["hours_to_merge"] is None else s["hours_to_merge"]
+        hours = s["state"] if s["hours_to_merge"] is None else s["hours_to_merge"]
         rows.append(f"| {s['story']} | {s['pr']} | {s['lane']} | {hours} | {s['review_rounds']} |")
     rows += ["", f"- Most lanes in parallel: {out['max_parallel_lanes']}", f"- Stops for the architect: {out['stops']}",
              f"- Findings after merge: {out['findings_after_merge']}"]
@@ -102,10 +106,10 @@ def gh(*args: str) -> Any:
 
 def fetch() -> dict[str, Any]:
     issues = gh("issue", "list", "--state", "all", "--limit", "1000", "--json", "number,createdAt,labels,body")
-    prs = gh("pr", "list", "--state", "all", "--limit", "1000", "--json", "number,body,createdAt,mergedAt,comments")
+    prs = gh("pr", "list", "--state", "all", "--limit", "1000", "--json", "number,body,createdAt,mergedAt,state,closedAt,comments")
     return {
         "issues": [{**i, "created_at": i["createdAt"]} for i in issues],
-        "prs": [{**p, "created_at": p["createdAt"], "merged_at": p["mergedAt"],
+        "prs": [{**p, "created_at": p["createdAt"], "merged_at": p["mergedAt"], "closed_at": p["closedAt"],
                  "comments": [{"body": c["body"], "created_at": c["createdAt"]} for c in p["comments"]]} for p in prs],
     }
 
