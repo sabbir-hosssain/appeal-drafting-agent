@@ -228,7 +228,12 @@ def test_dispatch_line_with_extra_text_still_starts_the_clock() -> None:
         assert run(snap)["stories"][0]["hours_to_merge"] == 1.0
 
 
-def test_only_builder_dispatch_comments_start_the_clock() -> None:
+def test_redteam_dispatch_line_starts_the_clock() -> None:
+    snap = with_prs([pr(10, 1, "2026-12-17T09:30:00Z", "2026-12-17T10:00:00Z")], dispatch_story("DISPATCH redteam lane:redteam round=1 at 2026-12-17T09:00:00Z"))
+    assert run(snap)["stories"][0]["hours_to_merge"] == 1.0
+
+
+def test_only_lane_dispatch_comments_start_the_clock() -> None:
     early = {"body": "DISPATCH reviewer PR #10 at 2026-12-17T08:10:00Z", "created_at": "2026-12-17T08:10:00Z"}
     chatter = {"body": "DISPATCH of the plan is next", "created_at": "2026-12-17T08:20:00Z"}
     story = dispatch_story("DISPATCH builder lane:docs round=1 at 2026-12-17T09:00:00Z")
