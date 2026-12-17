@@ -19,7 +19,7 @@ from appeals import baseline
 from appeals.decide import decide
 from appeals.grounding import check
 from appeals.letter import NoLetter, render
-from appeals.schema import AppealProposal, Decision
+from appeals.schema import AppealProposal, Decision, Label
 from appeals.score import load_label
 from appeals.tools import CASES, Case, load_case
 from sandbox.schema import ToolCallRecord
@@ -87,7 +87,7 @@ def _dl(rows: Sequence[tuple[str, str]]) -> str:
     return "<dl>" + "".join(f"<dt>{escape(k)}</dt><dd>{escape(v)}</dd>" for k, v in rows) + "</dl>"
 
 
-def _denial(case: Case, denial: dict[str, object]) -> str:
+def _denial(denial: dict[str, object]) -> str:
     rows = [(k.replace("_", " "), str(v)) for k, v in denial.items()]
     return f'<section id="denial"><h2>Denial</h2>{_dl(rows)}</section>'
 
@@ -151,7 +151,7 @@ def _outcome(decision: Decision, expected: str, grounded: bool) -> str:
             f"{_dl(rows)}</section>")  # fmt: skip
 
 
-def _letter(case: Case, proposal: AppealProposal, calls: Sequence[ToolCallRecord], decision: Decision) -> str:
+def _letter(case: Case, proposal: AppealProposal, calls: Sequence[ToolCallRecord]) -> str:
     try:
         body = f"<pre>{escape(render(case, proposal, calls))}</pre>"
     except NoLetter as exc:
@@ -159,8 +159,7 @@ def _letter(case: Case, proposal: AppealProposal, calls: Sequence[ToolCallRecord
     return f'<section id="letter"><h2>Letter</h2>{body}</section>'
 
 
-def _label(case: Case, case_id: str) -> str:
-    label = load_label(case_id)
+def _label(label: Label) -> str:
     rows = "".join(f"<tr><td>{escape(k)}</td><td>{_tag(v)}</td><td>{escape(', '.join(label.evidence.get(k, ())))}</td></tr>"
                    for k, v in label.criteria.items())
     extra = [("Expected outcome", label.expected_outcome), ("Policy", label.policy_id), ("Trap", label.trap or "none"),
@@ -186,9 +185,9 @@ def case_page(case_id: str, root: Path = CASES) -> tuple[str, dict[str, str]]:
     denial = calls[0].output
     body = (
         f'<nav><a href="index.html">All cases</a></nav><h1>{escape(case_id)}: {escape(case.policy.title)}</h1>'
-        + _denial(case, denial) + _policy(case) + _documents(case, proposal)
+        + _denial(denial) + _policy(case) + _documents(case, proposal)
         + _findings(case, proposal, dict(label.criteria)) + _outcome(decision, label.expected_outcome, grounded)
-        + _letter(case, proposal, calls, decision) + _label(case, case_id) + _baseline_note(case_id, calls)
+        + _letter(case, proposal, calls) + _label(label) + _baseline_note(case_id, calls)
     )  # fmt: skip
     facts = {"case_id": case_id, "policy": case.policy.policy_id, "baseline": decision.outcome,
              "expected": label.expected_outcome}  # fmt: skip

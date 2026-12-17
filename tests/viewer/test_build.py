@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 from pathlib import Path
 
 import pytest
@@ -101,3 +102,80 @@ def test_label_is_shown_and_unknown_case_is_refused(site: Path, tmp_path: Path) 
     assert "Expected outcome" in (site / f"{SAMPLE[0]}.html").read_text()
     with pytest.raises(ValueError):
         build(tmp_path, cases=["S-999"])
+
+
+@pytest.fixture(scope="module")
+def full_site(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    out = tmp_path_factory.mktemp("full")
+    build(out)
+    return out
+
+
+def test_letter_exactly_when_baseline_drafts_and_is_grounded(full_site: Path) -> None:
+    with_letter, without = [], []
+    for case_id in CASE_IDS:
+        text = (full_site / f"{case_id}.html").read_text()
+        letter = re.search(r'id="letter".*?</section>', text, re.S)
+        outcome = re.search(r'id="outcome".*?</section>', text, re.S)
+        assert letter and outcome
+        drafts = 'class="tag draft">draft' in outcome.group(0)
+        grounded = "Quotes grounded</dt><dd>yes" in outcome.group(0)
+        if drafts and grounded:
+            assert "DRAFT for a specialist" in letter.group(0)
+            with_letter.append(case_id)
+        else:
+            assert "DRAFT for a specialist" not in letter.group(0)
+            assert "No letter." in letter.group(0)
+            without.append(case_id)
+    assert with_letter and without
+
+
+def test_no_patient_names_in_any_dev_page(full_site: Path) -> None:
+    blob = "".join(p.read_text() for p in full_site.glob("*.html"))
+    for case_id in CASE_IDS:
+        claim = json.loads((CASES / case_id / "claim.json").read_text())
+        for name in (claim["patient"]["name"], claim["rendering_provider"]["name"]):
+            assert name not in blob
+
+
+def _fixture_root(tmp_path: Path, split: str = "dev", markup: bool = False) -> Path:
+    root = tmp_path / "cases"
+    shutil.copytree(CASES / "S-102", root / "S-102")
+    label_file = root / "S-102" / "label.json"
+    label = json.loads(label_file.read_text())
+    label["split"] = split
+    if markup:
+        label["rationale"] = "<script>alert(1)</script> & <img src=x onerror=alert(2)>"
+        label["trap"] = "<b onclick=alert(3)>trap</b>"
+        docs_file = root / "S-102" / "documents.json"
+        docs = json.loads(docs_file.read_text())
+        for doc in docs:
+            doc["text"] = "<script>alert(4)</script> & " + doc["text"].replace(". ", ". <img src=x onerror=alert(5)> & ")
+            doc["text"] += " <b onclick=alert(6)>end</b>"
+        docs.append({**docs[0], "doc_id": "D9", "text": "<script>alert(7)</script> unquoted & <i onmouseover=x>"})
+        docs_file.write_text(json.dumps(docs))
+    label_file.write_text(json.dumps(label))
+    return root
+
+
+def test_markup_in_documents_quotes_and_labels_is_escaped(tmp_path: Path) -> None:
+    root = _fixture_root(tmp_path, markup=True)
+    out = tmp_path / "out"
+    build(out, root=root)
+    text = (out / "S-102.html").read_text()
+    assert "<mark>" in text
+    for raw in ("<script", "<img", "<b ", "<i ", "onerror=alert(2)>", "onclick=alert(3)>"):
+        assert raw not in text
+    assert "&lt;script&gt;alert(1)" in text
+    assert "&lt;script&gt;alert(7)" in text
+    assert "&lt;img src=x onerror=alert(5)&gt;" in text
+    assert "&lt;b onclick=alert(6)&gt;end" in text
+
+
+def test_a_case_that_is_not_dev_is_refused(tmp_path: Path) -> None:
+    root = _fixture_root(tmp_path, split="test")
+    with pytest.raises(ValueError, match="not a dev case"):
+        build(tmp_path / "out", root=root)
+    with pytest.raises(ValueError, match="not a dev case"):
+        build(tmp_path / "out", cases=["S-102"], root=root)
+    assert not (tmp_path / "out" / "S-102.html").exists()
