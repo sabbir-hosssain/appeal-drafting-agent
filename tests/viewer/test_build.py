@@ -152,6 +152,7 @@ def _fixture_root(tmp_path: Path, split: str = "dev", markup: bool = False) -> P
         for doc in docs:
             doc["text"] = "<script>alert(4)</script> & " + doc["text"].replace(". ", ". <img src=x onerror=alert(5)> & ")
             doc["text"] += " <b onclick=alert(6)>end</b>"
+        docs[0]["author"] = "<img src=x onerror=alert(8)>"
         docs.append({**docs[0], "doc_id": "D9", "text": "<script>alert(7)</script> unquoted & <i onmouseover=x>"})
         docs_file.write_text(json.dumps(docs))
     label_file.write_text(json.dumps(label))
@@ -170,6 +171,25 @@ def test_markup_in_documents_quotes_and_labels_is_escaped(tmp_path: Path) -> Non
     assert "&lt;script&gt;alert(7)" in text
     assert "&lt;img src=x onerror=alert(5)&gt;" in text
     assert "&lt;b onclick=alert(6)&gt;end" in text
+    assert "&lt;img src=x onerror=alert(8)&gt;" in text
+    assert "<img src=x onerror=alert(8)>" not in text
+
+
+def test_misfiled_document_is_flagged(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    build(out, cases=["S-115"])
+    text = (out / "S-115.html").read_text()
+    assert text.count("another patient</span>") == 1
+    build(out, cases=["S-101"])
+    assert "another patient</span>" not in (out / "S-101.html").read_text()
+
+
+def test_every_page_has_no_script_or_outside_address(full_site: Path) -> None:
+    for page in full_site.glob("*.html"):
+        text = page.read_text().lower()
+        assert "<script" not in text
+        assert not re.search(r"https?:|//\w|\bsrc=|@import|url\(", text)
+        assert not re.search(r"\son[a-z]+=", text)
 
 
 def test_a_case_that_is_not_dev_is_refused(tmp_path: Path) -> None:
