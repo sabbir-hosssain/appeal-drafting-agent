@@ -30,6 +30,10 @@ def has(node: ast.AST, text: str) -> bool:
     return any(text in ast.unparse(d) for d in getattr(node, "decorator_list", []))
 
 
+def is_fixture(node: ast.AST) -> bool:
+    return any(ast.unparse(d).split("(")[0] in ("fixture", "pytest.fixture") for d in getattr(node, "decorator_list", []))
+
+
 def marked(body: list[ast.stmt]) -> bool:
     """A `pytestmark = pytest.mark.oracle` in a file or a class."""
     return any(isinstance(n, ast.Assign) and "pytestmark" in ast.unparse(n.targets[0]) and "mark.oracle" in ast.unparse(n.value) for n in body)
@@ -45,7 +49,7 @@ def tests_in(path: str, source: str) -> dict[str, bool]:
             continue  # a helper; pytest doesn't collect it
         group = node.body if in_class else [node]
         for item in group:
-            if isinstance(item, ast.FunctionDef | ast.AsyncFunctionDef) and item.name.startswith("test") and not has(item, "fixture"):
+            if isinstance(item, ast.FunctionDef | ast.AsyncFunctionDef) and item.name.startswith("test") and not is_fixture(item):
                 parts = [path, *([node.name] if in_class else []), item.name]
                 found["::".join(parts)] = whole or has(node, "mark.oracle") or has(item, "mark.oracle") or in_class and marked(node.body)
     return found

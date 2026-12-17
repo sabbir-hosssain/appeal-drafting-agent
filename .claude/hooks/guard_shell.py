@@ -267,7 +267,7 @@ class Guard:
     def __init__(self, patterns: list[str], root: str, cwd: str) -> None:
         self.patterns = [p.lower() for p in patterns]
         self.root, self.cwd, self.last = os.path.realpath(root), cwd, cwd
-        self.branch: str | None = None  # set by a checkout or switch earlier in the line
+        self.branch: dict[str, str] = {}  # by folder: set by a checkout or switch earlier in the line
         self.made: set[str] = set()  # patches written by git earlier in the line
         self.before: list[str] = []  # the command before this one
 
@@ -337,7 +337,8 @@ class Guard:
         """Files arriving at the last path: `whole` when folders are copied with what they hold."""
         if not plain or GAP in plain[-1]:
             return None
-        landing = [os.path.join(plain[-1], s.split("/")[-1]) for s in plain[:-1] if not s.endswith("/")]
+        sources = [g for s in plain[:-1] for g in (glob.glob(os.path.join(self.cwd, s)) if "*" in s and GAP not in s else [s])]
+        landing = [os.path.join(plain[-1], s.split("/")[-1]) for s in sources if not s.endswith("/")]
         folder = [plain[-1]] if whole and any(s.endswith(("/", "/.")) for s in plain[:-1]) else []
         return self.write([plain[-1]], holding=False) or self.write(landing, holding=whole) or self.write(folder)
 
@@ -538,7 +539,14 @@ class Guard:
         """Paths that Python code writes, where the path is in the code: directly or through one variable."""
         code = re.sub(r"['\"]\s*\)\s*/\s*(['\"])([^'\"]*)['\"]", r"/\2\1)", code)  # Path('a') / 'b'
         text = r"(?:(?:pathlib\.)?Path\(\s*)?['\"]([^'\"\n]*)['\"]\)?"
-        names = {m[1]: m[2] for m in re.finditer(rf"\b(\w+)\s*=\s*{text}\s*(?:[;\n]|$)", code)}
+        names: dict[str, list[str]] = {}
+        for m in re.finditer(rf"\b(\w+)\s*(?::\s*[\w.]+\s*)?=\s*{text}\s*(?=[;\n#]|$)", code):
+            names.setdefault(m[1], []).append(m[2])
+        for m in re.finditer(r"\bfor\s+(\w+)\s+in\s*[\[(]([^\])]*)[\])]", code):
+            names.setdefault(m[1], []).extend(re.findall(r"['\"]([^'\"]*)['\"]", m[2]))
+        for m in re.finditer(r"\b(\w+)\s*=\s*(?:(?:pathlib\.)?Path\(\s*)?(\w+)\)?((?:\s*/\s*['\"][^'\"]*['\"])*)\s*(?=[;\n#]|$)", code):
+            tail = re.findall(r"['\"]([^'\"]*)['\"]", m[3])
+            names.setdefault(m[1], []).extend(os.path.join(v, *tail) for v in list(names.get(m[2], [])))
         place = rf"(?:{text}|\b(\w+))"
         found = [m for how in (rf"open\(\s*{place}\s*,\s*(?:mode\s*=\s*)?['\"][^'\"]*[wax+]",
                                rf"{place}\)*\.(?:write_text|write_bytes|unlink|rename|touch)\(",
@@ -546,7 +554,7 @@ class Guard:
                                rf"(?:os\.(?:remove|unlink|rename|replace)|shutil\.(?:move|rmtree))\(\s*{place}",
                                rf"(?:os\.(?:rename|replace)|shutil\.(?:move|copy\w*))\([^,\n]*,\s*{place}")
                  for m in re.finditer(how, code)]  # fmt: skip
-        return [p for m in found if (p := m[1] if m[1] is not None else names.get(m[2] or "", ""))]
+        return [p for m in found for p in ([m[1]] if m[1] is not None else names.get(m[2] or "", [])) if p]
 
     def files(self, name: str, args: list[str], depth: int, names: dict[str, str]) -> str | None:
         plain = [a for a in args if not a.startswith("-")]
@@ -614,7 +622,7 @@ class Guard:
             return PLAIN
         how = next((v.upper() for k, v in options if k in ("-X", "--method")), "")
         labels = [v for k, v in options if k == "--add-label" or k in ("--label", "-l") and verb not in ("list", "status")
-                  or how != "GET" and k in ("-f", "-F", "--field", "--raw-field") and re.match(r"(?:labels?(?:\[\])?|name)=", v)]
+                  or how != "GET" and k in ("-f", "-F", "--field", "--raw-field") and re.match(r"labels?(?:\[\])?=" if "/labels" not in verb else r"(?:labels?(?:\[\])?|name)=", v)]
         if any("architect-approved" in v.lower() for v in labels):
             return LABEL
         if any(GAP in v for v in labels):
@@ -704,9 +712,9 @@ class Guard:
 
     def current(self) -> str | None:
         """The branch a push from here would send."""
-        if self.branch:
-            return self.branch
-        for folder in (Path(self.cwd), *Path(self.cwd).parents):
+        for folder in (Path(os.path.realpath(self.cwd)), *Path(os.path.realpath(self.cwd)).parents):
+            if str(folder) in self.branch:
+                return self.branch[str(folder)]
             at = folder / ".git"
             try:
                 if at.is_file():
@@ -742,15 +750,17 @@ class Guard:
             if any(GAP in a for a in rest):
                 return PLAIN
             here = self.current()
-            if here == "main" and (len(plain) < 2 or {"HEAD", BRANCH} & set(plain[1:])):
+            if here == "main" and (len(plain) < 2 or {"HEAD", "@", BRANCH, "HEAD:HEAD"} & set(plain[1:])):
                 return MAIN
             for ref in plain[1:]:
                 to = re.sub(r"^refs/heads/", "", ref.split(":")[-1])
                 if ref.startswith(("+", ":")) or "*" in ref or to.lower() == "main":
                     return MAIN
             return None
-        if sub in ("checkout", "switch") and "--" not in rest and len(plain) == 1:
-            self.branch = plain[0]
+        if sub in ("checkout", "switch") and "--" not in rest:
+            new = next((rest[i + 1] for i, a in enumerate(rest[:-1]) if a in ("-b", "-B", "-c", "-C", "--create", "--orphan")), None)
+            if new or len(plain) == 1:
+                self.branch[os.path.realpath(self.cwd)] = new or plain[0]
         if sub == "symbolic-ref" and len(plain) < 2:
             return None
         if sub in ("commit", "merge", "rebase", "am", "cherry-pick", "revert", "pull"):

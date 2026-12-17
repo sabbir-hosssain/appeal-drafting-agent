@@ -81,6 +81,16 @@ def test_a_plain_push_is_judged_by_the_branch_it_sends(tmp_path: Path) -> None:
             assert bool(verdicts([command, str(repo)])[0]) is blocked, (name, command)
 
 
+def test_a_branch_made_earlier_in_the_line_is_the_one_pushed(tmp_path: Path) -> None:
+    repo, lane = tmp_path / "repo", tmp_path / "lane"
+    subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], check=True)
+    subprocess.run(["git", "init", "-q", "-b", "s1-x", str(lane)], check=True)
+    for command in ("git checkout -b records-2 origin/main && git commit -m x && git push -u origin HEAD", "git switch -c s2-y origin/main && git push",
+                    f"git checkout main && git pull && cd {lane} && git push", f"git checkout main; git -C {lane} push -u origin HEAD"):  # fmt: skip
+        assert verdicts([command, str(repo)]) == [None], command
+    assert verdicts([f"cd {lane} && git checkout main && git push", str(repo)])[0]
+
+
 def test_the_message_says_whether_to_rephrase_or_stop() -> None:
     def said(command: str) -> str:
         return subprocess.run([PYTHON, ROOT / ".claude" / "hooks" / "guard_shell.py"], input=json.dumps({"tool_input": {"command": command}}),

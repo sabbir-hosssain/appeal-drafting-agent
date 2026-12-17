@@ -56,6 +56,8 @@ def test_a_test_that_stops_running_is_named(files: dict[str, str], tmp_path: Pat
 def test_helpers_that_only_look_like_tests_are_not_counted(tmp_path: Path) -> None:
     base = "import pytest\n@pytest.fixture\ndef test_data(): return 1\nclass TestHelper:\n    def __init__(self, x): pass\n    def test_it(self): pass\n"
     assert census.tests_in("tests/test_h.py", base) == {}
+    marked = "@pytest.mark.usefixtures('db')\ndef test_a(): pass\n@pytest.mark.parametrize('fixture', [1])\ndef test_b(fixture): pass\n"
+    assert set(census.tests_in("tests/test_m.py", marked)) == {"tests/test_m.py::test_a", "tests/test_m.py::test_b"}
     assert census.tests_in("tests/test_c.py", "class TestO:\n    pytestmark = pytest.mark.oracle\n    def test_o(self): pass\n") == {"tests/test_c.py::TestO::test_o": True}
 
 

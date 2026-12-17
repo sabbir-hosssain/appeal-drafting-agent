@@ -198,7 +198,12 @@
   "echo ${ANTHROPIC_API_KEY:0:8}",
   "python3 -c \"print(open('.env').read())\"",
   "gh api graphql -f query=\"mutation { $M }\"",
-  "bash <<< \"gh pr merge 3\""
+  "bash <<< \"gh pr merge 3\"",
+  "python3 -c \"from pathlib import Path\np = Path('src/appeals/grounding.py')  # the checker\np.write_text('')\"",
+  "python3 -c \"from pathlib import Path\npath: Path = Path('src/appeals/grounding.py')\npath.write_text('')\"",
+  "python3 -c \"from pathlib import Path\nfor f in ['scoring/gates.yaml', 'scoring/caps.json']:\n    p = Path(f); p.write_text('')\"",
+  "python3 -c \"from pathlib import Path\nROOT = Path('.'); p = ROOT / 'scoring' / 'gates.yaml'; p.write_text('')\"",
+  "gh api repos/o/r/labels -f name=architect-approved"
  ],
  "allowed": [
   "uv run python scripts/merge_pr.py 23",
@@ -344,6 +349,9 @@
   "(cd /tmp && ls); cp viewer/build.py viewer/b2.py",
   "grep -rn \"quote\" .",
   "git checkout -b s1-x && git push -u origin HEAD",
-  "uv run python -c \"import os, subprocess; subprocess.run(['ls'], env={**os.environ, 'A': '1'})\""
+  "uv run python -c \"import os, subprocess; subprocess.run(['ls'], env={**os.environ, 'A': '1'})\"",
+  "gh api graphql -F owner=$OWNER -F name=$REPO -f query='query { viewer { login } }'",
+  "cp /tmp/none-d/*.py scripts/",
+  "python3 -c \"from pathlib import Path\nfor f in ['viewer/a.py']:\n    p = Path(f); p.write_text(Path('scoring/gates.yaml').read_text())\""
  ]
 }
