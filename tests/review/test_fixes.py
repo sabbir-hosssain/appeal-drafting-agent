@@ -144,7 +144,8 @@ def test_swapping_two_facts_is_gated(tmp_path: Path, a: str, b: str):
 def test_swap_shows_old_and_new_values():
     (diff,) = changed_facts(REAL, _swap(REAL, "2026-07-20", "2026-08-17"))
     assert diff.removed != diff.added
-    assert set(diff.removed) == set(diff.added) == {"2026-07-20", "2026-08-17"}
+    assert diff.removed == ["Date: 2026-07-20", "Appeal due by: 2026-08-17"]
+    assert diff.added == ["Date: 2026-08-17", "Appeal due by: 2026-07-20"]
 
 
 @pytest.mark.parametrize(("old", "new"), [("110.00", "one hundred ten dollars"), ("TH-0105", "th-0106")])
