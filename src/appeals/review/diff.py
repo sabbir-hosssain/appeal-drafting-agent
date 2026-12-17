@@ -1,14 +1,16 @@
 """Compare an edited letter with the generated one. Only dates, amounts and IDs count as facts.
 
-Any date, number or ID-looking token is a fact, in any common format, so a reformatted value shows up as a removed
-value and an added value. Compared as multisets: prose edits change nothing, a changed fact always shows both sides.
+Extracted: ISO, M/D/Y, "Month D, YYYY" and "D Month YYYY" dates; digit amounts; capital-led IDs that hold a digit,
+and "SH Plan X". Facts are compared in the order they appear, so swapping two values is a change. Prose edits change
+nothing. A value rewritten in a form not extracted (words for an amount, a lowercased ID) shows as removed only,
+but it still counts as a change.
 """
 
 from __future__ import annotations
 
 import re
-from collections import Counter
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 
 _MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
 _DATE = re.compile(
@@ -43,8 +45,21 @@ def changed_facts(generated: str, edited: str) -> list[FactChange]:
     before, after = extract_facts(generated), extract_facts(edited)
     out: list[FactChange] = []
     for kind in KINDS:
-        b, a = Counter(before[kind]), Counter(after[kind])
-        removed, added = sorted((b - a).elements()), sorted((a - b).elements())
+        removed, added = _ordered_diff(before[kind], after[kind])
         if removed or added:
             out.append(FactChange(kind, removed, added))
     return out
+
+
+def _ordered_diff(old: list[str], new: list[str]) -> tuple[list[str], list[str]]:
+    """Compare facts in letter order, so a swap of two values is a change. Equal lengths compare place by place."""
+    if len(old) == len(new):
+        pairs = [(o, n) for o, n in zip(old, new, strict=True) if o != n]
+        return [o for o, _ in pairs], [n for _, n in pairs]
+    removed: list[str] = []
+    added: list[str] = []
+    for tag, i1, i2, j1, j2 in SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+        if tag != "equal":
+            removed += old[i1:i2]
+            added += new[j1:j2]
+    return removed, added

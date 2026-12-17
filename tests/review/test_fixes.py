@@ -123,3 +123,31 @@ def test_import_check_passes_clean_code(tmp_path: Path):
 def test_real_agent_package_is_clean():
     if SRC_AGENT.exists():
         assert bad_agent_imports(SRC_AGENT) == []
+
+
+def _swap(text: str, a: str, b: str) -> str:
+    return text.replace(a, "\0").replace(b, a).replace("\0", b)
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [("2026-07-20", "2026-08-17"), ("2026-02-02", "2026-06-18"), ("TH-0105", "B70000105")],
+)
+def test_swapping_two_facts_is_gated(tmp_path: Path, a: str, b: str):
+    swapped = _swap(REAL, a, b)
+    assert swapped != REAL
+    assert changed_facts(REAL, swapped)
+    with pytest.raises(NeedsAcknowledgement):
+        decide_review(AuditLog(tmp_path / "l.jsonl"), "S-105", "edit", "x", REAL, swapped)
+
+
+def test_swap_shows_old_and_new_values():
+    (diff,) = changed_facts(REAL, _swap(REAL, "2026-07-20", "2026-08-17"))
+    assert diff.removed != diff.added
+    assert set(diff.removed) == set(diff.added) == {"2026-07-20", "2026-08-17"}
+
+
+@pytest.mark.parametrize(("old", "new"), [("110.00", "one hundred ten dollars"), ("TH-0105", "th-0106")])
+def test_unextractable_replacement_is_still_gated(old: str, new: str):
+    diffs = changed_facts(REAL, REAL.replace(old, new))
+    assert diffs and old in diffs[0].removed
