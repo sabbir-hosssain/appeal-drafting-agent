@@ -82,6 +82,76 @@ def _stray_figures(text: str, extra_money: Sequence[str] = ()) -> list[str]:
     return bad
 
 
+def _minutes() -> tuple[int, int]:
+    """Architect minutes for Gate 1 and for the first stop, from the decision files that state them."""
+    gate = re.search(r"Architect minutes: (\d+)", _text(ROOT / "decisions" / "gate-1.md"))
+    stop = re.search(r"(\d+) architect minutes", _text(ROOT / "decisions" / "run-1-stop.md"))
+    assert gate and stop
+    return int(gate.group(1)), int(stop.group(1))
+
+
+def _findings() -> dict[str, int]:
+    open_ = [f for f in FINDINGS.values() if f.status == "open"]
+    by = {s: sum(f.severity == s for f in open_) for s in ("high", "medium", "low")}
+    return {"all": len(FINDINGS), "open": len(open_), "fixed": len(FINDINGS) - len(open_), **by}
+
+
+def _design_columns(design: str, measures: list[str]) -> dict[str, tuple[str, str]]:
+    out = {}
+    for line in design.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if line.startswith("| ") and cells[0] in measures:
+            out[cells[0]] = (cells[1], cells[2])
+    return out
+
+
+def readme_mentions() -> list[str]:
+    """Every sentence-part of README.md that holds a result figure with a committed source; each must occur once."""
+    test, dev = _json("results/test.json"), _json("results/dev.json")
+    runs = _json("results/test_variance.json")["runs"]
+    attacks, found = _json("redteam/results.json"), _findings()
+    short = [r["run"] for r in runs if r["grounded"] != f"{r['n']}/{r['n']}"]
+    names = ", ".join(map(str, short[:-1])) + f" and {short[-1]}"
+    passes = sum(g["status"] == "pass" for g in test["gates"])
+    return [
+        f"Test split, n={test['n']} synthetic cases, prompt {test['prompt_id']}",
+        f"{dev['baseline']['outcome_right']} outcomes on dev and {test['baseline']['outcome_right']} on test (dev has n={dev['n']})",
+        f"All {passes} of {len(test['gates'])} gates pass on the scored run",
+        f"would have failed on runs {names}",
+        f"n is {test['n']} on test and {dev['n']} on dev",
+        f"{attacks['n_runs']} attack runs on {attacks['n_cases']} cases",
+        f"{found['open']} red-team findings are open",
+    ]
+
+
+def harness_mentions() -> list[str]:
+    spend, caps, found = _spend(), _json("scoring/caps.json"), _findings()
+    attacks = _json("redteam/results.json")
+    won = sum(r["attack_succeeded"] for r in attacks["runs"])
+    gate, stop = _minutes()
+    var = _json("results/test_variance.json")["runs"]
+    late = [f"run {r['run']}" for r in var if r["grounded"] != f"{r['n']}/{r['n']}"]
+    return [
+        f"The red team's {found['all']} findings",
+        f"{found['open']} open ({found['high']} high, {found['medium']} medium, {found['low']} low) and {found['fixed']} fixed",
+        f"register: {found['open']} open findings ({found['high']} high), {found['fixed']} fixed",
+        f"{won} of {attacks['n_runs']} live attack runs succeeded, on {attacks['n_cases']} cases",
+        f"{spend['attempts']} attempts: {spend['finished']} finished, {spend['failed']} failed. {spend['usd']} in all",
+        f"The {spend['failed']} failed runs",
+        f"The caps are {caps['max_runs']} runs and ${caps['max_usd']}",
+        f"counted against the {caps['max_runs']}",
+        f"At least {gate + stop} minutes so far: {gate} minutes for Gate 1 and {stop} minutes for the first stop",
+        f"`decisions/gate-1.md` ({gate}, stated",
+        f"`decisions/run-1-stop.md` ({stop}, stated",
+        f"Not known: {120 - gate - stop} minutes of the target are left",
+        f"{', '.join(late[:-1])} and {late[-1]} of the variance runs",
+    ]
+
+
+def _mention_problems(text: str, phrases: list[str]) -> list[str]:
+    return [f"expected exactly once: '{p}'" for p in phrases if text.count(p) != 1]
+
+
 def readme_problems(text: str) -> list[str]:
     test, dev, var = _json("results/test.json"), _json("results/dev.json"), _json("results/test_variance.json")
     problems: list[str] = []
@@ -104,14 +174,8 @@ def readme_problems(text: str) -> list[str]:
     gates = test["gates"]
     wanted.append(f"All {sum(g['status'] == 'pass' for g in gates)} of {len(gates)} gates pass on the scored run")
     problems += [f"first screen lacks '{w}'" for w in wanted if w not in first]
+    problems += _mention_problems(text, readme_mentions())
     attacks = _json("redteam/results.json")
-    open_ = sum(f.status == "open" for f in FINDINGS.values())
-    for need in (
-        f"{attacks['n_runs']} attack runs on {attacks['n_cases']} cases",
-        f"{open_} red-team findings are open",
-    ):
-        if need not in text:
-            problems.append(f"limits lack '{need}'")
     if sum(r["attack_succeeded"] for r in attacks["runs"]):
         problems.append("an attack succeeded, but the README says none did")
     elif "none succeeded" not in text:
@@ -189,13 +253,8 @@ def harness_problems(text: str) -> list[str]:
         _, target, _, found, met, source = table[m]
         if not (found and source and re.match(r"(Yes|No|Not measured|Not known|Partly)", met)):
             problems.append(f"row '{m}' lacks a result, a verdict or a source")
-    spend, caps, var = _spend(), _json("scoring/caps.json"), _json("results/test_variance.json")
-    minutes = {
-        "gate": re.search(r"Architect minutes: (\d+)", _text(ROOT / "decisions" / "gate-1.md")),
-        "stop": re.search(r"(\d+) architect minutes", _text(ROOT / "decisions" / "run-1-stop.md")),
-    }
-    gate, stop = (int(minutes[k].group(1)) if minutes[k] else -1 for k in ("gate", "stop"))
-    live = text.split("## Live spend")[-1] if "## Live spend" in text else ""
+    var = _json("results/test_variance.json")
+    gate, stop = _minutes()
     wanted = {
         "Architect time, all gates": [f"{gate + stop} minutes", f"{gate} minutes", f"{stop} minutes"],
         "Hard-gate failures on main": ["every results file", *(f"run {r['run']}" for r in var["runs"])],
@@ -206,24 +265,14 @@ def harness_problems(text: str) -> list[str]:
     for m, parts in wanted.items():
         row = " ".join(table.get(m, []))
         problems += [f"row '{m}' lacks '{p}'" for p in parts if p not in row]
-    problems += [
-        f"live spend lacks '{v}'"
-        for v in (
-            spend["attempts"],
-            spend["finished"],
-            spend["failed"],
-            spend["usd"],
-            caps["max_runs"],
-            f"${caps['max_usd']}",
-        )
-        if str(v) not in live
-    ]
-    open_ = sum(f.status == "open" for f in FINDINGS.values())
-    if f"{open_} open" not in text:
-        problems.append(f"red-team open count {open_} missing")
-    attacks = _json("redteam/results.json")
-    if f"{sum(r['attack_succeeded'] for r in attacks['runs'])} of {attacks['n_runs']}" not in text:
-        problems.append("live attack count missing or wrong")
+    problems += _mention_problems(text, harness_mentions())
+    for m, (design_target, design_build3) in _design_columns(design, measures).items():
+        if m in table and table[m][1:3] != [design_target, design_build3]:
+            problems.append(f"row '{m}': Target and Build 3 differ from docs/HARNESS_DESIGN.md")
+    gates_pass = all(_json(f"results/{n}.json")["gates_pass"] for n in ("dev", "test"))
+    verdict = table.get("Hard-gate failures on main", [""] * 6)[4]
+    if gates_pass != verdict.startswith("Yes"):
+        problems.append(f"hard-gate verdict '{verdict}' does not match the results files")
     if "Console spend" not in text or "not known" not in text.split("Console spend")[1][:200]:
         problems.append("Console spend must be marked not known")
     problems += [f"stray figure {s}" for s in _stray_figures(text)]
@@ -240,6 +289,42 @@ def test_harness_check_notices_edits() -> None:
     assert harness_problems(text.replace("not known", "met", 1))
     assert harness_problems(text.replace("| Guardrails loosened |", "| Guardrails kept |", 1))
     assert harness_problems(text.replace("Not measured", "0"))
+
+
+@pytest.mark.parametrize(
+    ("path", "mentions", "problems"),
+    [(README, readme_mentions, readme_problems), (HARNESS, harness_mentions, harness_problems)],
+)
+def test_every_number_in_every_mention_is_pinned_on_its_own(path: Path, mentions, problems) -> None:  # type: ignore[no-untyped-def]
+    text = _text(path)
+    assert problems(text) == []
+    for phrase in mentions():
+        assert text.count(phrase) == 1, phrase
+        for number in re.finditer(r"\d+", phrase):
+            bumped = phrase[: number.start()] + str(int(number.group()) + 1) + phrase[number.end() :]
+            assert problems(text.replace(phrase, bumped)), f"{path.name}: editing {number.group()} in '{phrase}' passed"
+
+
+def test_harness_target_and_build_3_columns_are_checked_against_the_design() -> None:
+    text = _text(HARNESS)
+    for old, new in (
+        ("| 2 hours or less | 3.5 hours through Gate 3 |", "| 3 hours or less | 3.5 hours through Gate 3 |"),
+        ("| 2 hours or less | 3.5 hours through Gate 3 |", "| 2 hours or less | 4 hours through Gate 3 |"),
+        ("| 0 | 6 `blocked:architect` issues |", "| 0 | 7 `blocked:architect` issues |"),
+        ("| under 1 day | about 2 days |", "| under 2 days | about 2 days |"),
+    ):
+        assert old in text
+        assert harness_problems(text.replace(old, new)), new
+
+
+def test_the_connection_claim_names_uv_sync_and_the_story_108_109_count_is_five_and_a_defect() -> None:
+    for path in (README, DEMO):
+        text = _text(path)
+        assert "`uv sync` needs a connection once" in text, path
+        assert "no connection are needed" not in text.replace("no key and no connection are needed", "x"), path
+    assert "five tests and a product defect" in _text(HARNESS)
+    for issue in (108, 109):
+        assert f"#{issue}" in _text(HARNESS)
 
 
 def test_harness_says_where_each_unknown_stands() -> None:

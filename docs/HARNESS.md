@@ -4,7 +4,7 @@ The experiment (`docs/HARNESS_DESIGN.md`): is a build faster with the guardrails
 
 State of this file: written on 18 Dec 2026, after the test split was scored and before the publish packet (P1) and Gate 2. Anything not yet known says so. The words "not measured" mean nobody counted. It does not mean zero.
 
-Numbers from GitHub come from `uv run python scripts/metrics.py` and from the issues and pull requests it reads. They change as the repo changes. Numbers from files in the repo are checked against those files by `tests/docs/test_readme_harness.py`.
+Numbers from GitHub come from `uv run python scripts/metrics.py` and from the issues and pull requests it reads. They change as the repo changes. The other numbers come from files in the repo. `tests/docs/test_readme_harness.py` checks these against those files, every mention of each: the scores in the README table, n, the gate count, the baseline's drop, the red-team totals (all, open, fixed, and open by severity), the live attack count, the spend figures and caps, the architect minutes and the minutes of the target left, the Target and Build 3 columns of the table (against `docs/HARNESS_DESIGN.md`), and which variance runs would fail the grounding gate. No test checks the numbers that only GitHub holds (stops, hours, red CI runs, review rounds, lanes, issue and pull request numbers), the dates and times, or the wording.
 
 ## The six measures
 
@@ -27,7 +27,7 @@ Numbers from GitHub come from `uv run python scripts/metrics.py` and from the is
 - #94: main's CI went red on three merges (fb9f94f, de46068, 29a63f4) because one red-team test passed on a pull request and failed on a checkout of main. Found after merge. Fixed.
 - #92: the command line defaulted to a prompt with no recordings. Found after the story that wrote it was merged. Fixed before the freeze.
 - #85: live runs could not find the attack cases (every tool call about them would have answered "not found", and been paid for). A gap in a merged story, found before the live attack runs. The same story fixed a second defect in a merged story: `record.py` numbered repeats from 1 with no check for an existing recording, so the variance runs would have overwritten the scored run. The orchestrator found it before the freeze. Both were fixed in PR #96.
-- #108 and #109: two tests that would have broken once the test split was opened. Found before it was opened. Fixed.
+- #108 and #109: five tests and a product defect that would have failed once the test split was opened: two tests in `tests/docs/test_labels_card.py`, three in `tests/viewer/test_build.py`, and `viewer.build` itself, which raised "S-121 is not a dev case" when given no case list. Found before the split was opened. Fixed.
 - #81: RT-25 was marked fixed while 11 close variants still merged past the guard. Found by the final review and filed 16 seconds after the merge. It is now RT-32, open, high.
 - The red team's 34 findings are a separate count: they are attacks that were looked for, not defects that escaped. 22 open (1 high, 16 medium, 5 low) and 12 fixed. See `results/report.md`.
 - Reviewers also filed many `follow-up` issues before merge. They are not counted here.

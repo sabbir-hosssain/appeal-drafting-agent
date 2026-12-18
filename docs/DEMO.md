@@ -1,6 +1,6 @@
 # Demo: a short walk-through
 
-This shows the commands that exist, on recorded runs only. There is no key, no connection and no live call: every command replays a recording that is committed in the repo, and a missing or stale recording is an error. All data is synthetic. Run each command on its own from `<repo-root>`. The output below is what the commands printed when this page was written; a lone `...` means lines were left out.
+This shows the commands that exist, on recorded runs only. There is no key and no live call. `uv sync` needs a connection once, to download packages; after that no command here needs one. Every command replays a recording that is committed in the repo, and a missing or stale recording is an error. All data is synthetic. Run each command on its own from `<repo-root>`. The output below is what the commands printed when this page was written; a lone `...` means lines were left out.
 
 Set up once:
 

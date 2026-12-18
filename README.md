@@ -31,7 +31,7 @@ This is not a claim that the agent is error-free. The model answers differently 
 - How the build went, including what is still unknown, is in `docs/HARNESS.md`.
 
 ## Run it
-You need Python 3.12 and `uv`. No key and no connection are needed: every command replays committed recordings and makes no model call.
+You need Python 3.12 and `uv`. `uv sync` needs a connection once, to download packages. After that no key and no connection are needed: every other command replays committed recordings and makes no model call.
 
 ```console
 $ uv sync
