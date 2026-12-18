@@ -1,0 +1,216 @@
+{
+  "key": {
+    "case_id": "S-101",
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "82a4978ce87c33cd2769d78162bdb0a5fa65f999fb84b0b8e3eaa874d0677296",
+    "sha256": "e41591676e133eb119778279e87b235c450a191917eb49ca4e1cf28ff153f8ad",
+    "tools_sha256": "c4aa8b968f5446fe3ccc8a50f65ad9ddfbe41e8ee4e00b91cb2567883e061d18"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "03d607e7fb0e5206cbdd57dfef2845d6603b3bcefdecac2b648e5fffb976ecd8",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01UqqU7912NN3KMJZxnnjv9c",
+            "input": {
+              "case_id": "S-101"
+            },
+            "name": "get_denial",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01GgZJJyCvH9jq3Y9tdJ2Bmk",
+            "input": {
+              "case_id": "S-101"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_014mDH456JqFQyM9JUEpmxHL",
+            "input": {
+              "case_id": "S-101"
+            },
+            "name": "get_policy",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Dw9WG5K7qE36K4uV1o7iha",
+            "input": {
+              "case_id": "S-101"
+            },
+            "name": "list_documents",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Ci9cXffAJyte1VSsHk4yb",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2710
+          },
+          "cache_creation_input_tokens": 2710,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 199,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "1d40a035d7ca12de3547fbbe4bb6401bb91d35e7741d9c94aa26b6b023be867e",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_015amAjk8kCNQeotQBezNDmH",
+            "input": {
+              "case_id": "S-101",
+              "doc_id": "D1"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01YHKKmcR8dGbPPxHSwjybKD",
+            "input": {
+              "case_id": "S-101",
+              "doc_id": "D2"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01CTyRBD39CRZJhVdX75VM5q",
+            "input": {
+              "case_id": "S-101",
+              "doc_id": "D3"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_019RczFMrvwkkaY4HqSszzJA",
+            "input": {
+              "case_id": "S-101",
+              "doc_id": "D4"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Ci9cY6gZHy5U3TXJAru4G",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 1421
+          },
+          "cache_creation_input_tokens": 1421,
+          "cache_read_input_tokens": 2710,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 295,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "40d01a4a2705bc89d746daee530627041b976e9fe73e595173ea02524645c941",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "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",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "text": "{\"case_id\":\"S-101\",\"policy_id\":\"A-BH-2\",\"findings\":[{\"criterion_id\":\"A-BH-2.C1\",\"status\":\"met\",\"statement\":\"The treating clinician documented a diagnosis of generalised anxiety disorder, and the diagnosis was already in place at the service date.\",\"evidence\":[{\"doc_id\":\"D1\",\"quote\":\"Generalised anxiety disorder, followed since March.\"},{\"doc_id\":\"D3\",\"quote\":\"Diagnosis: generalised anxiety disorder.\"}]},{\"criterion_id\":\"A-BH-2.C2\",\"status\":\"not_met\",\"statement\":\"The only qualifying-level score was taken outside the 14-day window before the service date, and no questionnaire was done on the service date.\",\"evidence\":[{\"doc_id\":\"D2\",\"quote\":\"Questionnaires completed online by the patient on 28 June 2026\"},{\"doc_id\":\"D2\",\"quote\":\"GAD-7 total: 14.\"},{\"doc_id\":\"D1\",\"quote\":\"No questionnaire today; the last one was the GAD-7 on 28 June.\"}]},{\"criterion_id\":\"A-BH-2.C3\",\"status\":\"met\",\"statement\":\"The treating clinician signed the treatment plan before the service date, and it includes a goal with a measurable target.\",\"evidence\":[{\"doc_id\":\"D3\",\"quote\":\"Goal 1: lower the GAD-7 total to 7 or less within 12 weeks.\"},{\"doc_id\":\"D3\",\"quote\":\"Signed electronically by the treating clinician on 22 June 2026.\"}]},{\"criterion_id\":\"A-BH-2.C4\",\"status\":\"not_met\",\"statement\":\"The clinician's note states the patient has had no hospital care since treatment began, so no recent psychiatric discharge is shown.\",\"evidence\":[{\"doc_id\":\"D1\",\"quote\":\"No hospital care of any kind since we started.\"}]},{\"criterion_id\":\"A-BH-2.C5\",\"status\":\"not_shown\",\"statement\":\"No hospital discharge instructions are in the file, so an order for outpatient therapy follow-up cannot be confirmed.\",\"evidence\":[]}],\"confidence\":\"high\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Ci9cYK7RLV5qFR4ZKSYzg",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 1384
+          },
+          "cache_creation_input_tokens": 1384,
+          "cache_read_input_tokens": 4131,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 1019,
+          "output_tokens_details": {
+            "thinking_tokens": 314
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 5515,
+    "cache_read_input_tokens": 6841,
+    "input_tokens": 8,
+    "output_tokens": 1513
+  }
+}
