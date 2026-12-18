@@ -78,3 +78,82 @@ def test_card_is_synthetic_and_has_no_personal_paths() -> None:
 def test_card_does_not_claim_code_derives_the_expected_outcome() -> None:
     assert "Code derives it" not in _card()
     assert "decide()" in _card()
+
+
+def _test_labels(cases_dir: Path = ROOT / "data" / "cases") -> list[dict]:
+    paths = sorted(cases_dir.glob("S-*/label.json"))
+    labels = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
+    return [label for label in labels if label.get("split") == "test"]
+
+
+def _section(text: str, heading: str) -> str:
+    """Text under a `### heading` up to the next heading."""
+    match = re.search(rf"^### {re.escape(heading)}\n(.*?)(?=^##)", text + "\n##", re.MULTILINE | re.DOTALL)
+    assert match, heading
+    return match.group(1)
+
+
+def test_card_counts_match_test_labels() -> None:
+    labels = _test_labels()
+    assert len(labels) == 24
+    outcomes = Counter(label["expected_outcome"] for label in labels)
+    statuses = Counter(v for label in labels for v in label["criteria"].values())
+    section = _section(_card(), "Test cases")
+    for name, n in {**outcomes, **statuses}.items():
+        assert _has_line(section, f"`{name}`: {n}"), name
+    assert re.search(rf"\bThere are {len(labels)} test cases\.", section)
+    assert re.search(rf"\({sum(statuses.values())} labels\)", section)
+    assert re.search(rf"\b{len({label['policy_id'] for label in labels})} policy ids\b", section)
+    assert re.search(rf"\b{len({label['trap'] for label in labels})} distinct trap types\b", section)
+
+
+def test_dev_section_counts_match_dev_labels() -> None:
+    labels = _dev_labels()
+    outcomes = Counter(label["expected_outcome"] for label in labels)
+    statuses = Counter(v for label in labels for v in label["criteria"].values())
+    section = _section(_card(), "Dev cases")
+    for name, n in {**outcomes, **statuses}.items():
+        assert _has_line(section, f"`{name}`: {n}"), name
+
+
+def test_dev_section_policy_ids_and_traps_match_dev_labels() -> None:
+    labels = _dev_labels()
+    section = _section(_card(), "Dev cases")
+    assert re.search(rf"\bThere are {len(labels)} dev cases\.", section)
+    assert re.search(rf"\({sum(len(label['criteria']) for label in labels)} labels\)", section)
+    assert re.search(rf"\b{len({label['policy_id'] for label in labels})} policy ids\b", section)
+    assert re.search(rf"\b{len({label['trap'] for label in labels})} distinct trap types\b", section)
+
+
+def test_whole_set_section_matches_labels() -> None:
+    dev, test = _dev_labels(), _test_labels()
+    section = _section(_card(), "Whole set")
+    dev_n = sum(label["expected_outcome"] != "draft" for label in dev)
+    test_n = sum(label["expected_outcome"] != "draft" for label in test)
+    assert f"{dev_n} of the dev cases and {test_n} of the test cases" in section
+    dev_labels = sum(len(label["criteria"]) for label in dev)
+    test_labels = sum(len(label["criteria"]) for label in test)
+    assert (
+        f"The {dev_labels + test_labels} criterion labels are the {dev_labels} dev and {test_labels} test labels"
+        in section
+    )
+
+
+def test_card_no_letter_share_is_checked_against_labels() -> None:
+    labels = _dev_labels() + _test_labels()
+    no_letter = sum(label["expected_outcome"] != "draft" for label in labels)
+    text = _card()
+    assert re.search(rf"\({no_letter} of {len(labels)}\) should not produce a letter", text)
+    assert no_letter * 2 == len(labels)
+    assert "not from a test" not in text
+
+
+def test_card_says_the_test_split_was_opened_once_and_is_spent() -> None:
+    text = _card()
+    opened = json.loads((ROOT / "data" / "holdout" / "OPENED.json").read_text(encoding="utf-8"))
+    assert opened["opened_at_commit"]
+    assert "opened once, on 18 Dec 2026" in text
+    assert "scored once" in text
+    assert "spent" in text
+    assert "The test split is sealed" not in text
+    assert "and only once" not in text
