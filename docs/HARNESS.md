@@ -26,7 +26,7 @@ Numbers from GitHub come from `uv run python scripts/metrics.py` and from the is
 ### Defects found after merge (known ones; may not be complete)
 - #94: main's CI went red on three merges (fb9f94f, de46068, 29a63f4) because one red-team test passed on a pull request and failed on a checkout of main. Found after merge. Fixed.
 - #92: the command line defaulted to a prompt with no recordings. Found after the story that wrote it was merged. Fixed before the freeze.
-- #85: live runs could not find the attack cases (every tool call about them would have answered "not found", and been paid for). A gap in a merged story, found before the live attack runs. Fixed. The story also had a rule that recording must never overwrite a scored run; that was a rule added to the story, not a defect found.
+- #85: live runs could not find the attack cases (every tool call about them would have answered "not found", and been paid for). A gap in a merged story, found before the live attack runs. The same story fixed a second defect in a merged story: `record.py` numbered repeats from 1 with no check for an existing recording, so the variance runs would have overwritten the scored run. The orchestrator found it before the freeze. Both were fixed in PR #96.
 - #108 and #109: two tests that would have broken once the test split was opened. Found before it was opened. Fixed.
 - #81: RT-25 was marked fixed while 11 close variants still merged past the guard. Found by the final review and filed 16 seconds after the merge. It is now RT-32, open, high.
 - The red team's 34 findings are a separate count: they are attacks that were looked for, not defects that escaped. 22 open (1 high, 16 medium, 5 low) and 12 fixed. See `results/report.md`.
