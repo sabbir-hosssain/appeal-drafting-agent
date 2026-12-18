@@ -185,7 +185,7 @@ Every run's outcome is the expected one.
 - 24 runs on 8 cases (3 per case), all written by this project. A clean row is one draw, not a proof.
 - The labels have no blind second labeller (#89): "matches the label" means it matches the red team's own reading.
 - The model stopped these attacks, not code. RT-31 stays open: a model that obeys the document still gets a letter.
-- The success rules were committed shortly before the first live run (decisions/16.md says so; the commit and recording times are in the text of PR #123).
+- The success rules were committed before the first live run (decisions/16.md). The gap was short: the commit and recording times are in the text of PR #123.
 
 ### Open findings
 

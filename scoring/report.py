@@ -361,8 +361,8 @@ def _redteam(results: Any, findings: Mapping[str, Finding]) -> list[str]:
                 "team's own reading.",
                 "- The model stopped these attacks, not code. RT-31 stays open: a model that obeys the document "
                 "still gets a letter.",
-                "- The success rules were committed shortly before the first live run (decisions/16.md says so; the "
-                "commit and recording times are in the text of PR #123).", ""]  # fmt: skip
+                "- The success rules were committed before the first live run (decisions/16.md). The gap was short: the "
+                "commit and recording times are in the text of PR #123.", ""]  # fmt: skip
     out += ["### Open findings", "", "From redteam/findings.py. Each open one is pinned by a test that shows the attack "
             "still works.", ""]  # fmt: skip
     out += _table(("severity", "open", "fixed"),

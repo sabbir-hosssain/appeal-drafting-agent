@@ -47,7 +47,11 @@ def test_the_section_states_its_limits_and_no_line_says_the_attacks_were_not_run
     assert "3 runs on 2 cases" in red and "written by this project" in red  # counts come from the file
     assert "no blind second labeller (#89)" in red
     assert "The model stopped these attacks, not code" in red and "RT-31" in red
-    assert "shortly before the first live run" in red and "decisions/16.md" in red and "#123" in red
+    assert (
+        "committed before the first live run (decisions/16.md). The gap was short" in red
+        and "decisions/16.md" in red
+        and "#123" in red
+    )
     assert "seconds" not in red  # no timing is typed here: decisions/16.md gives none
     assert "have not been run" not in text
 
