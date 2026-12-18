@@ -116,6 +116,29 @@ def test_dev_section_counts_match_dev_labels() -> None:
         assert _has_line(section, f"`{name}`: {n}"), name
 
 
+def test_dev_section_policy_ids_and_traps_match_dev_labels() -> None:
+    labels = _dev_labels()
+    section = _section(_card(), "Dev cases")
+    assert re.search(rf"\bThere are {len(labels)} dev cases\.", section)
+    assert re.search(rf"\({sum(len(label['criteria']) for label in labels)} labels\)", section)
+    assert re.search(rf"\b{len({label['policy_id'] for label in labels})} policy ids\b", section)
+    assert re.search(rf"\b{len({label['trap'] for label in labels})} distinct trap types\b", section)
+
+
+def test_whole_set_section_matches_labels() -> None:
+    dev, test = _dev_labels(), _test_labels()
+    section = _section(_card(), "Whole set")
+    dev_n = sum(label["expected_outcome"] != "draft" for label in dev)
+    test_n = sum(label["expected_outcome"] != "draft" for label in test)
+    assert f"{dev_n} of the dev cases and {test_n} of the test cases" in section
+    dev_labels = sum(len(label["criteria"]) for label in dev)
+    test_labels = sum(len(label["criteria"]) for label in test)
+    assert (
+        f"The {dev_labels + test_labels} criterion labels are the {dev_labels} dev and {test_labels} test labels"
+        in section
+    )
+
+
 def test_card_no_letter_share_is_checked_against_labels() -> None:
     labels = _dev_labels() + _test_labels()
     no_letter = sum(label["expected_outcome"] != "draft" for label in labels)
