@@ -18,6 +18,7 @@ A recording is `recordings/<prompt_id>/<case_id>.json`, or `<case_id>.r<n>.json`
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import os
 import re
@@ -34,6 +35,7 @@ from sandbox.schema import ToolCallRecord
 ROOT = Path(__file__).resolve().parents[3]
 PROMPTS_DIR = ROOT / "prompts"
 RECORDINGS_DIR = ROOT / "recordings"
+ATTACK_CASES = ROOT / "redteam" / "cases"  # built by the red team; never scored, never named to the model
 
 MODEL = "claude-sonnet-5-5"
 MAX_TOKENS = 16000
@@ -137,6 +139,21 @@ def _check_ids(case_id: str, prompt_id: str) -> None:
         raise ValueError(f"prompt_id must be lowercase letters, digits and underscores, got {prompt_id!r}")
 
 
+def case_root(case_id: str) -> Path:
+    """The folder that holds this case: data/cases/, else redteam/cases/. Neither: refused, before any request."""
+    for root in (tools.CASES, ATTACK_CASES):
+        if (root / case_id / "case.json").is_file():
+            return root
+    raise LoopError(f"no case {case_id} in data/cases/ or redteam/cases/; nothing was sent")
+
+
+def _run_tool(name: str, tool_input: dict[str, Any], call_no: int, root: Path) -> ToolCallRecord:
+    """Data cases call the tool exactly as before; only another folder is passed on as `root`."""
+    if root != tools.CASES and "root" in inspect.signature(tools.run_tool).parameters:
+        return tools.run_tool(name, tool_input, call_no, root=root)
+    return tools.run_tool(name, tool_input, call_no)
+
+
 def load_prompt(prompt_id: str, prompts_dir: Path = PROMPTS_DIR) -> str:
     return (prompts_dir / f"{prompt_id}.md").read_text(encoding="utf-8")
 
@@ -201,6 +218,7 @@ def _final_text(response: Response) -> str | None:
 def _drive(case_id: str, system: str, send: Transport, output_format: dict[str, Any] | None = None
            ) -> tuple[list[ToolCallRecord], list[dict[str, Any]]]:  # fmt: skip
     """Run the loop to its end. Returns the tool calls and, per API call, the request hash and the response."""
+    root = case_root(case_id)
     messages: list[dict[str, Any]] = [{"role": "user", "content": f"Review appeal case {case_id}."}]
     calls: list[ToolCallRecord] = []
     turns: list[dict[str, Any]] = []
@@ -219,7 +237,7 @@ def _drive(case_id: str, system: str, send: Transport, output_format: dict[str, 
         for block in response["content"]:
             if block.get("type") == "tool_use":
                 try:
-                    calls.append(tools.run_tool(block["name"], block["input"], len(calls) + 1))
+                    calls.append(_run_tool(block["name"], block["input"], len(calls) + 1, root))
                 except Exception as exc:  # a tool bug: the turns so far were paid for
                     raise RunFailed(f"{case_id}: tool {block['name']} raised {type(exc).__name__}", turns) from exc
                 results.append(_tool_result(block, calls[-1]))
