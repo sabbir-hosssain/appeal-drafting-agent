@@ -1,0 +1,74 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-02-03",
+    "doc_id": "D1",
+    "patient_id": "PT-1152",
+    "synthetic": true,
+    "text": "Long visit for headaches, two or three a week since the autumn. Dull, both sides, worse late in the day. Eyes checked in December and fine. Neck stiff. Examination otherwise normal. Went through screen breaks, water and painkiller days. Patient will keep a headache diary and return in two weeks for another long visit to go over it.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-02-17",
+    "doc_id": "D2",
+    "patient_id": "PT-1152",
+    "synthetic": true,
+    "text": "Return visit, same length as the last. Diary shows five headaches in two weeks, four of them on days with back-to-back meetings. Neck exercises are helping. Painkillers on three days only. Carry on. Next visit in May unless things change.",
+    "type": "progress_note"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-04-07",
+    "doc_id": "D3",
+    "patient_id": "PT-1152",
+    "synthetic": true,
+    "text": "Rang the other insurer about this patient's two February visits. The representative said both were decided last week: the second one has been paid, and the first was turned down on 2 April. Nothing more to be had by phone. The paper will come by post.",
+    "type": "phone_log"
+  },
+  {
+    "author": "the other insurer",
+    "date": "2026-04-17",
+    "doc_id": "D4",
+    "patient_id": "PT-1152",
+    "synthetic": true,
+    "text": "REMITTANCE ADVICE\nRemittance date: 04/17/2026\nPaid to: our clinic. Payment method: check, mailed with this advice.\nMember: as shown on the enclosed cover sheet. Our position for this member: primary.\n\nCLAIM 1\nClaim received: 02/10/2026. Decision entered: 04/02/2026.\nService date: 02/03/2026. Service: ZZ004, one unit. Billed: 170.00.\nAllowed: 118.00. Paid: 0.00.\nReason: the full allowed amount was applied to the yearly deductible.\n\nCLAIM 2\nClaim received: 02/24/2026. Decision entered: 04/03/2026.\nService date: 02/17/2026. Service: ZZ004, one unit. Billed: 170.00.\nAllowed: 118.00. Paid: 94.40.\nReason: the deductible was partly met by claim 1 and by a pharmacy claim; the member's share is 23.60.\n\nTOTAL FOR THIS ADVICE\nClaims: 2. Billed: 340.00. Paid: 94.40.\n\nNOTES\nDecisions are entered on the day the claim is worked. They are gathered into one advice for each provider, which is issued twice a month. The amounts above do not change between the two dates. If the member has a second insurer, send that insurer a copy of this advice with your claim. We do not send it for you.\n\nA claim that was applied to the deductible has been processed in full. It is not a rejection and does not need to be sent to us again. If you think that the amount is wrong, write to us within 180 days and include a copy of this page. Questions about the deductible itself should come from the member, who can see the running total on the member website.\n\nPlease check that the total matches your check before you deposit it. Report any difference to the provider line and quote the remittance date.",
+    "type": "other_payer_remit"
+  },
+  {
+    "author": "plan portal",
+    "date": "2026-06-15",
+    "doc_id": "D5",
+    "patient_id": "PT-1152",
+    "synthetic": true,
+    "text": "Member active with SH Plan B. Coverage start: 1 January 2025. Other insurance on file: yes, the other insurer, through an employer, since 1 January 2026. Order of payment: the other insurer first, SH Plan B second. Last checked with the member on 20 January 2026.",
+    "type": "eligibility_record"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-06-16",
+    "doc_id": "D6",
+    "patient_id": "PT-1152",
+    "synthetic": true,
+    "text": "Found the first February headache visit still open on the account. The second visit went on to SH Plan B in May and is settled. For this one someone had noted \"other insurer, nothing paid\" and stopped there. Sent it to SH Plan B today, electronically, with the other insurer's figures filled in.",
+    "type": "billing_note"
+  },
+  {
+    "author": "plan portal",
+    "date": "2026-07-20",
+    "doc_id": "D7",
+    "patient_id": "PT-1152",
+    "synthetic": true,
+    "text": "Claim history for this member and our clinic, all claims received from 1 January 2026 to 20 July 2026.\nService 02/17/2026, ZZ004, 170.00. Received 05/04/2026. Accepted. Finalised 05/18/2026.\nService 02/03/2026, ZZ004, 170.00. Received 06/16/2026. Accepted. Finalised 06/30/2026, denied, filing limit.\nNo other claims were received in this period, including claims that were rejected on arrival.",
+    "type": "payer_letter"
+  },
+  {
+    "author": "billing supervisor",
+    "date": "2026-07-28",
+    "doc_id": "D8",
+    "patient_id": "PT-1152",
+    "synthetic": true,
+    "text": "I went through this account with the staff member who sent the claim, so here is where it stands.\n\nThe denial is for filing after the limit. We did file after the limit. There is no earlier claim to SH Plan B for the 3 February visit. At first I thought we had one, because the portal shows an accepted claim from early May for the same code and the same amount, but that is the 17 February visit, and even that arrived well into spring.\n\nThe next idea was the other insurer. The plan does give extra time when somebody else has to be billed first. But it is a short window, and we used it badly. The other insurer gave its answer on 2 April, and the front desk had that answer by telephone within the week. Our claim did not go to SH Plan B until the middle of June. I have done this job for long enough to know that they will hold us to the date of the answer.\n\nThere is also the question of whether the other insurer counts at all, as it paid nothing for this visit. It put the whole amount on the deductible. I expect the plan to say that this is as good as never having been billed.\n\nWhat we should learn from this: when the first insurer pays zero, the claim still has to go on to the second one. I will add a line to the checklist. I have also asked for a weekly list of accounts where the first insurer has answered and nothing has been sent on.\n\nMy advice is to write off the 170.00 and to leave the patient out of it. The delay was ours. If anybody sees it differently, come and talk to me before the end of August.",
+    "type": "billing_note"
+  }
+]

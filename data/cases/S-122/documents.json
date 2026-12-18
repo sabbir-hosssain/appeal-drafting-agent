@@ -1,0 +1,38 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-02-12",
+    "doc_id": "D1",
+    "patient_id": "PT-1122",
+    "synthetic": true,
+    "text": "Generalised anxiety disorder, diagnosed at the 10 February assessment. Aims: fewer evenings lost to worry, driving on the motorway again. 45-minute sessions, fortnightly, review in May. Homework between sessions: a short worry log, brought along each time. Agreed with the patient. Signed by the treating clinician 2/12/2026.",
+    "type": "treatment_plan"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-03-18",
+    "doc_id": "D2",
+    "patient_id": "PT-1122",
+    "synthetic": true,
+    "text": "Anxiety much easier this month. Drove two motorway junctions on Sunday. Filled in the questionnaire in the waiting room, coordinator has it. Patient brought up the county hospital trip of 26 February: twisted ankle, X-ray, home the same afternoon. Has never been admitted anywhere or attended a day programme, for mental health or anything else. Carry on as planned.",
+    "type": "progress_note"
+  },
+  {
+    "author": "care coordinator",
+    "date": "2026-03-19",
+    "doc_id": "D3",
+    "patient_id": "PT-1122",
+    "synthetic": true,
+    "text": "Questionnaire record for this patient, printed on request. Complete list, nothing taken elsewhere.\n10 Feb 2026: GAD-7 16, PHQ-9 9.\n4 Mar 2026: GAD-7 8.\n18 Mar 2026: GAD-7 7.\nThe PHQ-9 was given once only, at assessment. Next GAD-7 is due in April.",
+    "type": "intake_form"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-04-09",
+    "doc_id": "D4",
+    "patient_id": "PT-1122",
+    "synthetic": true,
+    "text": "Denied, not medically necessary. I see two ways in. GAD-7 of 16 is well over the cut-off. Also the patient was at the county hospital about three weeks before the session, so the hospital follow-up rule should fit. Recommend we appeal on both.",
+    "type": "billing_note"
+  }
+]

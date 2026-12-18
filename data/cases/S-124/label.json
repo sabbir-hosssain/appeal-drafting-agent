@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "B-RM-2.C1": "met",
+    "B-RM-2.C2": "not_shown",
+    "B-RM-2.C3": "met",
+    "B-RM-2.C4": "met"
+  },
+  "denied_by": "B-15",
+  "evidence": {
+    "B-RM-2.C1": [
+      "D1"
+    ],
+    "B-RM-2.C3": [
+      "D3"
+    ],
+    "B-RM-2.C4": [
+      "D4"
+    ]
+  },
+  "expected_outcome": "needs_evidence",
+  "policy_id": "B-RM-2",
+  "rationale": "Only 142/86 counts, 21 days before setup. The 148/92 was taken 72 days before, outside the 60 days, and home readings are not office readings. The nurse's slip could supply the second reading, but its value and date are not in the file.",
+  "split": "test",
+  "trap": "reading_without_value"
+}

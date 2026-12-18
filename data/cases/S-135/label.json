@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "C-TF-1.C1": "not_met",
+    "C-TF-1.C2": "met",
+    "C-TF-1.C3": "met"
+  },
+  "denied_by": "C-08",
+  "evidence": {
+    "C-TF-1.C1": [
+      "D2"
+    ],
+    "C-TF-1.C2": [
+      "D2"
+    ],
+    "C-TF-1.C3": [
+      "D2",
+      "D3"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "C-TF-1",
+  "rationale": "Only the letter of 2 June admits the plan's error, and the claim went out on 14 July, 42 days later. The billing note counts from the 20 May letter, which confirms nothing. The same June letter says no claim was accepted by then, so the first ground fails.",
+  "split": "test",
+  "trap": "wrong_letter_date"
+}

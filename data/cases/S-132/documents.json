@@ -1,0 +1,38 @@
+[
+  {
+    "author": "clearinghouse",
+    "date": "2026-03-03",
+    "doc_id": "D1",
+    "patient_id": "PT-1132",
+    "synthetic": true,
+    "text": "Claim status report, 03/03/2026. Payer: SH Plan A. Date of service 02/10/2026, ZZ003, 110.00. Result: REJECTED. Member number has the wrong number of digits. Action needed: correct and send a new claim. Nothing from this claim was passed on for payment.",
+    "type": "submission_report"
+  },
+  {
+    "author": "clearinghouse",
+    "date": "2026-09-18",
+    "doc_id": "D2",
+    "patient_id": "PT-1132",
+    "synthetic": true,
+    "text": "Search requested by our clinic: everything sent to SH Plan A for this patient, 1 January to 18 September 2026. Three items found.\n1) Service 02/10/2026, ZZ003, result 03/03/2026: rejected.\n2) Service 02/24/2026, ZZ004, result 02/27/2026: accepted.\n3) Service 02/10/2026, ZZ003, result 08/26/2026: accepted.\nEnd of list.",
+    "type": "submission_report"
+  },
+  {
+    "author": "plan portal",
+    "date": "2026-09-18",
+    "doc_id": "D3",
+    "patient_id": "PT-1132",
+    "synthetic": true,
+    "text": "SH Plan A. Member active. Cover began 1 January 2025 and has run without a break. Change history: none. The start date shown is the one first entered when the member joined. No notices have been issued on this record.",
+    "type": "eligibility_record"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-09-21",
+    "doc_id": "D4",
+    "patient_id": "PT-1132",
+    "synthetic": true,
+    "text": "Late filing denial for the 10 February visit. We have the March report, so the plan had our claim in hand three weeks after the visit. They count from the day they first see a claim, even one that bounces, so this is proof of timely filing. Attach the report and appeal. The member number was our typo, fixed in August.",
+    "type": "billing_note"
+  }
+]

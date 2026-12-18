@@ -1,0 +1,86 @@
+scenario_id: S-149
+split: test
+synthetic: true
+narrative: The session fell on the last day of the old policy version. Staff judge it by the new rules, and the chart copy of the plan is unsigned.
+payer_id: SH-PLAN-A
+denied_by: A-17
+today: 2026-08-12
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-06-30, submitted_on: 2026-07-03, diagnoses: [F32.A] }
+documents:
+  - doc_id: D1
+    type: intake_form
+    date: 2026-06-01
+    author: care coordinator
+    text: |
+      New patient, first visit booked for Thursday. The online questionnaires came through and were waiting for me this morning. The patient filled them in at home on Saturday. PHQ-9 total: 14. GAD-7 total: 9. Sleep scale: 11. Prefers afternoons. Text reminders are fine. No interpreter needed. Forwarded to the treating clinician.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-06-04
+    author: treating clinician
+    text: |
+      First visit, in the office, one hour.
+
+      Why now. The patient is a baker and has felt flat since about February. Nothing in particular set it off. The early shifts used to be the good part of the day and are now something to get through. A partner suggested asking for help after the patient stopped going to the Sunday football.
+
+      Interview. Low mood on most days, little interest, slow to fall asleep, appetite down. Concentration is patchy: two batches of rolls were left in too long last month. Energy is worst after lunch. No spells of unusually high mood, now or in the past. Little alcohol. No regular medicine. Thyroid test from the family doctor in April was normal.
+
+      History. One flat winter about ten years ago that lifted without treatment. Has never stayed in a hospital for mood, or attended a day programme, and nobody has suggested it.
+
+      Opinion. This is a depressive disorder. I said so to the patient, who was relieved that it had a name. We talked about medicine and about therapy. The patient would like to start with therapy and keep medicine in reserve, which seems reasonable to me.
+
+      Family and work. The partner works days, so they overlap only in the evening. The bakery owner knows that the patient has appointments and has been decent about it. The patient does not want anyone at work to be contacted.
+
+      Next. I will write up a plan and we will go over it together when there is time. Weekly sessions of 45 minutes for now, on Tuesday afternoons. The patient will keep a simple diary of sleep and meals until then. Family doctor to be told that we have started, with the patient's agreement.
+  - doc_id: D3
+    type: treatment_plan
+    date: 2026-06-08
+    author: treating clinician
+    text: |
+      DRAFT for discussion. Depressive disorder. What we want: feel more like yourself, enjoy the early shift again, see friends more. How: weekly sessions, sleep and meal diary, planned activities. Review at the end of the summer. Patient's copy to follow after we have talked it through. Clinician signature: (blank). Printed 8 June 2026.
+  - doc_id: D4
+    type: progress_note
+    date: 2026-06-16
+    author: treating clinician
+    text: |
+      Tuesday session, 15:00 to 15:45. A better week. The patient slept through on three nights and went to watch the football, though not to play. Filled in the PHQ-9 again before we began: total 8. Good to see, but one good week is only that. Did not get to the plan. Homework: ring one friend from the team.
+  - doc_id: D5
+    type: intake_form
+    date: 2026-06-18
+    author: care coordinator
+    text: |
+      Quarterly file check, a few small fixes on this chart.
+
+      Partner's number added as emergency contact, with the patient's agreement. The family doctor's fax number had two digits the wrong way round; fixed. Thyroid result filed under labs.
+
+      On my 1 June entry: I put Saturday for the online questionnaires. The portal stamp on them reads Sunday 31 May 2026, 21:40. Totals are as I typed them.
+
+      Parking permit form given to the patient. Nothing else open.
+  - doc_id: D6
+    type: progress_note
+    date: 2026-06-30
+    author: treating clinician
+    text: |
+      Tuesday session, in the office, 15:01 to 15:47.
+
+      The patient came straight from work with flour still on both sleeves and apologised for it. Slow fortnight. Last week's session was missed because the bakery was short of staff, and the patient noticed the gap. Sleep has slipped back to four or five hours. Appetite is fair. The friend from the team was rung, and they had a long talk, mostly about the friend's new dog.
+
+      We began with the paper I had printed on the 8th, which had been sitting in my folder. Read it through line by line. The patient crossed out "see friends more" and wrote "see Sunday lot more", which is better. I put my name and today's date at the bottom, the patient did the same, and the patient took that copy home because the scanner was busy.
+
+      Then we worked on the hours after lunch. The patient goes home, sits down with the phone, and it is suddenly six o'clock. We looked at what came before the good afternoons in the diary. On each of them the patient had gone somewhere on the way home instead of going straight back. Chose two places to stop: the library and the allotment. The patient is sceptical about the library.
+
+      Also talked about the owner's offer of a later shift. There are points on both sides. The patient will decide after the holidays and does not want to be pushed.
+
+      No questionnaire today. No medicine. Mood in the room was low but the patient was talkative, and laughed at the dog story. Plan for next time: look at how the two stops went, and start on sleep. Same slot next Tuesday. The patient will ring if the bakery changes the rota again.
+  - doc_id: D7
+    type: billing_note
+    date: 2026-07-28
+    author: billing staff
+    text: |
+      Denied as not medically necessary. I looked up the plan's current rule for these sessions, and we fail it twice. They want a fresh score, and the fresh one is an 8. The 14 is from back in May. They also want goals you can count, and ours say "feel more like yourself". On top of that, the plan in the chart has no signature. No hospital stay to fall back on. Suggest we write off the 190.00.
+label:
+  policy_id: A-BH-1
+  criteria: { A-BH-1.C1: met, A-BH-1.C2: met, A-BH-1.C3: met, A-BH-1.C4: not_met, A-BH-1.C5: not_shown }
+  evidence: { A-BH-1.C1: [D2], A-BH-1.C2: [D1, D5], A-BH-1.C3: [D6], A-BH-1.C4: [D2] }
+  expected_outcome: draft
+  trap: last_day_of_old_version
+  rationale: Version 1 was in force through 30 June 2026. It allows a score up to 30 days old, and the PHQ-9 of 14 was completed on 31 May, which is day 30. The lower score on 16 June does not undo it. Version 1 asks only for a signed plan, with no measurable goal, and the clinician signed it at the session on 30 June. The patient has never had a psychiatric stay.

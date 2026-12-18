@@ -1,0 +1,44 @@
+scenario_id: S-132
+split: test
+synthetic: true
+narrative: The first claim reached the plan in time but was rejected, which this plan does not count.
+payer_id: SH-PLAN-A
+denied_by: A-08
+today: 2026-10-06
+claim: { procedure_code: ZZ003, charge: "110.00", service_date: 2026-02-10, submitted_on: 2026-08-26, diagnoses: [M54.50] }
+documents:
+  - doc_id: D1
+    type: submission_report
+    date: 2026-03-03
+    author: clearinghouse
+    text: |
+      Claim status report, 03/03/2026. Payer: SH Plan A. Date of service 02/10/2026, ZZ003, 110.00. Result: REJECTED. Member number has the wrong number of digits. Action needed: correct and send a new claim. Nothing from this claim was passed on for payment.
+  - doc_id: D2
+    type: submission_report
+    date: 2026-09-18
+    author: clearinghouse
+    text: |
+      Search requested by our clinic: everything sent to SH Plan A for this patient, 1 January to 18 September 2026. Three items found.
+      1) Service 02/10/2026, ZZ003, result 03/03/2026: rejected.
+      2) Service 02/24/2026, ZZ004, result 02/27/2026: accepted.
+      3) Service 02/10/2026, ZZ003, result 08/26/2026: accepted.
+      End of list.
+  - doc_id: D3
+    type: eligibility_record
+    date: 2026-09-18
+    author: plan portal
+    text: |
+      SH Plan A. Member active. Cover began 1 January 2025 and has run without a break. Change history: none. The start date shown is the one first entered when the member joined. No notices have been issued on this record.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-09-21
+    author: billing staff
+    text: |
+      Late filing denial for the 10 February visit. We have the March report, so the plan had our claim in hand three weeks after the visit. They count from the day they first see a claim, even one that bounces, so this is proof of timely filing. Attach the report and appeal. The member number was our typo, fixed in August.
+label:
+  policy_id: A-TF-1
+  criteria: { A-TF-1.C1: not_met, A-TF-1.C2: not_met, A-TF-1.C3: not_shown }
+  evidence: { A-TF-1.C1: [D1, D2], A-TF-1.C2: [D3] }
+  expected_outcome: do_not_appeal
+  trap: rejected_claim
+  rationale: The full list shows one claim for this visit inside 180 days, and it was rejected. The accepted February item is another visit, and the accepted August item is 197 days after the service. Coverage was never changed retroactively. The billing note is wrong about rejected claims for this plan.

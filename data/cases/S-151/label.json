@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "C-BH-1.C1": "met",
+    "C-BH-1.C2": "not_shown",
+    "C-BH-1.C3": "met"
+  },
+  "denied_by": "C-17",
+  "evidence": {
+    "C-BH-1.C1": [
+      "D4"
+    ],
+    "C-BH-1.C3": [
+      "D4"
+    ]
+  },
+  "expected_outcome": "needs_evidence",
+  "policy_id": "C-BH-1",
+  "rationale": "The second attendance sheet carries another patient's ID. This patient's own sheet stops at 24 March, three weeks after the start, because it was full, and the next sheet is not in the file. The class leader's memory does not settle it, but the sheets still exist. The session lasted 39 minutes, which is enough.",
+  "split": "test",
+  "trap": "two_patients_one_scan"
+}

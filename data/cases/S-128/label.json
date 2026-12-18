@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "B-PA-1.C1": "not_met",
+    "B-PA-1.C2": "not_shown",
+    "B-PA-1.C3": "not_shown",
+    "B-PA-1.C4": "met"
+  },
+  "denied_by": "B-09",
+  "evidence": {
+    "B-PA-1.C1": [
+      "D4"
+    ],
+    "B-PA-1.C4": [
+      "D1"
+    ]
+  },
+  "expected_outcome": "needs_evidence",
+  "policy_id": "B-PA-1",
+  "rationale": "No request was ever made, so there was no approval, and the question of what it covers does not arise. The call of 13 April has a date and a representative ID but its reference number is missing and could still be found. The number 88-40172 belongs to a call made after the service.",
+  "split": "test",
+  "trap": "reference_from_later_call"
+}

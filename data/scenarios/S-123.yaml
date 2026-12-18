@@ -1,0 +1,40 @@
+scenario_id: S-123
+split: test
+synthetic: true
+narrative: The note's stop time was wrong and an addendum fixes it; the group was dropped early for a recorded reason.
+payer_id: SH-PLAN-C
+denied_by: C-17
+today: 2026-06-30
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-05-20, submitted_on: 2026-05-26, diagnoses: [F41.1] }
+documents:
+  - doc_id: D1
+    type: progress_note
+    date: 2026-04-08
+    author: treating clinician
+    text: |
+      Review after the skills group. Patient went on 11, 18 and 25 March and then stopped. Hearing loss in both ears: even with aids, can't follow ten people talking in one room, and came home more wound up than before. The self-guided course we offer is all audio, so it has the same problem. Those are the two lighter options we have and I don't consider either one workable for this patient. Moving to one-to-one sessions, face to face in the quiet room.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-05-20
+    author: treating clinician
+    text: |
+      Start 14:00, stop 14:30. Generalised anxiety disorder. Called out of four shifts at the garden centre since the start of May, each time after lying awake going over what might go wrong at the till; the manager has now cut the rota to two days. Practised postponing worry and planned Thursday's shift step by step. GAD-7 today 9. Next visit 3 June.
+  - doc_id: D3
+    type: progress_note
+    date: 2026-05-22
+    author: treating clinician
+    text: |
+      Addendum to my session note of 20 May. The stop time in it is a typing error. The room log and my diary both have the patient leaving at 14:47. The start time is correct as entered. Please read the note with a stop time of 14:47. Nothing else changes. Signed, treating clinician.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-06-15
+    author: billing staff
+    text: |
+      Denied as not medically necessary. Session note says 30 minutes, which is too short for this plan. The patient also gave the group only three meetings and the plan wants six weeks. Two strikes, suggest we close it and move on to the next one.
+label:
+  policy_id: C-BH-1
+  criteria: { C-BH-1.C1: met, C-BH-1.C2: met, C-BH-1.C3: met }
+  evidence: { C-BH-1.C1: [D2], C-BH-1.C2: [D1], C-BH-1.C3: [D2, D3] }
+  expected_outcome: draft
+  trap: corrected_by_addendum
+  rationale: The session note ties the anxiety to missed shifts and a cut rota. The group lasted under six weeks, but the clinician recorded why the group and the self-guided course were not suitable, which is enough. The addendum corrects the stop time, so the session ran 47 minutes. The billing note misses both points.

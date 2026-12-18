@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "A-PA-1.C1": "not_met",
+    "A-PA-1.C2": "not_shown",
+    "A-PA-1.C3": "met",
+    "A-PA-1.C4": "not_shown"
+  },
+  "denied_by": "A-10",
+  "evidence": {
+    "A-PA-1.C1": [
+      "D4"
+    ],
+    "A-PA-1.C3": [
+      "D1"
+    ]
+  },
+  "expected_outcome": "needs_evidence",
+  "policy_id": "A-PA-1",
+  "rationale": "The note of 19 March explains why waiting was dangerous. The call on 20 March belongs to another patient, and the billing note says nobody knows whether this patient's call was made. The plan's call history could settle it.",
+  "split": "test",
+  "trap": "other_patient"
+}

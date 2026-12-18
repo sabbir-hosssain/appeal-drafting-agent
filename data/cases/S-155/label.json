@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "A-PA-1.C1": "met",
+    "A-PA-1.C2": "not_met",
+    "A-PA-1.C3": "met",
+    "A-PA-1.C4": "met"
+  },
+  "denied_by": "A-10",
+  "evidence": {
+    "A-PA-1.C1": [
+      "D1"
+    ],
+    "A-PA-1.C2": [
+      "D1",
+      "D3"
+    ],
+    "A-PA-1.C3": [
+      "D3"
+    ],
+    "A-PA-1.C4": [
+      "D8"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "A-PA-1",
+  "rationale": "The approval ended on 16 July, so it does not cover the 17th. The urgent ground holds. The clinician wrote that the patient could not safely wait for a new request, after two unnoticed night-time lows. The setup was on Friday 17 July, so Monday the 20th and Tuesday the 21st were the two business days, and the plan confirms the nurse's call on the 21st. That letter corrects the earlier one, which said the fax of 23 July was the first contact.",
+  "split": "test",
+  "trap": "business_days_weekend_in_time"
+}

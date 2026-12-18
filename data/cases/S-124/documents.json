@@ -1,0 +1,47 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-04-07",
+    "doc_id": "D1",
+    "patient_id": "PT-1124",
+    "synthetic": true,
+    "text": "Annual review. Known hypertension, on one tablet a day. Office cuff, right arm, seated: 148/92. Says the salt is back in the cooking. Labs sent. Feet checked, no swelling, pulse regular. Come back in six to eight weeks, sooner if headaches return.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-05-28",
+    "doc_id": "D2",
+    "patient_id": "PT-1124",
+    "synthetic": true,
+    "text": "Pressure check. 142/86 in the office today. Patient's own wrist cuff at home averages 151/94 over two weeks, but it reads high against ours. The pressure was raised at a nurse check here too; the nurse wrote it on a paper slip that hasn't reached the chart, so I have neither the figure nor the day. Added a second tablet. Good candidate for remote monitoring, booked for 18 June.",
+    "type": "progress_note"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-06-11",
+    "doc_id": "D3",
+    "patient_id": "PT-1124",
+    "synthetic": true,
+    "text": "Phone call with the patient on 11 June 2026 about the remote monitoring programme. Explained what the cuff sends, who looks at it, possible cost share, and how to leave the programme. Patient said yes to taking part. Form completed by me during the call and a copy posted to the patient.",
+    "type": "consent_form"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-06-18",
+    "doc_id": "D4",
+    "patient_id": "PT-1124",
+    "synthetic": true,
+    "text": "Upper-arm cuff handed over, SIM active. Patient pressed start once and the result showed up on our dashboard by itself about a minute later. Nothing to type in or upload. Only a test of the link; no office reading taken at this visit.",
+    "type": "device_log"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-07-14",
+    "doc_id": "D5",
+    "patient_id": "PT-1124",
+    "synthetic": true,
+    "text": "Plan denied the setup as not medically necessary. Chart has 148/92 and 142/86 from the office, both over the limit, plus the home average. That makes three where the plan asks for two. Consent and device log look fine too. Should be good to send.",
+    "type": "billing_note"
+  }
+]

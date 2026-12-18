@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "B-RM-1.C1": "met",
+    "B-RM-1.C2": "not_met",
+    "B-RM-1.C3": "met",
+    "B-RM-1.C4": "met"
+  },
+  "denied_by": "B-15",
+  "evidence": {
+    "B-RM-1.C1": [
+      "D1",
+      "D2"
+    ],
+    "B-RM-1.C2": [
+      "D1",
+      "D2",
+      "D3",
+      "D6"
+    ],
+    "B-RM-1.C3": [
+      "D4"
+    ],
+    "B-RM-1.C4": [
+      "D7"
+    ]
+  },
+  "expected_outcome": "do_not_appeal",
+  "policy_id": "B-RM-1",
+  "rationale": "The setup took place on 31 March 2026, so version 1 applies, with limits of 140 and 90 over 90 days. The nurse lists the only four office readings since October. The 144/88 was taken on 30 December, 91 days before the setup. Of the other three, only 142/86 reaches the limit. The pharmacy reading was not taken in the office.",
+  "split": "test",
+  "trap": "last_day_of_old_version"
+}

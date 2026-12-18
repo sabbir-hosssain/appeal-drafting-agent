@@ -1,0 +1,38 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-04-22",
+    "doc_id": "D1",
+    "patient_id": "PT-1131",
+    "synthetic": true,
+    "text": "Type 2 diabetes, monthly review of sensor data. 71 percent of readings in range, up from 64 last time. Evening highs on the days of late shifts; talked about moving the snack. No lows. Same sensor and same targets as before. Next review in May.",
+    "type": "progress_note"
+  },
+  {
+    "author": "plan portal",
+    "date": "2026-04-20",
+    "doc_id": "D2",
+    "patient_id": "PT-1131",
+    "synthetic": true,
+    "text": "SH Plan C member lookup, run 20 April 2026. Active: yes. First day of cover: 1 March 2026. Record created: 9 March 2026. Plan year: January to December. Previous periods with SH Plan C: none. Authorization requests on file: none.",
+    "type": "eligibility_record"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-01-28",
+    "doc_id": "D3",
+    "patient_id": "PT-1131",
+    "synthetic": true,
+    "text": "Went through the second month of glucose sensor data with the patient. 58 percent in range against 49 in December. Sensor was set up in late November and is well tolerated. Goal stays at 70 percent or better. We will keep meeting over the numbers every month. Patient's employer may be changing insurers in the spring, no details yet.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-05-19",
+    "doc_id": "D4",
+    "patient_id": "PT-1131",
+    "synthetic": true,
+    "text": "SH Plan C denied the April review because no authorization was obtained. Correct, we didn't request one. I looked at their transition rule: new members get 30 days, and by 22 April this patient was past that. No point appealing. Suggest we adjust it off.",
+    "type": "billing_note"
+  }
+]

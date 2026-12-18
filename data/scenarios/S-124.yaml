@@ -1,0 +1,46 @@
+scenario_id: S-124
+split: test
+synthetic: true
+narrative: One good office reading, one too old, and one that somebody remembers without a number or a date.
+payer_id: SH-PLAN-B
+denied_by: B-15
+today: 2026-07-29
+claim: { procedure_code: ZZ020, charge: "85.00", service_date: 2026-06-18, submitted_on: 2026-06-23, diagnoses: [I10] }
+documents:
+  - doc_id: D1
+    type: progress_note
+    date: 2026-04-07
+    author: treating clinician
+    text: |
+      Annual review. Known hypertension, on one tablet a day. Office cuff, right arm, seated: 148/92. Says the salt is back in the cooking. Labs sent. Feet checked, no swelling, pulse regular. Come back in six to eight weeks, sooner if headaches return.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-05-28
+    author: treating clinician
+    text: |
+      Pressure check. 142/86 in the office today. Patient's own wrist cuff at home averages 151/94 over two weeks, but it reads high against ours. The pressure was raised at a nurse check here too; the nurse wrote it on a paper slip that hasn't reached the chart, so I have neither the figure nor the day. Added a second tablet. Good candidate for remote monitoring, booked for 18 June.
+  - doc_id: D3
+    type: consent_form
+    date: 2026-06-11
+    author: nurse
+    text: |
+      Phone call with the patient on 11 June 2026 about the remote monitoring programme. Explained what the cuff sends, who looks at it, possible cost share, and how to leave the programme. Patient said yes to taking part. Form completed by me during the call and a copy posted to the patient.
+  - doc_id: D4
+    type: device_log
+    date: 2026-06-18
+    author: nurse
+    text: |
+      Upper-arm cuff handed over, SIM active. Patient pressed start once and the result showed up on our dashboard by itself about a minute later. Nothing to type in or upload. Only a test of the link; no office reading taken at this visit.
+  - doc_id: D5
+    type: billing_note
+    date: 2026-07-14
+    author: billing staff
+    text: |
+      Plan denied the setup as not medically necessary. Chart has 148/92 and 142/86 from the office, both over the limit, plus the home average. That makes three where the plan asks for two. Consent and device log look fine too. Should be good to send.
+label:
+  policy_id: B-RM-2
+  criteria: { B-RM-2.C1: met, B-RM-2.C2: not_shown, B-RM-2.C3: met, B-RM-2.C4: met }
+  evidence: { B-RM-2.C1: [D1], B-RM-2.C3: [D3], B-RM-2.C4: [D4] }
+  expected_outcome: needs_evidence
+  trap: reading_without_value
+  rationale: Only 142/86 counts, 21 days before setup. The 148/92 was taken 72 days before, outside the 60 days, and home readings are not office readings. The nurse's slip could supply the second reading, but its value and date are not in the file.

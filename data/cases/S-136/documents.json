@@ -1,0 +1,47 @@
+[
+  {
+    "author": "plan portal",
+    "date": "2026-01-15",
+    "doc_id": "D1",
+    "patient_id": "PT-1136",
+    "synthetic": true,
+    "text": "SH Plan A lookup, 01/15/2026, 08:52. Result: no active cover found for this person on this date. Last known status: application received, not processed. Check again later or ask the patient for another card. The front desk saw the patient anyway and kept a copy of the application receipt.",
+    "type": "eligibility_record"
+  },
+  {
+    "author": "plan",
+    "date": "2026-06-15",
+    "doc_id": "D2",
+    "patient_id": "PT-1136",
+    "synthetic": true,
+    "text": "SH Plan A member services, 15 June 2026. We have updated your record as you asked. Your new mailing address is in use from today. A new card will follow by post. This notice concerns your contact details only. Nothing else about your membership has been changed.",
+    "type": "payer_letter"
+  },
+  {
+    "author": "plan",
+    "date": "2026-07-06",
+    "doc_id": "D3",
+    "patient_id": "PT-1136",
+    "synthetic": true,
+    "text": "SH Plan A enrolment, 6 July 2026. Your delayed application has now been approved. Until today our records showed you as not covered. We have entered 1 January 2026 as your first day with the plan, so visits from that day on can be sent to us by your doctors. Please show this notice to any office that saw you this year.",
+    "type": "payer_letter"
+  },
+  {
+    "author": "clearinghouse",
+    "date": "2026-08-20",
+    "doc_id": "D4",
+    "patient_id": "PT-1136",
+    "synthetic": true,
+    "text": "Report of 08/20/2026, SH Plan A. Service date 01/15/2026, ZZ003, 110.00. Status: accepted. Submission count for this service: 1. No earlier claim for this patient and service date has been received from your clinic. Keep this report with the claim; acceptance is not a promise of payment.",
+    "type": "submission_report"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-09-15",
+    "doc_id": "D5",
+    "patient_id": "PT-1136",
+    "synthetic": true,
+    "text": "Late filing denial. The patient brought in two notices from the plan and I scanned both. The top one is dated 15 June. We filed on 20 August, so that is 66 days and the limit after a notice is 60. Six days over. I would let this one go.",
+    "type": "billing_note"
+  }
+]

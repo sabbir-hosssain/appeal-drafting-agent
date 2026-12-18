@@ -1,0 +1,47 @@
+[
+  {
+    "author": "plan portal",
+    "date": "2026-02-05",
+    "doc_id": "D1",
+    "patient_id": "PT-1134",
+    "synthetic": true,
+    "text": "SH Plan B, checked at arrival on 5 February 2026. Member active since 1 January 2025. Order of benefits: SH Plan B pays second. Pays first: the other insurer, through the spouse's employer. Send claims to the first payer, then to SH Plan B with that payer's remittance.",
+    "type": "eligibility_record"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-07-08",
+    "doc_id": "D2",
+    "patient_id": "PT-1134",
+    "synthetic": true,
+    "text": "5 February visit, balance left after the other insurer. Sent to SH Plan B today. A colleague posted the other insurer's payment in the spring, she thinks some time in May, and remembers about 70 dollars with the rest put down to the deductible. She worked from paper. The sheet went into the off-site boxes with the rest of that month's post.",
+    "type": "billing_note"
+  },
+  {
+    "author": "clearinghouse",
+    "date": "2026-08-06",
+    "doc_id": "D3",
+    "patient_id": "PT-1134",
+    "synthetic": true,
+    "text": "History for SH Plan B, this patient, service date 02/05/2026, procedure ZZ003. Claims found: 1. Received 07/08/2026, accepted. No other claim for this service date was received at any time, accepted or rejected. Search covers everything our clinic sent from 1 February to 6 August 2026.",
+    "type": "submission_report"
+  },
+  {
+    "author": "the other insurer",
+    "date": "2026-05-21",
+    "doc_id": "D4",
+    "patient_id": "PT-1934",
+    "synthetic": true,
+    "text": "Remittance dated 21 May 2026. Provider: our clinic. Service date 5 February 2026, procedure ZZ003, billed 110.00. Allowed 92.00. Paid 73.60. Patient share 18.40, coinsurance. Adjustment 18.00. Send any remaining balance to the second payer with a copy of this remittance.",
+    "type": "other_payer_remit"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-08-07",
+    "doc_id": "D5",
+    "patient_id": "PT-1134",
+    "synthetic": true,
+    "text": "Denied as late. We were right to bill the other insurer first, so this one should go out as an appeal straight away. I have not requested the box from storage, and I have not asked the other insurer for a duplicate. The remittance filed behind this claim has someone else's patient number on it.",
+    "type": "billing_note"
+  }
+]

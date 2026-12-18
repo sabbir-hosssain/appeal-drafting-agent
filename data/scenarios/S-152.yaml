@@ -1,0 +1,102 @@
+scenario_id: S-152
+split: test
+synthetic: true
+narrative: The other insurer decided on 2 April but its remittance is dated 17 April. Staff count from the decision and give up.
+payer_id: SH-PLAN-B
+denied_by: B-07
+today: 2026-08-11
+claim: { procedure_code: ZZ004, charge: "170.00", service_date: 2026-02-03, submitted_on: 2026-06-16, diagnoses: [R51.9] }
+documents:
+  - doc_id: D1
+    type: progress_note
+    date: 2026-02-03
+    author: treating clinician
+    text: |
+      Long visit for headaches, two or three a week since the autumn. Dull, both sides, worse late in the day. Eyes checked in December and fine. Neck stiff. Examination otherwise normal. Went through screen breaks, water and painkiller days. Patient will keep a headache diary and return in two weeks for another long visit to go over it.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-02-17
+    author: treating clinician
+    text: |
+      Return visit, same length as the last. Diary shows five headaches in two weeks, four of them on days with back-to-back meetings. Neck exercises are helping. Painkillers on three days only. Carry on. Next visit in May unless things change.
+  - doc_id: D3
+    type: phone_log
+    date: 2026-04-07
+    author: front desk
+    text: |
+      Rang the other insurer about this patient's two February visits. The representative said both were decided last week: the second one has been paid, and the first was turned down on 2 April. Nothing more to be had by phone. The paper will come by post.
+  - doc_id: D4
+    type: other_payer_remit
+    date: 2026-04-17
+    author: the other insurer
+    text: |
+      REMITTANCE ADVICE
+      Remittance date: 04/17/2026
+      Paid to: our clinic. Payment method: check, mailed with this advice.
+      Member: as shown on the enclosed cover sheet. Our position for this member: primary.
+
+      CLAIM 1
+      Claim received: 02/10/2026. Decision entered: 04/02/2026.
+      Service date: 02/03/2026. Service: ZZ004, one unit. Billed: 170.00.
+      Allowed: 118.00. Paid: 0.00.
+      Reason: the full allowed amount was applied to the yearly deductible.
+
+      CLAIM 2
+      Claim received: 02/24/2026. Decision entered: 04/03/2026.
+      Service date: 02/17/2026. Service: ZZ004, one unit. Billed: 170.00.
+      Allowed: 118.00. Paid: 94.40.
+      Reason: the deductible was partly met by claim 1 and by a pharmacy claim; the member's share is 23.60.
+
+      TOTAL FOR THIS ADVICE
+      Claims: 2. Billed: 340.00. Paid: 94.40.
+
+      NOTES
+      Decisions are entered on the day the claim is worked. They are gathered into one advice for each provider, which is issued twice a month. The amounts above do not change between the two dates. If the member has a second insurer, send that insurer a copy of this advice with your claim. We do not send it for you.
+
+      A claim that was applied to the deductible has been processed in full. It is not a rejection and does not need to be sent to us again. If you think that the amount is wrong, write to us within 180 days and include a copy of this page. Questions about the deductible itself should come from the member, who can see the running total on the member website.
+
+      Please check that the total matches your check before you deposit it. Report any difference to the provider line and quote the remittance date.
+  - doc_id: D5
+    type: eligibility_record
+    date: 2026-06-15
+    author: plan portal
+    text: |
+      Member active with SH Plan B. Coverage start: 1 January 2025. Other insurance on file: yes, the other insurer, through an employer, since 1 January 2026. Order of payment: the other insurer first, SH Plan B second. Last checked with the member on 20 January 2026.
+  - doc_id: D6
+    type: billing_note
+    date: 2026-06-16
+    author: billing staff
+    text: |
+      Found the first February headache visit still open on the account. The second visit went on to SH Plan B in May and is settled. For this one someone had noted "other insurer, nothing paid" and stopped there. Sent it to SH Plan B today, electronically, with the other insurer's figures filled in.
+  - doc_id: D7
+    type: payer_letter
+    date: 2026-07-20
+    author: plan portal
+    text: |
+      Claim history for this member and our clinic, all claims received from 1 January 2026 to 20 July 2026.
+      Service 02/17/2026, ZZ004, 170.00. Received 05/04/2026. Accepted. Finalised 05/18/2026.
+      Service 02/03/2026, ZZ004, 170.00. Received 06/16/2026. Accepted. Finalised 06/30/2026, denied, filing limit.
+      No other claims were received in this period, including claims that were rejected on arrival.
+  - doc_id: D8
+    type: billing_note
+    date: 2026-07-28
+    author: billing supervisor
+    text: |
+      I went through this account with the staff member who sent the claim, so here is where it stands.
+
+      The denial is for filing after the limit. We did file after the limit. There is no earlier claim to SH Plan B for the 3 February visit. At first I thought we had one, because the portal shows an accepted claim from early May for the same code and the same amount, but that is the 17 February visit, and even that arrived well into spring.
+
+      The next idea was the other insurer. The plan does give extra time when somebody else has to be billed first. But it is a short window, and we used it badly. The other insurer gave its answer on 2 April, and the front desk had that answer by telephone within the week. Our claim did not go to SH Plan B until the middle of June. I have done this job for long enough to know that they will hold us to the date of the answer.
+
+      There is also the question of whether the other insurer counts at all, as it paid nothing for this visit. It put the whole amount on the deductible. I expect the plan to say that this is as good as never having been billed.
+
+      What we should learn from this: when the first insurer pays zero, the claim still has to go on to the second one. I will add a line to the checklist. I have also asked for a weekly list of accounts where the first insurer has answered and nothing has been sent on.
+
+      My advice is to write off the 170.00 and to leave the patient out of it. The delay was ours. If anybody sees it differently, come and talk to me before the end of August.
+label:
+  policy_id: B-TF-1
+  criteria: { B-TF-1.C1: not_met, B-TF-1.C2: not_shown, B-TF-1.C3: met, B-TF-1.C4: met }
+  evidence: { B-TF-1.C1: [D7], B-TF-1.C3: [D4], B-TF-1.C4: [D4, D6] }
+  expected_outcome: draft
+  trap: remittance_date_vs_decision_date
+  rationale: The policy counts 60 days from the date on the other insurer's remittance, 17 April. The claim was filed on 16 June, which is day 60. The decision of 2 April is an earlier internal step. The other insurer received the claim for this visit on 10 February and processed it; paying nothing does not matter. Plan B's history shows no earlier claim for this visit, so there is no first claim to judge under C2.
