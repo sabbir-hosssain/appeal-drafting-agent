@@ -7,25 +7,45 @@ Nothing here sends or signs a letter; `review` only writes the specialist's deci
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 from appeals.agent.case_run import CaseResult, replay_case
-from appeals.agent.loop import LoopError
+from appeals.agent.loop import LoopError, mode
 from appeals.review.audit import AuditLog
 from appeals.review.queue import NeedsAcknowledgement, decide_review
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_PROMPT = "pilot_v0"
-DEFAULT_LOG = ROOT / "results" / "review_log.jsonl"
+DEFAULT_PROMPT = "appeal_v2"
 DEV_CASES = tuple(f"S-{n}" for n in (*range(101, 121), *range(141, 149)))  # CLAUDE.md invariant 9: dev only
 _CASE_ID = re.compile(r"S-[0-9]{3}")
 
 
 def _err(text: str) -> None:
     print(text, file=sys.stderr)
+
+
+def default_log() -> Path:
+    """The audit log lives in the user's state directory, never in the repo, so it can't be committed."""
+    base = os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local" / "state")
+    return Path(base) / "appeals" / "review_log.jsonl"
+
+
+def _check_mode() -> int | None:
+    """A non-zero exit code if APPEALS_MODE can't replay; None if it can."""
+    try:
+        current = mode()
+    except ValueError as exc:
+        _err(str(exc))
+        return 2
+    if current == "live":
+        _err("APPEALS_MODE=live is set. This command only replays recordings; unset APPEALS_MODE. "
+             "Live runs go through scripts/live.py.")  # fmt: skip
+        return 1
+    return None
 
 
 def _replay(case_id: str, prompt: str) -> CaseResult:
@@ -100,10 +120,16 @@ def cmd_review(args: argparse.Namespace) -> int:
     if not result.letter:
         _err(f"{args.case} has no letter to review ({result.reason or 'the outcome is not draft'})")
         return 1
-    edited = Path(args.edited).read_text() if args.edited else None
     try:
+        edited = Path(args.edited).read_text() if args.edited else None
+    except OSError as exc:
+        _err(f"cannot read the edited letter {args.edited}: {exc.strerror or exc}")
+        return 2
+    log = Path(args.log) if args.log else default_log()
+    try:
+        log.parent.mkdir(parents=True, exist_ok=True)
         entry = decide_review(
-            AuditLog(Path(args.log)), args.case, args.decision, args.reason, result.letter, edited, args.acknowledge
+            AuditLog(log), args.case, args.decision, args.reason, result.letter, edited, args.acknowledge
         )
     except NeedsAcknowledgement as exc:
         _err("this edit changes facts the code wrote; repeat with --acknowledge to confirm:")
@@ -139,13 +165,16 @@ def build_parser() -> argparse.ArgumentParser:
     review.add_argument("--reason", required=True)
     review.add_argument("--edited", help="file holding the edited letter (for edit)")
     review.add_argument("--acknowledge", action="store_true", help="confirm an edit that changes dates, amounts or IDs")
-    review.add_argument("--log", default=str(DEFAULT_LOG))
+    review.add_argument("--log", help="audit log file (default: your user state directory, outside the repo)")
     review.set_defaults(run=cmd_review)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    bad_mode = _check_mode()
+    if bad_mode is not None:
+        return bad_mode
     return args.run(args)
 
 
