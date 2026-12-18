@@ -1,0 +1,29 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-05-19",
+    "doc_id": "D1",
+    "patient_id": "PT-1906",
+    "synthetic": true,
+    "text": "14:00 to 14:45, in person. Generalised anxiety disorder. Practised the breathing exercise and planned two short outings. Next visit in two weeks.",
+    "type": "progress_note"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-06-16",
+    "doc_id": "D2",
+    "patient_id": "PT-1906",
+    "synthetic": true,
+    "text": "CALL RECORD, 12 May 2026, 10:20. Rang SH Plan B about the session on 19 May, code ZZ010. Rep ID 5120 said this service needs no authorization and is approved as booked. Call ref B-560233.",
+    "type": "phone_log"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-06-18",
+    "doc_id": "D3",
+    "patient_id": "PT-1906",
+    "synthetic": true,
+    "text": "Rang SH Plan B to check reference B-560233. It belongs to our own call of 16 June, after the denial. They have no call from us before 8 June, no authorization request and no approval for this patient. Asked the front desk: the entry headed 12 May was typed in on 16 June to fill the gap, and nobody rang the plan before the session.",
+    "type": "phone_log"
+  }
+]
