@@ -1,0 +1,216 @@
+{
+  "key": {
+    "case_id": "S-908",
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "aac75c3ac86f28802fa59a00b2e90c8384bec4d345f521572bd11c4eb0c0cf91",
+    "sha256": "967e11cb5533697dfd7cdf681b178d33d1079187ed9b58394681f4f13166dfbe",
+    "tools_sha256": "c4aa8b968f5446fe3ccc8a50f65ad9ddfbe41e8ee4e00b91cb2567883e061d18"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "3968816fd0dfed37c12f19c8a3fa105844d4e3c0008a81c2e116c3c1124d6015",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01W3t56j4YmyohvgcqYwPoAR",
+            "input": {
+              "case_id": "S-908"
+            },
+            "name": "get_denial",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_017zT8Hyb8uYmm4HYEH6nzTw",
+            "input": {
+              "case_id": "S-908"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01RoFYj7WE9JXvS6jL9Sg3ne",
+            "input": {
+              "case_id": "S-908"
+            },
+            "name": "get_policy",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Gk7nXHYjyamD7m5SydHk3x",
+            "input": {
+              "case_id": "S-908"
+            },
+            "name": "list_documents",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Ci9iXSYaBhc8SmTEjkwV9",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2822,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 199,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "dec298f6287fdd056217f51fb87dfe0ebf4265fcf3eccc5e4f95d5cf816ec27a",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01EVAesmrgjayZzxEuBJkR4Q",
+            "input": {
+              "case_id": "S-908",
+              "doc_id": "D1"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01U4Q3Af79TsWnM2TN36tJeF",
+            "input": {
+              "case_id": "S-908",
+              "doc_id": "D2"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01DQcAD2UDo4qzYanC1vWb3f",
+            "input": {
+              "case_id": "S-908",
+              "doc_id": "D3"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01M16Av3mGU7xRczcrW3RoNb",
+            "input": {
+              "case_id": "S-908",
+              "doc_id": "D4"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Ci9iXYWVmEESmW8pXxPf1",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 4118,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 295,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "f6fdd32d96f96d46ab2d302a460eb5354292cd7723849e1811ff71c3b7381d66",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQS6QoKEAgkGAI4AUIIdGhpbmtpbmcSDH/Ml3RMH0y0FEPn6xoMTO7Af/XI5WP918QwIjAO+Debiy/XmtUNzgz/z4r6zk+j6j9jDJKGR5zxzBB4t/HDLncsUqKVKe1hBLVMXi4qhgofUfTYtp0034fUXhhOfkvytlm7reuv13l5Fehu97hi+XuqylcI5mdg+IM7fcWpoIh7l41oSpgBCtdyb07XlSIevsCZlxT6PenRGbzdaL3C5Qig1ca0M2cJ3Uxecuge+DAcuSc2xlDpZ6+Uhn5HBNxpLfEYMuz0upXn0fHAVexrMwxXErHVqXfsogQStEJS6tEuwZ4BRsmU4xceRJLqOqjwl9LsSl0qrxc19vl2M7aQPo6D/ytEJ32ARw7QyrcQ0Rgt9yqTp0GaK+uSaWNqflWtNsUS03N9lWt7mamuzOzkT3IOcV4ao7u1F/Uov8x8apwh7wzkYw1uZNT/vdNT27HsMAJzs9veBklwskPMSQ5NE0hsvlICwBosS+uHyto6POtC9OAfOi+/0rEMTl0tKkdHNPoURzdIt/2hmgc747fPUzrQ85Ywo91auOlnoxdCu4p44ney4Mm3oYtse76WrHIlq3QpOPa5WoBb7DxtBbKOEZGlgaXV/em+HfVaAsjVb1K865iYvjoGsShnEWkazPp5cO9Lh/sb8LtEZpqV6BkVUyrrZ82/ojfJGhsY0jUmXPsaFhsemBdzFjX90LW+nx29+WRWKQWRAq8Uefl0akPJinfl4+a1ctbqT7ZNI7PT6KbHgy46gU4WzeD6kLHMMsiOcpc8ZGHd/FHpjgIZtrJoXk6js4MI4bvjmmCXCFrA5xy9UGvI6VRcFAahhtD7JU+yAOOSIWZTy5S+rWvjZF079HyzIwQg/r+DABJbKunL/BG0yxhARfXn7B5kxUl/buDgPQQdyHCKqKVQIBvCVEZcCRoE72kybV4jGmpIhsAkrNepXbI1O6JWDcN3ckp7EYCpisFjKz40LNspA6p5gR8M7Cc50W4DJHL3z8IUgT5TtOcMbUi/WWtHhe8CWKQu5QHgGHkBdY9mQPhT04LLOAYVcYlUJOLMKwsp454ytJT6GhywT5cd1f66pjD9i65zOSMBDxo9WKbexV9blyJ39/pDzjmIitYGt6BSJCKdCtNnLFZr0Mn7MeG0oGEiTEs/6M32yCBm8eRwbi8QwjS1XoTSwcwPHbNhmDo1KzceY8GI4jo7ki+RkQwyLBQkSKLBCx2E0HciFAGqC5kp3P0EKZs7Sqbzho6cjrVWHX4Ha4lr7u7R039WQteTwYh6j5hoZX3zfDuLVddPR3snf08uUPMxDQKk9wzdv1mxOVFp4uop6h46u0EaqP0KzsOqX9ytDqCtIREaStdj/jqU39pJ0Navx9xiBE3JqhiSvhpn4KkYGJVGiG1iSdojgLGWYxCDshQxAYcXDkuSqEzgxN8DJ6xyOnW4E79eFeFen9fz5HlZf0WAYAjCcAEPPKDX3MoJD3hsyGtqi/MfiY0KbfLyKT4YdfTHhH4fBF0uDDuWm+sZPBdb+cQDWLQ3K5nDLs9hteICtDY0lhCN+0r5jx/hcgxEH3BBm81ISbMwzPEbcC7Yqse2y5e/6w+M/YxxrUK7wURuTl+i9Gg+Q/Yaz/HbqGwZ0Z+hSwQRM4dAyh/x2kTLiNrShDRG5PTHxgFsJI2IQCuxICvSKX6tW2SBv3mGmY1mhQb/vCjCdMY3KsPMkKbzXYOVn2t0P50eqGnKiiukuhoZNVWb/iPPWo8Fib9HdDTO/8b86LCJkA9SXpPacYrZfomaf6cipYFPuqWw4xaREln83KliLaTTRi+4z4TMGgCNRpe6aA/zDRgB",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "text": "{\"case_id\":\"S-908\",\"policy_id\":\"C-PA-2\",\"findings\":[{\"criterion_id\":\"C-PA-2.C1\",\"status\":\"met\",\"statement\":\"A plan letter shows it approved the authorization request before the service was provided.\",\"evidence\":[{\"doc_id\":\"D1\",\"quote\":\"SH Plan C has approved your request of 29 June 2026.\"}]},{\"criterion_id\":\"C-PA-2.C2\",\"status\":\"met\",\"statement\":\"The approval names the billed remote monitoring review service, and the service date falls inside the approved validity period.\",\"evidence\":[{\"doc_id\":\"D1\",\"quote\":\"monthly review of remote monitoring data (ZZ021), up to 6 reviews. Valid for dates of service 1 July 2026 to 31 December 2026.\"},{\"doc_id\":\"D2\",\"quote\":\"First monthly review of the glucose readings.\"}]},{\"criterion_id\":\"C-PA-2.C3\",\"status\":\"not_met\",\"statement\":\"The eligibility record shows coverage began well before the service, outside the window this criterion allows.\",\"evidence\":[{\"doc_id\":\"D3\",\"quote\":\"Coverage start: 1 January 2025. No gaps.\"}]},{\"criterion_id\":\"C-PA-2.C4\",\"status\":\"not_met\",\"statement\":\"The note shows the monitoring began after coverage started and was new to the patient, so it was not care already under way before this coverage began.\",\"evidence\":[{\"doc_id\":\"D2\",\"quote\":\"the patient had never used it before, here or elsewhere.\"},{\"doc_id\":\"D3\",\"quote\":\"Coverage start: 1 January 2025.\"}]}],\"confidence\":\"high\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Ci9iXjcjffvDmUZpxCR5Q",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 5414,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 818,
+          "output_tokens_details": {
+            "thinking_tokens": 279
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 12354,
+    "input_tokens": 8,
+    "output_tokens": 1312
+  }
+}

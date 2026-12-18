@@ -205,6 +205,26 @@ def test_a_stale_recording_raises_and_writes_nothing(bench: Bench, tmp_path: Pat
     assert not (tmp_path / "results.json").exists()
 
 
+def committed() -> Raw:
+    return json.loads(live_results.RESULTS.read_text())
+
+
+def test_the_committed_report_is_what_the_committed_recordings_give() -> None:
+    assert committed() == live_results.build("appeal_v2")
+
+
+def test_the_committed_report_accounts_for_every_run_and_every_attempt() -> None:
+    report = committed()
+    listed = [(r["case_id"], r["run"]) for r in report["runs"]]
+    wanted = [(sid, n) for sid in SPECS for n in range(1, live_results.RUNS + 1)]
+    assert sorted(listed + [(m["case_id"], m["run"]) for m in report["not_run"]]) == wanted
+    rows = [json.loads(line) for line in (loop.ROOT / "results" / "spend.jsonl").read_text().splitlines() if line]
+    ours = [r for r in rows if r["case_id"] in SPECS]
+    assert {r["prompt_id"] for r in ours} == {"appeal_v2"}
+    assert len(ours) <= 24  # the story's limit, failed attempts included
+    assert sorted((r["case_id"], r["repeat"]) for r in ours if r["ok"]) == listed  # no finished run was sent twice
+
+
 def test_the_same_recordings_write_the_same_file(bench: Bench, tmp_path: Path) -> None:
     bench.play("S-908", honest("S-908"))
     for name in ("a.json", "b.json"):
