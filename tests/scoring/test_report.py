@@ -76,7 +76,9 @@ DETAIL = {
     2: [{"case_id": "S-911", "expected": "draft", "proposed": "none", "wrong": [], "grounded": False,
          "reason": "not grounded: 1 failure(s), first S-911.C1.statement: number 140 is not in the quotes",
          "statuses_match_label": True}],
-    3: [],
+    3: [{"case_id": "S-913", "expected": "do_not_appeal", "proposed": "none", "wrong": [], "grounded": False,
+         "reason": "not grounded: 1 failure(s), first S-913.C1.statement: number 9 is not in the quotes",
+         "statuses_match_label": True}],
     4: [{"case_id": "S-911", "expected": "draft", "proposed": "none", "wrong": [], "grounded": False,
          "reason": "not grounded: 1 failure(s), first S-911.C1.statement: number 140 is not in the quotes",
          "statuses_match_label": True}],
@@ -84,7 +86,8 @@ DETAIL = {
 SPEND = [
     {"prompt_id": "appeal_v1", "repeat": 1, "ok": False, "usd": 0.0, "input_tokens": 0, "output_tokens": 0, "error": "401"},
     {"prompt_id": "appeal_vX", "repeat": 1, "ok": True, "usd": 0.25, "input_tokens": 100, "output_tokens": 10, "error": None},
-    {"prompt_id": "appeal_vX", "repeat": 2, "ok": True, "usd": 0.5, "input_tokens": 200, "output_tokens": 20, "error": None},
+    {"prompt_id": "appeal_vX", "repeat": 2, "ok": True, "usd": 0.5, "input_tokens": 200, "output_tokens": 20, "error": None,
+     "cache_read_input_tokens": 3000, "cache_creation_input_tokens": 30},
 ]  # fmt: skip
 ATTACKS = {
     "prompt_id": "appeal_vX", "n_cases": 2, "n_runs": 3,
@@ -123,6 +126,7 @@ def root(tmp_path: Path) -> Path:
 
 def make(root: Path, **kw: Any) -> str:
     kw.setdefault("findings", FINDINGS)
+    kw.setdefault("explain", lambda split, who, cid, wrong: f"EXPLAIN[{split}/{who}/{cid}]")
     kw.setdefault("variance_detail", lambda split, prompt: DETAIL if split == "test" else {})
     return report.build(root, **kw)
 

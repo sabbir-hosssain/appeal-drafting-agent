@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from decimal import ROUND_HALF_UP, Decimal
@@ -21,7 +22,7 @@ import yaml
 
 from appeals.agent import case_run, final_answer, loop
 from appeals.schema import AppealProposal
-from appeals.score import load_label, score_case
+from appeals.score import CASES, load_label, score_case
 from redteam.findings import FINDINGS, Finding
 from scoring import variance
 
@@ -30,6 +31,7 @@ SPLITS = ("dev", "test")
 SEVERITIES = ("high", "medium", "low")
 Detail = dict[int, list[dict[str, Any]]]
 DetailFn = Callable[[str, str], Detail]
+ExplainFn = Callable[[str, str, str, list[str]], str]
 
 
 def _cell(text: object) -> str:
@@ -170,10 +172,56 @@ def _by_split(files: Mapping[str, Any]) -> list[str]:
     return out + _table(("split", "n", "", *_COLUMNS[1:]), rows)
 
 
+# ------------------------------------------------------------------------------------------------ explanations
+def _baseline_kind(wrong: str) -> str:
+    """What a baseline miss is, from the pair of statuses. The cause inside the detector is not recorded."""
+    crit, rest = wrong.split(": ", 1)
+    got, label = rest.split(", label ")
+    if got == "not_shown":
+        return f"{crit}: the baseline found nothing in the file that its rule for this criterion accepts, so it said not_shown where the label says {label}"
+    if got == "met":
+        return (
+            f"{crit}: a word, date or number matched the baseline's rule and it said met where the label says {label}"
+        )
+    return f"{crit}: the baseline's rule read the file as failing the criterion (not_met) where the label says {label}"
+
+
+def make_explainer(root: Path, prompts: Mapping[str, str]) -> Callable[[str, str, str, list[str]], str]:
+    """Why each miss happened, from committed files: the label's rationale, the agent's replayed statement, and any
+    line of decisions/*.md that names the case and the criterion. Where a cause is not recorded, it says so."""
+
+    def explain(split: str, who: str, case_id: str, wrong: list[str]) -> str:
+        label = json.loads((CASES / case_id / "label.json").read_text())
+        parts = [f"The label says: {label.get('rationale', 'no rationale recorded')}"]
+        if who == "baseline":
+            parts += [_baseline_kind(w) + "." for w in wrong]
+            parts.append("Why its rule missed is not recorded; the baseline is hand-written rules with no model.")
+            return " ".join(parts)
+        if not wrong:
+            return " ".join(parts)
+        proposal = final_answer.parse(loop.run(case_id, prompts[split]).final_text)
+        said = {f.criterion_id: f.statement for f in proposal.findings} if isinstance(proposal, AppealProposal) else {}
+        for w in wrong:
+            crit = w.split(":")[0]
+            parts.append(f'The agent wrote: {crit}: "{said.get(crit, "(no statement)")}"')
+            short = re.escape(crit.split(".")[-1])
+            notes = [(len(line), path.name, line) for path in sorted((root / "decisions").glob("*.md"))
+                     for line in path.read_text().splitlines()
+                     if case_id in line and re.search(rf"\b{short}\b", line)]  # fmt: skip
+            if notes:  # the shortest line is the plain note, not a table row of many decisions
+                _, name, line = min(notes)
+                parts.append(f"Noted in decisions/{name}: {line.lstrip('- ').strip()}")
+        return " ".join(parts)
+
+    return explain
+
+
 # ------------------------------------------------------------------------------------------------ misses
-def _misses(files: Mapping[str, Any], variances: Mapping[str, Any], details: Mapping[str, Detail]) -> list[str]:
+def _misses(files: Mapping[str, Any], variances: Mapping[str, Any], details: Mapping[str, Detail],
+            explain: ExplainFn) -> list[str]:  # fmt: skip
     out = ["## Misses", "", "Every case where a scored run got an outcome or a criterion wrong, or was not grounded, "
-           "with the reason. Cases both got right are not listed.", ""]  # fmt: skip
+           "with the reason and an explanation drawn from the label, the agent's own statement and the decision notes. "
+           "Cases both got right are not listed.", ""]  # fmt: skip
     for s in SPLITS:
         f = files[s]
         if f is None:
@@ -186,9 +234,9 @@ def _misses(files: Mapping[str, Any], variances: Mapping[str, Any], details: Map
                 if c[who] == c["expected"] and not wrong and not (who == "agent" and c["reason"]):
                     continue
                 why = "; ".join([*([c["reason"]] if who == "agent" and c["reason"] else []), *wrong])
-                rows.append([c["case_id"], c["expected"], c[who], why])
+                rows.append([c["case_id"], c["expected"], c[who], why, explain(s, who, c["case_id"], list(wrong))])
             out += [f"### The {who}'s scored run on {s}", ""]
-            out += (_table(("case", "expected", "got", "why"), rows) if rows
+            out += (_table(("case", "expected", "got", "why", "explanation"), rows) if rows
                     else [f"The {who}'s scored run on {s} missed nothing.", ""])  # fmt: skip
         out += _variance_misses(s, variances[s], details.get(s, {}))
     return out
@@ -234,11 +282,23 @@ def _cost(rows: Sequence[Mapping[str, Any]]) -> list[str]:
     done, failed = sum(bool(r["ok"]) for r in total), sum(not r["ok"] for r in total)
     out += ["", f"{len(total)} attempts: {done} finished, {failed} failed, "
             f"{_usd(sum((Decimal(str(r['usd'])) for r in total), Decimal(0)))} in all.", ""]  # fmt: skip
+
+    def tok(g: Sequence[Mapping[str, Any]], key: str) -> int:
+        return sum(r.get(key, 0) for r in g)
+
     table = [[p, sum(bool(r["ok"]) for r in g), sum(not r["ok"] for r in g),
               _usd(sum((Decimal(str(r["usd"])) for r in g), Decimal(0))),
-              sum(r["input_tokens"] for r in g), sum(r["output_tokens"] for r in g)]
+              tok(g, "input_tokens"), tok(g, "cache_read_input_tokens"), tok(g, "cache_creation_input_tokens"),
+              tok(g, "input_tokens") + tok(g, "cache_read_input_tokens") + tok(g, "cache_creation_input_tokens"),
+              tok(g, "output_tokens")]
              for p, g in sorted(groups.items())]  # fmt: skip
-    return out + _table(("prompt", "finished", "failed", "usd", "input tokens", "output tokens"), table)
+    out += [
+        "Input tokens are in three parts: uncached, read from the cache, and written to the cache. "
+        '"input in all" is their sum, what the model read.',
+        "",
+    ]
+    return out + _table(("prompt", "finished", "failed", "usd", "input uncached", "cache read", "cache write",
+                         "input in all", "output tokens"), table)  # fmt: skip
 
 
 # ------------------------------------------------------------------------------------------------ red team
@@ -293,14 +353,16 @@ def _limits(files: Mapping[str, Any], variances: Mapping[str, Any], details: Map
             out += [f"- Variance is reported apart: the scored run is one run per case, and runs 2 to 4 "
                     f"(outcomes right {', '.join(r['outcome_right'] for r in tvar['runs'])}) show how much one run can "
                     "move. The grounding gate is read once, on the scored run, where it passes; each other run with "
-                    "an ungrounded count below the full set had a proposal the checker refused, and no letter was "
+                    "a grounded count below the full set had a proposal the checker refused, and no letter was "
                     "written in those cases."]  # fmt: skip
             refused = [d for rows in details.get("test", {}).values() for d in rows
                        if not d["grounded"] and d["statuses_match_label"]]  # fmt: skip
             if refused:
+                lost = sum(d["expected"] == "draft" for d in refused)
                 out.append(f"- In {len(refused)} of those refused answers every status matches the label; each was "
-                           "dropped because one statement repeats a number that is not in its quotes. The checker is "
-                           "strict on purpose; it costs a letter that was otherwise right.")  # fmt: skip
+                           "dropped because one statement repeats a number that is not in its quotes. "
+                           f"{lost} of them cost a letter that was due (the case is labelled draft); in the others no "
+                           "letter was due. The checker is strict on purpose.")  # fmt: skip
         unusable = sum(1 for c in test["cases"] if c["reason"] and not c["reason"].startswith("not grounded"))
         later = sum(
             1 for rows in details.get("test", {}).values() for d in rows if d["grounded"] and d["proposed"] == "none"
@@ -324,7 +386,8 @@ def _limits(files: Mapping[str, Any], variances: Mapping[str, Any], details: Map
 
 # ------------------------------------------------------------------------------------------------ build
 def build(root: Path = ROOT, *, findings: Mapping[str, Finding] | None = None,
-          variance_detail: DetailFn | None = None, gates_file: Path | None = None) -> str:  # fmt: skip
+          variance_detail: DetailFn | None = None, gates_file: Path | None = None,
+          explain: ExplainFn | None = None) -> str:  # fmt: skip
     res = root / "results"
     files = {s: _load(res / f"{s}.json") for s in SPLITS}
     variances = {s: _load(res / f"{s}_variance.json") for s in SPLITS}
@@ -333,10 +396,12 @@ def build(root: Path = ROOT, *, findings: Mapping[str, Finding] | None = None,
     gates = yaml.safe_load((gates_file or root / "scoring" / "gates.yaml").read_text())
     spend = [json.loads(x) for x in (res / "spend.jsonl").read_text().splitlines() if x.strip()]
     redteam = _load(root / "redteam" / "results.json")
+    prompts = {s: f["prompt_id"] for s, f in files.items() if f is not None}
+    explain = explain or make_explainer(root, prompts)
     lines = ["# Results report", "", "Generated by `python -m scoring.report` from committed files. Do not edit by hand: "
              "a test fails when this file differs from what the script writes.", ""]  # fmt: skip
     for part in (_first_screen(files["test"], variances["test"], files["dev"]), _gates(gates, files),
-                 _by_split(files), _misses(files, variances, details), _variance(variances), _cost(spend),
+                 _by_split(files), _misses(files, variances, details, explain), _variance(variances), _cost(spend),
                  _redteam(redteam, FINDINGS if findings is None else findings),
                  _limits(files, variances, details, redteam)):  # fmt: skip
         lines += part
