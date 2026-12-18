@@ -12,7 +12,12 @@ import pytest
 from appeals.tools import CASES
 from viewer.build import build, highlight
 
-CASE_IDS = sorted(p.name for p in CASES.iterdir() if (p / "case.json").is_file())
+
+def _is_dev(case_dir: Path) -> bool:
+    return json.loads((case_dir / "label.json").read_text()).get("split") == "dev"
+
+
+CASE_IDS = sorted(p.name for p in CASES.iterdir() if (p / "case.json").is_file() and _is_dev(p))
 SAMPLE = CASE_IDS[:6]
 
 
@@ -199,6 +204,19 @@ def test_a_case_that_is_not_dev_is_refused(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="not a dev case"):
         build(tmp_path / "out", cases=["S-102"], root=root)
     assert not (tmp_path / "out" / "S-102.html").exists()
+
+
+def test_no_case_list_builds_dev_cases_and_leaves_test_cases_out(tmp_path: Path) -> None:
+    root = _fixture_root(tmp_path)
+    shutil.copytree(root / "S-102", root / "S-998")
+    label_file = root / "S-998" / "label.json"
+    label_file.write_text(json.dumps({**json.loads(label_file.read_text()), "split": "test"}))
+    written = build(tmp_path / "out", root=root)
+    assert tmp_path / "out" / "S-102.html" in written
+    assert not (tmp_path / "out" / "S-998.html").exists()
+    assert "S-998" not in (tmp_path / "out" / "index.html").read_text()
+    with pytest.raises(ValueError, match="not a dev case"):
+        build(tmp_path / "out2", cases=["S-998"], root=root)
 
 
 # --- V2: the agent's findings beside the baseline's ---------------------------------------------------------------
