@@ -6,7 +6,8 @@ Every check reads GitHub, never an agent's report. One failed check refuses the 
   2. every required check succeeded on the head commit
   3. the newest reviewer verdict for that exact commit approves it: a comment whose first line is
      `VERDICT: APPROVED <full sha> tests=<count>` (or `VERDICT: CHANGES_REQUESTED <full sha>`)
-  4. no protected path is touched; no test is removed, skipped or marked xfail
+  4. no protected path is touched; no test is removed, skipped or marked xfail. Text that only names a skip, such as
+     a string in a table of attacks, is told from a real one by parsing the file before and after
   5. the body says `Part of #N` and has no closing keyword
 The merge names the head commit, so a push between the check and the merge makes GitHub refuse it.
 Protected (.claude/protected-paths.txt). Limit: builder and reviewer share one GitHub account, so GitHub cannot prove
@@ -16,11 +17,15 @@ which agent wrote a verdict.
 from __future__ import annotations
 
 import argparse
+import ast
+import base64
+import binascii
 import fnmatch
 import json
 import re
 import subprocess
 import sys
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -33,6 +38,7 @@ CLOSING = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#\d+", re.I
 REMOVED_TEST = re.compile(r"^-\s*(?:async\s+)?def (test_\w+)", re.M)
 ADDED_TEST = re.compile(r"^\+\s*(?:async\s+)?def (test_\w+)", re.M)
 DISABLED = re.compile(r"^\+.*(?:pytest\.(?:mark\.)?(?:skip|xfail|skipif)|unittest\.skip|collect_ignore|--deselect)", re.M)
+SWITCHES = {"skip", "skipif", "xfail", "importorskip", "skipTest", "skipIf", "skipUnless", "collect_ignore", "collect_ignore_glob"}
 Api = Callable[..., Any]
 
 
@@ -94,7 +100,7 @@ def problems(number: int, api: Api, patterns: list[str]) -> tuple[list[str], str
             if path not in held_out() and any(fnmatch.fnmatch(path, p) for p in patterns):
                 bad.append(f"protected path {path}: this needs the architect")
         if item["filename"].startswith("tests/") or (item.get("previous_filename") or "").startswith("tests/"):
-            bad += test_problems(item)
+            bad += test_problems(item, lambda path, ref: source(api, path, ref), (pull["base"].get("sha", "main"), head))
         if item["filename"] in ("pyproject.toml", "conftest.py") and DISABLED.search(item.get("patch") or ""):
             bad.append(f"{item['filename']} turns tests off")
     body = pull.get("body") or ""
@@ -105,7 +111,47 @@ def problems(number: int, api: Api, patterns: list[str]) -> tuple[list[str], str
     return bad, head
 
 
-def test_problems(item: dict[str, Any]) -> list[str]:
+def source(api: Api, path: str, ref: str) -> str | None:
+    """A file's text at a commit, or None when GitHub doesn't give it."""
+    got = api(f"{REPO}/contents/{path}?ref={ref}")
+    try:
+        return base64.b64decode(got["content"]).decode()
+    except (KeyError, TypeError, binascii.Error, UnicodeDecodeError):
+        return None
+
+
+def switches(text: str) -> Counter[str]:
+    """Each place where the code itself, not a string or a comment, could turn a test off."""
+    tree = ast.parse(text)
+    handled = {id(n) for h in ast.walk(tree) if isinstance(h, ast.ExceptHandler) and h.type for n in ast.walk(h.type)}  # except pytest.skip.Exception
+    found: Counter[str] = Counter()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and node.attr in SWITCHES and id(node) not in handled:
+            found[node.attr] += 1
+        elif isinstance(node, ast.Name) and node.id in SWITCHES:
+            found[node.id] += 1
+        elif isinstance(node, ast.alias) and node.name in SWITCHES:
+            found[node.name] += 1
+    return found
+
+
+def only_text(item: dict[str, Any], read: Callable[[str, str], str | None], refs: tuple[str, str]) -> bool:
+    """True when the matched lines only mention a skip: the code holds no more of them than before. Any doubt is False."""
+    name = item["filename"]
+    if not name.endswith(".py") or name.endswith("conftest.py"):
+        return False
+    after = read(name, refs[1])
+    before = "" if item["status"] == "added" else read(item.get("previous_filename") or name, refs[0])
+    if after is None or before is None:
+        return False
+    try:
+        return not switches(after) - switches(before)
+    except (SyntaxError, ValueError):
+        return False
+
+
+def test_problems(item: dict[str, Any], read: Callable[[str, str], str | None] = lambda path, ref: None,
+                  refs: tuple[str, str] = ("", "")) -> list[str]:  # fmt: skip
     name, patch = item["filename"], item.get("patch")
     if item["status"] == "removed":
         return [f"test file {name} is deleted"]
@@ -113,7 +159,7 @@ def test_problems(item: dict[str, Any]) -> list[str]:
         return [] if item["status"] == "renamed" and not item["changes"] else [f"GitHub shows no diff for {name}; a person must look"]
     gone = set(REMOVED_TEST.findall(patch)) - set(ADDED_TEST.findall(patch))
     out = [f"{name} removes {', '.join(sorted(gone))}"] if gone else []
-    return out + ([f"{name} skips or xfails a test"] if DISABLED.search(patch) else [])
+    return out + ([f"{name} skips or xfails a test"] if DISABLED.search(patch) and not only_text(item, read, refs) else [])
 
 
 def main(argv: list[str] | None = None, api: Api = gh) -> int:

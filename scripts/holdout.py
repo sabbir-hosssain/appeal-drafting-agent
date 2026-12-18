@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 KEY = Path(os.environ.get("APPEAL_HOLDOUT_KEY_FILE", Path.home() / ".appeal-holdout-key"))
 FROZEN = ("prompts/*.md", "src/appeals/*.py", "src/appeals/agent/*.py", "data/policies/*.yaml", "scoring/gates.yaml",
-          "docs/LABELING.md")  # fmt: skip
+          "scoring/run.py", "docs/LABELING.md")  # fmt: skip
 
 
 def paths(root: Path) -> dict[str, Path]:
