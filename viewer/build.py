@@ -276,15 +276,27 @@ def _index(rows: Sequence[dict[str, str]]) -> str:
         f"<tbody>{lines}</tbody></table></section>"))  # fmt: skip
 
 
+def _split(root: Path, case_id: str) -> str | None:
+    label_file = root / case_id / "label.json"
+    return json.loads(label_file.read_text()).get("split") if label_file.is_file() else None
+
+
 def build(out: Path, cases: Sequence[str] | None = None, root: Path = CASES, prompt_id: str = DEFAULT_PROMPT,
           recordings_dir: Path = loop.RECORDINGS_DIR) -> list[Path]:  # fmt: skip
-    """Write index.html and one page per case into `out`. Only dev cases; anything else raises."""
-    ids = list(cases) if cases else sorted(p.name for p in root.iterdir() if (p / "case.json").is_file())
+    """Write index.html and one page per case into `out`. With no case list: the dev cases, the rest left out.
+
+    A named case that is not dev raises, and so does a folder with no dev case."""
+    if cases:
+        ids = list(cases)
+    else:
+        found = sorted(p.name for p in root.iterdir() if (p / "case.json").is_file())
+        ids = [c for c in found if _split(root, c) == "dev"]
+        if not ids:
+            raise ValueError(f"{found[0]} is not a dev case" if found else "no case found")
     for case_id in ids:
-        label_file = root / case_id / "label.json"
-        if not label_file.is_file():
+        if not (root / case_id / "label.json").is_file():
             raise ValueError(f"no case {case_id}")
-        if json.loads(label_file.read_text()).get("split") != "dev":
+        if _split(root, case_id) != "dev":
             raise ValueError(f"{case_id} is not a dev case")
     out.mkdir(parents=True, exist_ok=True)
     written, rows = [], []
