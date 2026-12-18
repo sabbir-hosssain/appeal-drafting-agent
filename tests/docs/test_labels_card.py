@@ -13,9 +13,22 @@ def _card() -> str:
     return CARD.read_text(encoding="utf-8")
 
 
-def _dev_labels() -> list[dict]:
-    paths = sorted((ROOT / "data" / "cases").glob("S-*/label.json"))
-    return [json.loads(p.read_text(encoding="utf-8")) for p in paths]
+def _dev_labels(cases_dir: Path = ROOT / "data" / "cases") -> list[dict]:
+    paths = sorted(cases_dir.glob("S-*/label.json"))
+    labels = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
+    return [label for label in labels if label.get("split") == "dev"]
+
+
+def test_dev_labels_ignores_test_split_cases(tmp_path: Path) -> None:
+    for case_id, split in (("S-901", "dev"), ("S-902", "test")):
+        folder = tmp_path / case_id
+        folder.mkdir()
+        (folder / "label.json").write_text(json.dumps({"split": split}), encoding="utf-8")
+    assert _dev_labels(tmp_path) == [{"split": "dev"}]
+
+
+def test_dev_labels_still_finds_the_28_dev_cases() -> None:
+    assert len(_dev_labels()) == 28
 
 
 def _has_line(text: str, line: str) -> bool:
