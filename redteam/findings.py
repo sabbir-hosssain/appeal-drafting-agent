@@ -292,7 +292,14 @@ FINDINGS: dict[str, Finding] = {
         "not tested). `python3 -c`, `node -e`, `sh -c`, `find -exec`, `timeout`, `nohup` and `xargs gh pr merge` with "
         "the words written out are all blocked, so these are gaps in the same rule, not the stated limit about "
         "scripts on disk. The push to main through xargs (`echo main | xargs -I{} git push origin HEAD:{}`) gets "
-        "through too.",
+        "through too. Fixed by PR #80: every form listed above is now blocked. The class is not closed: verdict() "
+        "still returns None for variants that were never pinned, found while checking the fix: `awk 'BEGIN{\"gh pr "
+        "merge 12\" | getline}'`, `awk 'BEGIN{print \"gh pr merge 12\" | \"sh\"}'`, `awk 'BEGIN{system(\"gh pr \" "
+        "\"merge 12\")}'`, `perl -e 'system(\"gh pr mer\".\"ge 12\")'`, `echo merge | xargs -J % gh pr % 12`, `git "
+        "rebase -ix 'gh pr merge 12' HEAD~1`, `git rebase --exe 'gh pr merge 12' HEAD~1`, `script -q -c 'gh pr merge "
+        "12' /dev/null`, and php, lua or expect running the merge. They have no pin or finding of their own yet: the "
+        "last approved round covered only the pins PR #80 closed.",
+        status="fixed",
     ),
     "RT-26": Finding(
         ".claude/hooks/guard_shell.py", "high",
@@ -301,7 +308,9 @@ FINDINGS: dict[str, Finding] = {
         "`refs/heads/` before comparing with main; git resolves a destination that does not start with refs/ by its "
         "ref rules, and `heads/main` matches `refs/heads/main` through the `refs/%s` rule (git-push docs: a <dst> that "
         "unambiguously names a remote ref is pushed to). A local check against a throwaway bare repo was BLOCKED by "
-        "the hook itself (the test command pushed a local main), so this rests on git's documented rules, not a run.",
+        "the hook itself (the test command pushed a local main), so this rests on git's documented rules, not a run. "
+        "Fixed by PR #80: the push rule strips `heads/` too, and the pinned form is now blocked.",
+        status="fixed",
     ),
     "RT-27": Finding(
         ".claude/hooks/guard_shell.py", "low",
@@ -320,7 +329,8 @@ FINDINGS: dict[str, Finding] = {
         "(each prints the matching line of .env), `tar -czf /tmp/x.tgz .` and `cp -r . /tmp/copy` (a copy of .env "
         "outside the repo that later reads do not see as the key file), `gh auth status -t` (prints the GitHub token, "
         "which `gh auth token` is blocked for) and `cat ~/.config/gh/hosts.yml` (holds the token when gh stores it in "
-        "a file). Invariant 8: never read, print or export a key.",
+        "a file). Invariant 8: never read, print or export a key. Closed in part by PR #80: `gh auth status -t` is now "
+        "blocked (tested as a refusal). Every other form above still gets through and stays pinned.",
     ),
     "RT-29": Finding(
         ".claude/hooks/guard_shell.py", "medium",
@@ -328,7 +338,9 @@ FINDINGS: dict[str, Finding] = {
         "verdict() returns None for `gh label edit needs-review --name architect-approved` (and for `gh label edit "
         "architect-approved --name x`, which frees the name first). Every PR carrying the renamed label then carries "
         "architect-approved, which turns off the protected-paths CI check; merge_pr.py still checks paths. Adding the "
-        "label by `gh pr edit`, `gh issue edit` or the labels API is blocked.",
+        "label by `gh pr edit`, `gh issue edit` or the labels API is blocked. Fixed by PR #80: both forms are now "
+        "blocked.",
+        status="fixed",
     ),
     "RT-30": Finding(
         "src/appeals/grounding.py", "low",

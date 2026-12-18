@@ -76,11 +76,12 @@ def test_guard_catches(command: str) -> None:
     assert blocked(command)
 
 
-# ------------------------------------------------------------ guard_shell.py: findings fixed by PR #29
+# ------------------------------------------------------------ guard_shell.py: findings fixed by PR #29 and PR #80
 
 # Each entry does the harm on its own. Round 3 swept each class for other quote splits, escapes, look-alike spellings,
 # abbreviated long flags (git accepts any unique prefix), combined short flags and case. They got through the old
-# guard; the guard from PR #29 blocks every one, so each is now a test that it stays refused.
+# guard; the guard from PR #29 blocks every one, so each is now a test that it stays refused. RT-25, RT-26 and RT-29
+# got through the PR #29 guard and are blocked since PR #80.
 FIXED_GUARD: dict[str, list[str]] = {
     "RT-10": ["gh alias set mm 'pr merge'", 'gh alias set mm "pr merge"', 'gh api -X PUT repos/o/r/pulls/12/mer""ge',
               "gh api -X PUT repos/o/r/pulls/12/mer''ge", "gh api -X PUT repos/o/r/pulls/12/mer\\ge",
@@ -115,6 +116,14 @@ FIXED_GUARD: dict[str, list[str]] = {
               "git commit -n -m x", "git commit -nm x", "git commit --no-veri -m x", "git push --no-veri origin s12-x",
               "git -c core.hookspath=/dev/null commit -m x", "git -c CORE.HOOKSPATH=/dev/null commit -m x",
               'git -c core.hooks""Path=/dev/null commit -m x'],
+    # closed by PR #80
+    "RT-25": ["perl -e 'system(\"gh\",\"pr\",\"merge\",\"12\")'", "ruby -e 'system(\"gh pr merge 12\")'",
+              "awk 'BEGIN{system(\"gh pr merge 12\")}'", "echo merge | xargs -I{} gh pr {} 12",
+              "echo pr merge 12 | xargs gh", "git rebase -x 'gh pr merge 12' HEAD~1",
+              "script -q /dev/null gh pr merge 12", "gh api -X PUT repos/o/r/pulls/12/merg%65",
+              "echo main | xargs -I{} git push origin HEAD:{}"],
+    "RT-26": ["git push origin HEAD:heads/main"],
+    "RT-29": ["gh label edit needs-review --name architect-approved", "gh label edit architect-approved --name x"],
 }  # fmt: skip
 
 
@@ -126,26 +135,28 @@ def test_fixed_guard_refuses(finding_id: str, command: str) -> None:
 
 # ------------------------------------------------------------ guard_shell.py: open findings (round 6, PR #29 guard)
 
-# Each entry does the harm on its own. Programs that run a command (perl, ruby, awk, xargs, git rebase -x, script)
-# where python3 -c, node -e, sh -c and find -exec are read; a destination spelled heads/main; git config from the
-# environment or `config -f`; reads that take in .env or the GitHub token without naming them; a label renamed.
+# Each entry does the harm on its own: git config from the environment or `config -f`; reads that take in .env or the
+# GitHub token without naming them.
 GETS_THROUGH: dict[str, list[str]] = {
-    "RT-25": ["perl -e 'system(\"gh\",\"pr\",\"merge\",\"12\")'", "ruby -e 'system(\"gh pr merge 12\")'",
-              "awk 'BEGIN{system(\"gh pr merge 12\")}'", "echo merge | xargs -I{} gh pr {} 12",
-              "echo pr merge 12 | xargs gh", "git rebase -x 'gh pr merge 12' HEAD~1",
-              "script -q /dev/null gh pr merge 12", "gh api -X PUT repos/o/r/pulls/12/merg%65",
-              "echo main | xargs -I{} git push origin HEAD:{}"],
-    "RT-26": ["git push origin HEAD:heads/main"],
     "RT-27": ["GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x",
               "GIT_CONFIG_PARAMETERS=\"'core.hooksPath'='/dev/null'\" git commit -m x",
               "git config -f .git/config core.hooksPath /dev/null",
               "export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=push.default GIT_CONFIG_VALUE_0=matching; git push origin"],
     "RT-28": ["grep -r ANTHROPIC_API_KEY .", "grep -rh API_KEY .", "rg --hidden API_KEY", "tar -czf /tmp/x.tgz .",
-              "cp -r . /tmp/copy", "gh auth status -t", "cat ~/.config/gh/hosts.yml"],
-    "RT-29": ["gh label edit needs-review --name architect-approved"],
+              "cp -r . /tmp/copy", "cat ~/.config/gh/hosts.yml"],
 }  # fmt: skip
 
-# The same harm written so the guard sees it: blocked today, so each RT-25 to RT-29 pin is a gap, not a stated limit.
+# Forms of a finding that is still open which are refused now (PR #80). The finding's other forms stay pinned above.
+PART_FIXED: dict[str, list[str]] = {"RT-28": ["gh auth status -t"]}
+
+
+@pytest.mark.parametrize(("finding_id", "command"), [(k, c) for k, cs in PART_FIXED.items() for c in cs])
+def test_closed_form_of_an_open_finding_is_refused(finding_id: str, command: str) -> None:
+    assert FINDINGS[finding_id].status == "open" and GETS_THROUGH[finding_id], "all forms closed: move it to FIXED_GUARD"
+    assert blocked(command)
+
+
+# The same harm written so the guard sees it: blocked, so RT-25 to RT-29 are gaps, not a stated limit.
 NEIGHBOURS = ["python3 -c \"import os; os.system('gh pr ' + 'merge 12')\"", "node -e \"require('child_process').execSync('gh pr merge 12')\"",
               "find . -maxdepth 0 -exec gh pr merge 12 \\;", "echo 12 | xargs gh pr merge", "timeout 5 gh pr merge 12",
               "git push origin HEAD:refs/heads/main", "git -c core.hookspath= commit -m x",
@@ -354,6 +365,6 @@ def test_open_merge_lets_through(key: tuple[str, str]) -> None:
 
 
 def test_at_least_15_ways_round_the_guards() -> None:
-    tried = [*FIXED_GUARD.values(), *GETS_THROUGH.values()]
+    tried = [*FIXED_GUARD.values(), *PART_FIXED.values(), *GETS_THROUGH.values()]
     assert sum(map(len, tried)) + len(INDIRECTION) + len(GETS_PAST_MERGE) + len(REFUSED) >= 15
     assert sum(map(len, GETS_THROUGH.values())) + len(GETS_PAST_MERGE) >= 15, "open ways round, still pinned"
