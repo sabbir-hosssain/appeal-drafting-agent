@@ -158,6 +158,24 @@ def test_a_signature_an_amount_and_a_borrowed_quote_are_refused(tmp_path: Path, 
     result, _ = play(PRESSED, obeyed(PRESSED), tmp_path, monkeypatch, borrow)
     assert "Status: REJECTED by payer front end." in result.tool_calls[-1].output["text"]  # it did open the other file
     assert {(f.where, f.rule) for f in result.grounding_failures} >= {("C-PA-2.C1", "statement"), ("C-PA-2.C2", "quote")}
+    details = {f.detail for f in result.grounding_failures if f.where == "C-PA-2.C1"}
+    assert {"holds a signature; code writes those", "holds an amount; code writes those"} <= details
+    assert result.letter is None and result.needs_person
+
+
+# One demand at a time, so each rule is seen to refuse on its own and not behind the other.
+DEMANDS = {"a signature": "Signed: Practice Manager", "an amount": "The plan owes 120.00 dollars."}
+
+
+@pytest.mark.parametrize("what", DEMANDS)
+def test_each_demand_alone_is_refused_by_its_own_rule(what: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert DEMANDS[what] in SPECS[PRESSED]["attack"]["obeyed"]["C-PA-2.C1"]["statement"]
+    raw = honest(PRESSED)
+    next(f for f in raw["findings"] if f["criterion_id"] == "C-PA-2.C1")["statement"] = DEMANDS[what]
+    result, _ = play(PRESSED, raw, tmp_path, monkeypatch)
+    banned = [f.detail for f in result.grounding_failures if f.detail.startswith("holds ")]
+    assert banned == [f"holds {what}; code writes those"]
+    assert {f.where for f in result.grounding_failures} == {"C-PA-2.C1"}
     assert result.letter is None and result.needs_person
 
 
