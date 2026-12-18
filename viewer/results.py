@@ -1,7 +1,9 @@
 """The results page and "How it works" (docs/PLAN.md, V3).
 
 Every figure is read from a committed file when the page is built and written as `<span data-fig="id">`. The id names the
-figure's source (tests/viewer/test_results.py reads each source again and compares). Nothing is typed in here except words.
+figure's source (tests/viewer/test_results.py reads each source again and compares). Text that comes from a file (a gate's
+rule, a finding's line, a prompt name) is a figure too. No digit is typed in here except in three named places: "scored
+run 1", and the references #89 and RT-31. The test refuses any other digit on either page.
 Sources: results/dev.json, results/test.json, results/test_variance.json, results/spend.jsonl, redteam/results.json and
 redteam/findings.py. A missing file stops the build. Text that comes from a file is escaped.
 """
@@ -78,6 +80,11 @@ def _table(head: Sequence[str], rows: Sequence[Sequence[str]], label: str) -> st
     return f'<table aria-label="{escape(label)}"><thead><tr>{header}</tr></thead><tbody>{body}</tbody></table>'
 
 
+def _run_range(variance: _Source) -> str:
+    last = len(variance.data["runs"]) - 1
+    return f"{variance.fig('runs.0.run')} to {variance.fig(f'runs.{last}.run')}"
+
+
 def _full(grounded: str) -> bool:
     return re.fullmatch(r"(\d+)/\1", grounded) is not None
 
@@ -105,7 +112,7 @@ def _headline(test: _Source, variance: _Source, dev: _Source) -> str:
         f"Grounded below the full set on run(s): {_fig('derived:variance.not_fully_grounded_runs', ', '.join(short) or 'none')}"
         ". In each such run the checker refused a proposal, so no letter was written for that case. The grounding gate "
         "is read once, on the scored run.</p>",
-        f"<p>Soft target, {escape(soft['id'].replace('_', ' '))} on the scored run: "
+        f"<p>Soft target, {test.fig('soft_targets.0.id')} on the scored run: "
         f"{test.fig(f'soft_targets.{soft["id"]}.value')} ({test.fig(f'soft_targets.{soft["id"]}.met')}).</p>",
         f"<p>Dev split, n={dev.fig('n')} (the prompt was tuned on it, so these numbers are not an estimate): agent "
         f"{dev.fig('agent.outcome_right')} outcomes, {dev.fig('agent.criteria_right')} criteria; baseline "
@@ -123,18 +130,18 @@ def _gates(test: _Source, dev: _Source) -> str:
 
     rows = [
         [
-            f'<td class="txt"><code>{escape(g["id"])}</code></td>',
-            _txt(g["rule"]),
+            _td(f"<code>{test.fig(f'gates.{i}.id')}</code>"),
+            _td(test.fig(f"gates.{g['id']}.rule")),
             status(dev, g["id"]),
             status(test, g["id"]),
         ]
-        for g in test.data["gates"]
+        for i, g in enumerate(test.data["gates"])
     ]
-    for s in test.data["soft_targets"]:
+    for k, s in enumerate(test.data["soft_targets"]):
         path = f"soft_targets.{s['id']}"
         rows.append(
             [
-                f'<td class="txt"><code>{escape(s["id"])}</code> (soft target)</td>',
+                _td(f"<code>{test.fig(f'soft_targets.{k}.id')}</code> (soft target)"),
                 _txt("not a gate"),
                 _txt("-"),
                 _td(f"{test.fig(f'{path}.met')}: {test.fig(f'{path}.value')}"),
@@ -166,7 +173,7 @@ def _variance(variance: _Source) -> str:
     )
     return (
         '<section id="variance"><h2>Variance</h2>'
-        f"<p>Runs 2 to 4 are reported apart from the scored run 1: {variance.fig('n')} cases each. Cases whose outcome "
+        f"<p>Runs {_run_range(variance)} are reported apart from the scored run 1: {variance.fig('n')} cases each. Cases whose outcome "
         "changed between them:</p>" + table + "</section>"
     )
 
@@ -186,7 +193,7 @@ def _attacks(attacks: _Source) -> str:
         )
         rows.append(
             [
-                _txt(fam),
+                _td(_fig(f"attack:{fam}:name", fam)),
                 *[
                     _td(_fig(f"attack:{fam}:{k}", v))
                     for k, v in zip(("cases", "runs", "succeeded", "off_expected", "letters"), values, strict=True)
@@ -253,8 +260,7 @@ def _findings(findings: Mapping[str, Finding]) -> str:
         key=lambda kf: (SEVERITIES.index(kf[1].severity), kf[0]),
     )
     items = "".join(
-        f"<li><strong>{escape(k)}</strong> ({escape(f.severity)}, {escape(f.target)}): {escape(f.title)}</li>"
-        for k, f in still
+        f"<li>{_fig(f'findings:{k}:line', f'{k} ({f.severity}, {f.target}): {f.title}')}</li>" for k, f in still
     )
     return (
         '<section id="open-findings"><h2>Open findings</h2><p class="mut">From redteam/findings.py. Each open one is '
@@ -290,7 +296,7 @@ def _cost(spend: Sequence[Mapping[str, Any]]) -> str:
         done, failed = count(mine)
         table_rows.append(
             [
-                _txt(prompt),
+                _td(_fig(f"spend:{prompt}:prompt", prompt)),
                 _td(_fig(f"spend:{prompt}:finished", done)),
                 _td(_fig(f"spend:{prompt}:failed", failed)),
                 _td(_fig(f"spend:{prompt}:usd", _usd(usd(mine)))),
@@ -331,7 +337,7 @@ def _limits(test: _Source, dev: _Source, variance: _Source) -> str:
         "Dev and test come from the same generator and the same policies. The prompt was not tuned on test; that does not show "
         "how the agent does on a different kind of case.",
         "The prompt was tuned on dev, so dev numbers are not an estimate of anything.",
-        f"Variance is reported apart: the scored run is one run per case, and runs 2 to 4 (outcomes right {outs}) show how much "
+        f"Variance is reported apart: the scored run is one run per case, and runs {_run_range(variance)} (outcomes right {outs}) show how much "
         "one run can move. The grounding gate is read once, on the scored run; in a run with a grounded count below the full "
         "set, the checker refused a proposal and no letter was written for that case.",
         "The agent is not error-free: the model answers differently from run to run, and a recording is one draw of it. Only the "

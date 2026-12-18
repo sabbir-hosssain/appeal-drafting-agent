@@ -93,6 +93,8 @@ def _spend_value(root: Path, fid: str) -> str:
     }
     if what in sums:
         return str(sum(r[sums[what]] for r in rows))
+    if what == "prompt":
+        return parts[0]
     if what == "input_total":
         return str(
             sum(r["input_tokens"] + r["cache_read_input_tokens"] + r["cache_creation_input_tokens"] for r in rows)
@@ -103,6 +105,8 @@ def _spend_value(root: Path, fid: str) -> str:
 def _attack_value(root: Path, fid: str) -> str:
     runs = _load(root, "attacks")["runs"]
     _, family, what = fid.split(":")
+    if what == "name":
+        return family
     mine = [r for r in runs if r["family"] == family]
     return {
         "cases": str(len({r["case_id"] for r in mine})),
@@ -115,6 +119,9 @@ def _attack_value(root: Path, fid: str) -> str:
 
 def _findings_value(findings: dict[str, Finding], fid: str) -> str:
     _, severity, status = fid.split(":")
+    if status == "line":
+        f = findings[severity]
+        return f"{severity} ({f.severity}, {f.target}): {f.title}"
     return str(sum(1 for f in findings.values() if f.severity == severity and f.status == status))
 
 
@@ -272,10 +279,31 @@ def test_no_number_stands_outside_a_figure() -> None:
     for section in re.findall(r"<table.*?</table>", PAGE, re.S):
         for cell in re.findall(r"<td(?! class=\"txt\")[^>]*>(.*?)</td>", section, re.S):
             assert "data-fig=" in cell, cell
-    prose = re.sub(
-        r"<[^>]+>", " ", re.sub(r"<table.*?</table>|<span data-fig.*?</span>|<style.*?</style>", " ", PAGE, flags=re.S)
-    )
-    assert not re.findall(r"\b\d+/\d+\b|\$\d", prose)
+    assert digits_outside_figures(PAGE) == []
+    assert digits_outside_figures(how_page()) == []
+
+
+# The only digits typed on either page: "the scored run 1", and the references #89 and RT-31.
+ALLOWED = (r"[Ss]cored run 1\b", r"#89\b", r"RT-31\b")
+
+
+def digits_outside_figures(html: str) -> list[str]:
+    """Every stretch of text with a digit in it that is not inside a figure and not on the allowlist."""
+    text = re.sub(r"<style.*?</style>|<span data-fig=.*?</span>", " ", html, flags=re.S)
+    text = re.sub(r"<[^>]+>", " ", text)
+    for allowed in ALLOWED:
+        text = re.sub(allowed, " ", text)
+    return [" ".join(m.group(0).split()) for m in re.finditer(r".{0,30}\d.{0,30}", text)]
+
+
+def test_a_number_typed_into_the_page_is_refused_wherever_it_stands() -> None:
+    prose = "<p>The agent got 19 of 24 outcomes right, a 79% score, with 5 wrong letters.</p>"
+    assert digits_outside_figures(PAGE.replace("<h1>Results</h1>", "<h1>Results</h1>" + prose))
+    threshold = '<td class="txt">at most 3</td>'
+    assert digits_outside_figures(PAGE.replace("</tbody>", f"<tr>{threshold}</tr></tbody>", 1))
+    assert digits_outside_figures(PAGE.replace("<h2>Cost</h2>", "<h2>Cost 7</h2>"))
+    assert digits_outside_figures(how_page().replace("<ol>", "<ol><li>It is right 9 times.</li>"))
+    assert digits_outside_figures(PAGE.replace("not a gate", "not a gate in 2 of 3"))
 
 
 # --- what the page shows and how ------------------------------------------------------------------------------------
@@ -339,7 +367,7 @@ def test_every_open_finding_is_listed() -> None:
     section = re.search(r'id="open-findings".*?</section>', PAGE, re.S)
     assert section
     for key, finding in FINDINGS.items():
-        assert (f">{key}<" in section.group(0)) == (finding.status == "open")
+        assert (f'data-fig="findings:{key}:line"' in section.group(0)) == (finding.status == "open")
 
 
 def test_cost_comes_with_the_failed_attempts() -> None:
