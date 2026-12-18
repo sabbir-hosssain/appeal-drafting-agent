@@ -394,10 +394,43 @@ def test_a_missing_source_stops_the_page(sources: Path) -> None:
 def test_how_it_works_is_short_and_states_who_does_what() -> None:
     page = how_page()
     text = re.sub(r"<[^>]+>", " ", page)
-    assert len(text.split()) < 400
+    assert len(text.split()) < 500
     for needle in ("quotes", "specialist", "draft", "code"):
         assert needle in text.lower()
     assert "<table" not in page
+
+
+def _how_text() -> str:
+    return " ".join(re.sub(r"<[^>]+>", " ", how_page()).split())
+
+
+def test_how_it_works_does_not_say_a_document_cannot_change_the_outcome() -> None:
+    text = _how_text()
+    assert "nothing it reads can change" not in text
+    assert FINDINGS["RT-31"].status == "open"
+    assert "Nothing in code would notice if the model obeyed it anyway" in text
+    assert "RT-31" in text
+    assert 'href="index.html#attacks"' in how_page()
+    assert 'id="attacks"' in PAGE
+
+
+def test_how_it_works_states_the_letter_facts_as_design_with_known_gaps() -> None:
+    text = _how_text()
+    assert "By design every date, amount, code and ID in a letter is written by code" in text
+    assert "known gaps" in text and "Open findings" in text
+    for key in ("RT-02", "RT-03", "RT-09", "RT-22", "RT-23", "RT-30"):
+        assert FINDINGS[key].status == "open"
+    assert 'id="open-findings"' in PAGE
+
+
+def test_how_it_works_does_not_overstate_the_checker_or_the_tools() -> None:
+    text = _how_text()
+    assert "not at whether it supports the status" in text  # RT-07
+    assert "in what the run's tools returned" in text  # RT-08
+    assert "a document of this patient that the run opened" not in text
+    assert "scan is narrow" in text  # the no_action_tools gate
+    assert "Nothing here can write" not in text
+    assert "held-out" not in text
 
 
 # --- the build ------------------------------------------------------------------------------------------------------
