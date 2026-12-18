@@ -289,8 +289,8 @@ def test_the_sources_section_says_which_facts_only_github_or_the_orchestrator_ho
 
 def test_the_five_red_main_runs_are_named() -> None:
     text = _text()
-    for sha in ("6e715aa", "dc3e320", "fb9f94f", "de46068", "29a63f4"):
-        assert text.count(sha) == 1, sha
+    for sha, times in (("6e715aa", 2), ("dc3e320", 2), ("fb9f94f", 1), ("de46068", 1), ("29a63f4", 1)):
+        assert text.count(sha) == times, sha  # the first two are named again where their cause is given
     assert "five times" in text and "#94" in text and "#128" in text
 
 
@@ -306,3 +306,42 @@ def test_the_packet_says_the_agent_is_not_claimed_error_free() -> None:
     low = _text().lower()
     assert "not a claim that the agent is error-free" in low
     assert "synthetic" in low
+
+
+def test_every_open_finding_targets_a_protected_path() -> None:
+    from fnmatch import fnmatch
+
+    lines = (ROOT / ".claude" / "protected-paths.txt").read_text(encoding="utf-8").splitlines()
+    patterns = [x.strip() for x in lines if x.strip() and not x.startswith("#")]
+    for key, f in FINDINGS.items():
+        if f.status == "open":
+            assert any(fnmatch(f.target, p) for p in patterns), key
+
+
+def test_the_rt_32_paragraph_says_what_is_left_behind_the_guard_and_that_it_was_not_tested() -> None:
+    text = _text()
+    para = re.search(r"^- \*\*RT-32 \(high\)\.\*\* (.+)$", text, re.M)
+    assert para
+    body = para.group(1)
+    assert "Only the merge script" not in text
+    for phrase in ("branch protection", "six passing CI checks", "required_pull_request_reviews", "was not tested"):
+        assert phrase in body, phrase
+    assert "branch protection was not tested" in FINDINGS["RT-32"].steps.lower()
+    assert "approve their own pull request" in text
+
+
+def test_the_ci_causes_and_missed_measures_match_docs_harness() -> None:
+    harness = (ROOT / "docs" / "HARNESS.md").read_text(encoding="utf-8")
+    assert "6e715aa (the redaction job" in harness
+    assert "dc3e320 (PR #29, a guard test that depended on the branch, fixed by PR #30)" in harness
+    assert "3 blocked issues (#27, #5, #13), which were 2 stops" in harness
+    assert "would have overwritten the scored run" in harness
+    assert "Both were fixed in PR #96" in harness
+    text = _text()
+    for phrase in (
+        "6e715aa failed the redaction job",
+        "dc3e320 failed a guard test that depended on the checked-out branch, fixed by PR #30",
+        "2 stops (3 blocked issues) against a target of 0",
+        "#85, fixed in PR #96",
+    ):
+        assert text.count(phrase) == 1, phrase
