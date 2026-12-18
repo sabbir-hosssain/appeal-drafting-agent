@@ -1,20 +1,14 @@
 # STATE (orchestrator only; one records PR per wave)
-Gate 1 passed on 17 Dec 2026 (decisions/gate-1.md). The unattended run stopped on 17 Dec 2026 under HARNESS_DESIGN §5, "nothing is left that isn't parked": **waiting for the architect, #27 (blocked:architect)**. Main is green; repo private; test split still sealed; no live run made.
+Gate 1 passed on 17 Dec 2026 (decisions/gate-1.md). The run resumed at 19:54Z after the architect's rulings and **stopped again on 17 Dec 2026 under HARNESS_DESIGN §5, "nothing is left that isn't parked"**. Main is green; repo private; test split still sealed; no successful live call.
 
-**Merged:** V1 #4 (PR #22), R1 #3 (PR #21), D2 #7 (PR #26).
-**Parked after a new builder also failed 2 fix rounds** (PR open, unmerged, last verdict on the PR):
-- A1 #1 (PR #23): launcher check reads `ps -o args=`, so a crafted parent passes; a save error after paid turns writes no spend line.
-- S1 #2 (PR #24): dev 27/28, 107/108 reproduced, but "said yes" consent and comma-split urgency produce wrong `draft`s on hand-built inputs.
-- T1 #5 (PR #25): 24 findings (5 high) undisputed; the register still counts a pin under a file-level skip or after an early return.
-- D1 #6 (PR #20): redteam dispatches are not timed by the metrics regex.
+**Merged and closed:** V1 #4, R1 #3, D2 #7 (run 1); D1 #6 (PR #20), S1 #2 (PR #24), A1 #1 (PR #23), A2 #8 (PR #45), V2 #12 (PR #51), S2 #10 (PR #53), R2 #11 (PR #52). D1, S1 and A1 were finished as ruled, each with a final review (§5).
 
-**Parked behind those:** A2 #8, S2 #10, A3 #13, S3 #14, S4 #15, R2 #11, V2 #12, V3 #17, T2 #9, T3 #16, D3 #18, P1 #19. So no gate in scoring/gates.yaml is evaluated, no results/report.md, no Gate 2 packet.
+**Not merged: T1 #5 was finished as ruled but cannot merge.** Issue #5 is labelled `blocked:architect`.
 
-**Decisions taken** (DECISION comments): §5 read as new builder + its own 2 rounds, then park (#6, 18:01Z); `blocked:architect` is never removed once applied (#6, 18:02Z); the stricter reading keeps S1's dev floors at 27/107/0/0 (#2). The `finding` label came from the round-3 review of PR #20.
+**For the architect, two blocks (everything else waits behind them):**
+1. **T1 #5, PR #25.** Approved at a23a5ed, CI green, but `merge_pr.py` refuses it: its skip check matches attack data in `tests/redteam/` (skip and `collect_ignore` text inside attack tables), not a disabled test. Moving that text out of `tests/` was refused by auto mode as a way round a guardrail. Choices are on #5. Behind it: T2 #9, then S3, T3 and the rest.
+2. **A3 #13, draft PR #70.** All 28 live runs on dev failed with `401 invalid x-api-key`; $0 spent, no recordings. 28 of A3's 112 runs and of the 260-run cap are used. The key in the main checkout's `.env` needs replacing; no agent may touch it. Behind it: S3 #14, then S4 #15, V3 #17, T3 #16, D3 #18, P1 #19.
 
-**For the architect, most serious first:**
-1. A1 blocks 11 other stories (all but T2 of the 12 parked behind). Choose: a third builder on #23 (both defects are narrow), or the stop stands.
-2. Guardrail holes from T1: a blank quote is grounded (RT-01, grounding.py, protected); a "Signed:" line can be injected via any line break (RT-05, letter.py, not protected); shell indirection, aliases and quote splits pass guard_shell.py (RT-10, 11, 24); an aliased `pytestmark = m.skip` passes merge_pr.py's skip check (RT-19, last T1 verdict).
-3. Branch protection requires no review; merge_pr.py is the only verdict gate.
-4. Gate 1 minutes: a comment on #18 states 70; decisions/gate-1.md still says "not yet recorded". Confirm and record.
-5. Process: one unattributed cross-PR body edit (#21); out-of-lane writes seen locally and reverted, none committed (#27); the redaction check skips locally without a denylist.
+**Red team (PR #25, not merged):** 30 findings, 21 open (2 high, 14 medium, 5 low) and 9 fixed. The two high ones, RT-25 (merges through indirect commands) and RT-26 (`git push origin HEAD:heads/main`), are holes in the protected shell guard.
+
+**Decisions taken** (DECISION comments): `blocked:architect` is never removed once applied (#6). For a PR approved before main moved, the same builder merged main in. Where the review had named a false statement in that PR's own files, the builder also corrected that statement and nothing else (#1, #2, #5, #10). Before S3, decide how CI treats an honestly failing test-split gate (#68). Gate 1 took 70 architect minutes, the first stop 45. Follow-ups: 40 open, labelled `follow-up`.

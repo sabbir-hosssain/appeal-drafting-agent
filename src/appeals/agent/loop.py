@@ -28,6 +28,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 
 from appeals import tools
+from appeals.agent.final_answer import OUTPUT_FORMAT
 from sandbox.schema import ToolCallRecord
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -171,8 +172,7 @@ def build_request(system: str, messages: list[dict[str, Any]], model: str = MODE
         "cache_control": {"type": "ephemeral"},
         "messages": messages,
     }
-    if output_format is not None:
-        request["output_config"] = {"format": output_format}
+    request["output_config"] = {"format": output_format or OUTPUT_FORMAT}  # the final answer is an AppealProposal
     return request
 
 

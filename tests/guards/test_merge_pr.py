@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import importlib.util
 from copy import deepcopy
 from pathlib import Path
@@ -92,3 +93,48 @@ def test_a_rewritten_test_with_the_same_name_is_allowed() -> None:
     hub = GitHub()
     hub.files += _file(patch="-def test_it() -> None:\n+def test_it(tmp_path) -> None:")
     assert run(hub) == 0
+
+
+def _switch(after: str, before: str = "", name: str = "tests/redteam/test_x.py", status: str = "modified") -> list[str]:
+    """What merge_pr says about a test file whose diff matches the skip pattern, given its text before and after."""
+    item = {"filename": name, "status": status, "changes": 1, "patch": "+" + after.replace("\n", "\n+")}
+    return merge.test_problems(item, lambda path, ref: {"new": after, "old": before}[ref], ("old", "new"))
+
+
+@pytest.mark.parametrize("text", [
+    "ATTACKS = {'a skip': '@pytest.mark.skip', 'b': \"collect_ignore = ['tests']\"}\n",
+    "# pytest.skip is never used here\nX = 1\n",
+    "try:\n    load()\nexcept pytest.skip.Exception:\n    pass\n",
+])  # fmt: skip
+def test_text_that_only_names_a_skip_is_allowed(text: str) -> None:
+    assert _switch(text) == [] and _switch(text, status="added") == []
+
+
+@pytest.mark.parametrize("text", [
+    "@pytest.mark.skip\ndef test_a(): pass\n", "@pytest.mark.skipif(True, reason='x')\ndef test_a(): pass\n",
+    "def test_a():\n    pytest.xfail('later')\n", "pytestmark = pytest.mark.skip\n", "collect_ignore = ['x']  # pytest.skip\n",
+    "from pytest import skip  # pytest.skip\n", "S = 'pytest.skip'\ndef test_a(self):\n    self.skipTest('x')\n", "def broken(:  # pytest.skip\n",
+    "def test_a():\n    raise pytest.skip.Exception('x')\n",
+])  # fmt: skip
+def test_a_real_skip_is_refused(text: str) -> None:
+    assert _switch(text) and _switch("S = 'pytest.mark.skip'\n" + text)
+
+
+def test_a_skip_in_conftest_or_an_unreadable_file_is_refused() -> None:
+    assert _switch("S = 'pytest.skip'\n", name="tests/conftest.py")
+    item = {"filename": "tests/test_x.py", "status": "modified", "changes": 1, "patch": "+S = 'pytest.skip'"}
+    assert merge.test_problems(item)
+
+
+def test_the_files_are_read_at_the_base_and_head_commits() -> None:
+    hub, asked = GitHub(), []
+    hub.files += _file(patch="+S = 'pytest.skip'")
+
+    def api(path: str, *args: str) -> Any:
+        if "/contents/" in path:
+            asked.append(path.split("ref=")[1])
+            return {"content": base64.b64encode(b"S = 'pytest.skip'\n").decode()}
+        return hub(path, *args)
+
+    hub.pull["base"]["sha"] = OLD
+    assert merge.main(["12"], api=api) == 0 and sorted(asked) == sorted([HEAD, OLD])
