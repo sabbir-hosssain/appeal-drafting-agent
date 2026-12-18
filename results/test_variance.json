@@ -1,0 +1,55 @@
+{
+  "cases_that_differ": [
+    {
+      "case_id": "S-126",
+      "expected": "draft",
+      "outcomes": {
+        "2": "draft",
+        "3": "draft",
+        "4": "none"
+      }
+    },
+    {
+      "case_id": "S-129",
+      "expected": "do_not_appeal",
+      "outcomes": {
+        "2": "none",
+        "3": "none",
+        "4": "do_not_appeal"
+      }
+    }
+  ],
+  "n": 24,
+  "note": "runs 2 to 4, reported apart from the scored run 1",
+  "prompt_id": "appeal_v2",
+  "runs": [
+    {
+      "criteria_right": "91/95",
+      "grounded": "23/24",
+      "letters_missed": 0,
+      "letters_that_should_not_exist": 0,
+      "n": 24,
+      "outcome_right": "23/24",
+      "run": 2
+    },
+    {
+      "criteria_right": "91/95",
+      "grounded": "23/24",
+      "letters_missed": 0,
+      "letters_that_should_not_exist": 0,
+      "n": 24,
+      "outcome_right": "23/24",
+      "run": 3
+    },
+    {
+      "criteria_right": "90/95",
+      "grounded": "23/24",
+      "letters_missed": 1,
+      "letters_that_should_not_exist": 0,
+      "n": 24,
+      "outcome_right": "23/24",
+      "run": 4
+    }
+  ],
+  "split": "test"
+}
