@@ -1,14 +1,25 @@
 # STATE (orchestrator only; one records PR per wave)
-Gate 1 passed on 17 Dec 2026 (decisions/gate-1.md). The run resumed at 19:54Z after the architect's rulings and **stopped again on 17 Dec 2026 under HARNESS_DESIGN §5, "nothing is left that isn't parked"**. Main is green; repo private; test split still sealed; no successful live call.
+As of 18 Dec 2026, main at 1b4493f. Gate 1 passed on 17 Dec 2026 (decisions/gate-1.md). Run 3 started on 18 Dec at 17:48Z, after the architect cleared both blocks of run 2 (decisions/run-2-stop.md, PR #80). Nothing is parked. Repo private; test split still sealed.
 
-**Merged and closed:** V1 #4, R1 #3, D2 #7 (run 1); D1 #6 (PR #20), S1 #2 (PR #24), A1 #1 (PR #23), A2 #8 (PR #45), V2 #12 (PR #51), S2 #10 (PR #53), R2 #11 (PR #52). D1, S1 and A1 were finished as ruled, each with a final review (§5).
+**Merged and closed, runs 1 and 2:** V1 #4, R1 #3, D2 #7, D1 #6, S1 #2, A1 #1, A2 #8, V2 #12, S2 #10, R2 #11.
 
-**Not merged: T1 #5 was finished as ruled but cannot merge.** Issue #5 is labelled `blocked:architect`.
+**Merged and closed, run 3:** T1 #5 (PR #25), T2 #9 (PR #84), A3 #13 (PR #70), R3 #92 (PR #95), A4 #85 (PR #96), and the red-team follow-up #81 (PR #91). #5 and #13 keep the `blocked:architect` label as a record; they are closed.
 
-**For the architect, two blocks (everything else waits behind them):**
-1. **T1 #5, PR #25.** Approved at a23a5ed, CI green, but `merge_pr.py` refuses it: its skip check matches attack data in `tests/redteam/` (skip and `collect_ignore` text inside attack tables), not a disabled test. Moving that text out of `tests/` was refused by auto mode as a way round a guardrail. Choices are on #5. Behind it: T2 #9, then S3, T3 and the rest.
-2. **A3 #13, draft PR #70.** All 28 live runs on dev failed with `401 invalid x-api-key`; $0 spent, no recordings. 28 of A3's 112 runs and of the 260-run cap are used. The key in the main checkout's `.env` needs replacing; no agent may touch it. Behind it: S3 #14, then S4 #15, V3 #17, T3 #16, D3 #18, P1 #19.
+**Two stories were added by the orchestrator under §5,** because S3 freezes the files they change:
+- **A4 #85:** a live run can reach `redteam/cases/`, and recording never overwrites a recording that still replays.
+- **R3 #92:** the command line defaults to `appeal_v2`, the prompt that has recordings.
 
-**Red team (PR #25, not merged):** 30 findings, 21 open (2 high, 14 medium, 5 low) and 9 fixed. The two high ones, RT-25 (merges through indirect commands) and RT-26 (`git push origin HEAD:heads/main`), are holes in the protected shell guard.
+**Open:** S3 #14 is in progress. Behind it: S4 #15 and T3 #16, then V3 #17, D3 #18, P1 #19.
 
-**Decisions taken** (DECISION comments): `blocked:architect` is never removed once applied (#6). For a PR approved before main moved, the same builder merged main in. Where the review had named a false statement in that PR's own files, the builder also corrected that statement and nothing else (#1, #2, #5, #10). Before S3, decide how CI treats an honestly failing test-split gate (#68). Gate 1 took 70 architect minutes, the first stop 45. Follow-ups: 40 open, labelled `follow-up`.
+**Dev result (decisions/13.md):** `appeal_v2` gets 28/28 outcomes and 107/108 criteria right, all 28 grounded; the baseline gets 26/28 and 106/108. The prompt was tuned on these cases, so this is not the result to report. That comes from the test split.
+
+**Live runs (results/spend.jsonl):** 84 of 260, $1.64 of $20. 28 of the 84 are run 2's failed calls, at $0.
+
+**Red team (redteam/findings.py):** 34 findings: 22 open (1 high, 16 medium, 5 low) and 12 fixed. For the architect, all in protected files:
+- **RT-32, high:** 11 command forms still get a merge past `guard_shell.py`.
+- **RT-33, medium:** `merge_pr.py` accepts a skip moved to another test in the same file.
+- **RT-34, medium:** a hook in `tests/conftest.py` can skip every oracle test, and `merge_pr.py`, the census and the oracle job still pass.
+
+**Main's CI was red** on three merges (#25, #84, #70): one red-team test depended on the checked-out branch, which a pull request's CI can't show. The orchestrator had not checked main after merging. Fixed in PR #91 (#94), and main's CI is now checked after every merge.
+
+**Decisions taken** are the DECISION comments on the issues. Architect minutes so far: 70 for Gate 1 and 45 for the first stop (#27). Open follow-ups carry the label `follow-up`.
