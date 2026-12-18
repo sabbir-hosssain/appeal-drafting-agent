@@ -37,7 +37,9 @@ def usd(usage: loop.Usage) -> Decimal:
 
 def parent_command() -> str:
     """The command line of the process that started this one."""
-    done = subprocess.run(["ps", "-ww", "-o", "args=", "-p", str(os.getppid())], capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        ["ps", "-ww", "-o", "args=", "-p", str(os.getppid())], capture_output=True, text=True, check=False
+    )
     return done.stdout.strip()
 
 
@@ -96,6 +98,17 @@ def _row(case_id: str, prompt_id: str, repeat: int, usage: loop.Usage, stop_reas
             "stop_reason": stop_reason, "error": error, "usd": cost, **usage.model_dump(mode="json")}  # fmt: skip
 
 
+def existing(case_id: str, prompt_id: str, repeat: int, recordings_dir: Path, prompts_dir: Path) -> str | None:
+    """None when there is no recording yet; "kept" when it still replays; else why it does not (stale or unreadable)."""
+    if not loop.recording_path(case_id, prompt_id, recordings_dir, repeat).is_file():
+        return None
+    try:
+        loop.replay(case_id, prompt_id, repeat=repeat, recordings_dir=recordings_dir, prompts_dir=prompts_dir)
+    except Exception as exc:  # stale, unreadable, or a case that has gone: never a reason to write over it
+        return f"{type(exc).__name__}: {exc}"
+    return "kept"
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m appeals.agent.record", description="Record live runs.")
     parser.add_argument("cases", nargs="+")
@@ -108,9 +121,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     if loop.mode() != "live" or not started_by_live_py():
         print("record: refused. Live calls go only through scripts/live.py.", file=sys.stderr)
         return 2
+    states = {(c, r): existing(c, args.prompt, r, args.recordings_dir, args.prompts_dir)
+              for c in args.cases for r in range(1, args.repeat + 1)}  # fmt: skip
+    blocked = {k: v for k, v in states.items() if v not in (None, "kept")}
+    for (case_id, repeat), why in blocked.items():  # nothing is sent while any existing file cannot be trusted
+        print(f"record: refused. The recording for {case_id} run {repeat} exists but is stale or unreadable "
+              f"and was left alone ({why}). Move it away to record it again.", file=sys.stderr)  # fmt: skip
+    if blocked:
+        return 2
     failed = 0
     for case_id in args.cases:
         for repeat in range(1, args.repeat + 1):
+            if states[(case_id, repeat)] == "kept":
+                print(f"record: {case_id} run {repeat} kept: its recording still replays; nothing sent")
+                continue
             try:
                 result = loop.record(case_id, args.prompt, send=loop.live_transport(), repeat=repeat,
                                      recordings_dir=args.recordings_dir, prompts_dir=args.prompts_dir)  # fmt: skip
