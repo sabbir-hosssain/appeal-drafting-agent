@@ -41,3 +41,32 @@ def test_the_real_explainer_for_a_baseline_miss_gives_the_label_and_says_what_is
     text = explain("test", "baseline", "S-123", ["C-BH-1.C1: not_shown, label met", "C-BH-1.C3: not_met, label met"])
     assert "The label says:" in text
     assert "found nothing" in text and "not recorded" in text
+
+
+def test_a_baseline_miss_with_a_recorded_cause_quotes_it_and_does_not_say_not_recorded() -> None:
+    explain = report.make_explainer(report.ROOT, {"dev": "appeal_v2", "test": "appeal_v2"})
+    s110 = explain("dev", "baseline", "S-110", ["B-RM-1.C3: not_shown, label met"])
+    assert "entered the agreement in the chart" in s110 and "decisions/2.md" in s110
+    assert "not recorded" not in s110
+    s142 = explain("dev", "baseline", "S-142", ["A-BH-2.C2: not_met, label not_shown"])
+    assert "newer questionnaire" in s142 and "decisions/2.md" in s142
+    assert "not recorded" not in s142
+
+
+def test_a_note_about_several_cases_is_not_quoted_as_the_cause_of_one() -> None:
+    explain = report.make_explainer(report.ROOT, {"dev": "appeal_v2", "test": "appeal_v2"})
+    text = explain("dev", "baseline", "S-110", ["B-RM-1.C3: not_shown, label met"])
+    assert "S-142 A-BH-2.C2 is a wrong outcome" not in text
+
+
+def test_the_committed_report_no_longer_says_not_recorded_for_the_two_dev_baseline_misses() -> None:
+    lines = (report.ROOT / "results" / "report.md").read_text().splitlines()
+    rows = [x for x in lines if x.startswith(("| S-110", "| S-142"))]
+    assert len(rows) == 2 and all("not recorded" not in r for r in rows)
+
+
+def test_the_stated_sources_include_the_label_files_and_the_decision_notes() -> None:
+    decisions = (report.ROOT / "decisions" / "15.md").read_text()
+    for text in (report.__doc__ or "", decisions):
+        assert "label.json" in text and "decisions/" in text
+        assert "No number in the report is typed" not in text

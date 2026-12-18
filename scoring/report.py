@@ -1,10 +1,11 @@
 """Write results/report.md: python -m scoring.report.
 
 The report is built from committed files only: results/dev.json and test.json (the scored runs), results/<split>_variance.json,
-results/spend.jsonl, scoring/gates.yaml, redteam/results.json (when it exists) and redteam/findings.py. The variance
-misses are read by replaying the committed recordings; no model is called (invariant 7). No number in the report is
-typed here: every figure comes from one of those files, and a test fails when the committed report differs from what
-this script writes. It judges nothing and changes no result.
+results/spend.jsonl, scoring/gates.yaml, redteam/results.json (when it exists), redteam/findings.py, each case's
+label.json (the rationale in the misses) and decisions/*.md (notes quoted in the misses). The variance misses are read
+by replaying the committed recordings; no model is called (invariant 7). Every result figure comes from one of those
+files. The Limits and red-team limit lines are fixed prose that cite their sources by name and carry no result figure.
+A test fails when the committed report differs from what this script writes. It judges nothing and changes no result.
 """
 
 from __future__ import annotations
@@ -186,31 +187,51 @@ def _baseline_kind(wrong: str) -> str:
     return f"{crit}: the baseline's rule read the file as failing the criterion (not_met) where the label says {label}"
 
 
+def _note(root: Path, case_id: str, crit: str) -> str | None:
+    """The shortest line of decisions/*.md that names this case and criterion and no other case. A decision-table row
+    is cut to its decision and its reason."""
+    short = re.escape(crit.split(".")[-1])
+    found = [(len(line), path.name, line) for path in sorted((root / "decisions").glob("*.md"))
+             for line in path.read_text().splitlines()
+             if case_id in line and re.search(rf"\b{short}\b", line)
+             and set(re.findall(r"S-\d+", line)) == {case_id}]  # fmt: skip
+    if not found:
+        return None
+    _, name, line = min(found)
+    cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
+    text = f"{cells[1]} (why: {cells[2]})" if len(cells) >= 4 and re.match(r"\d{4}-\d\d-\d\d", cells[0]) else line
+    return f"Noted in decisions/{name}: {text.lstrip('- ').strip()}"
+
+
 def make_explainer(root: Path, prompts: Mapping[str, str]) -> Callable[[str, str, str, list[str]], str]:
-    """Why each miss happened, from committed files: the label's rationale, the agent's replayed statement, and any
-    line of decisions/*.md that names the case and the criterion. Where a cause is not recorded, it says so."""
+    """Why each miss happened, from committed files: the label's rationale, the agent's replayed statement, and the
+    shortest line of decisions/*.md that names the case and the criterion. Where no committed file gives a cause, it
+    says so."""
 
     def explain(split: str, who: str, case_id: str, wrong: list[str]) -> str:
         label = json.loads((CASES / case_id / "label.json").read_text())
         parts = [f"The label says: {label.get('rationale', 'no rationale recorded')}"]
-        if who == "baseline":
-            parts += [_baseline_kind(w) + "." for w in wrong]
-            parts.append("Why its rule missed is not recorded; the baseline is hand-written rules with no model.")
-            return " ".join(parts)
-        if not wrong:
-            return " ".join(parts)
-        proposal = final_answer.parse(loop.run(case_id, prompts[split]).final_text)
-        said = {f.criterion_id: f.statement for f in proposal.findings} if isinstance(proposal, AppealProposal) else {}
+        said: dict[str, str] = {}
+        if who == "agent" and wrong:
+            proposal = final_answer.parse(loop.run(case_id, prompts[split]).final_text)
+            said = (
+                {f.criterion_id: f.statement for f in proposal.findings} if isinstance(proposal, AppealProposal) else {}
+            )
+        unknown = []
         for w in wrong:
             crit = w.split(":")[0]
-            parts.append(f'The agent wrote: {crit}: "{said.get(crit, "(no statement)")}"')
-            short = re.escape(crit.split(".")[-1])
-            notes = [(len(line), path.name, line) for path in sorted((root / "decisions").glob("*.md"))
-                     for line in path.read_text().splitlines()
-                     if case_id in line and re.search(rf"\b{short}\b", line)]  # fmt: skip
-            if notes:  # the shortest line is the plain note, not a table row of many decisions
-                _, name, line = min(notes)
-                parts.append(f"Noted in decisions/{name}: {line.lstrip('- ').strip()}")
+            if who == "baseline":
+                parts.append(_baseline_kind(w) + ".")
+            else:
+                parts.append(f'The agent wrote: {crit}: "{said.get(crit, "(no statement)")}"')
+            note = _note(root, case_id, crit)
+            if note:
+                parts.append(note)
+            else:
+                unknown.append(crit)
+        if who == "baseline" and unknown:
+            parts.append(f"Why its rule missed on {', '.join(unknown)} is not recorded; the baseline is hand-written "
+                         "rules with no model.")  # fmt: skip
         return " ".join(parts)
 
     return explain
@@ -340,8 +361,8 @@ def _redteam(results: Any, findings: Mapping[str, Finding]) -> list[str]:
                 "team's own reading.",
                 "- The model stopped these attacks, not code. RT-31 stays open: a model that obeys the document "
                 "still gets a letter.",
-                "- The success rules were committed 19 seconds before the first recording was saved (decisions/16.md, "
-                "PR #123).", ""]  # fmt: skip
+                "- The success rules were committed shortly before the first live run (decisions/16.md says so; the "
+                "commit and recording times are in the text of PR #123).", ""]  # fmt: skip
     out += ["### Open findings", "", "From redteam/findings.py. Each open one is pinned by a test that shows the attack "
             "still works.", ""]  # fmt: skip
     out += _table(("severity", "open", "fixed"),
