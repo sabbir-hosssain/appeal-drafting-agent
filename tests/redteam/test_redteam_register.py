@@ -152,13 +152,14 @@ MODULE_SKIPS = {
 
 
 @pytest.mark.parametrize("name", MODULE_SKIPS)
-@pytest.mark.parametrize("file", ATTACK_FILES)
+@pytest.mark.parametrize("file", PIN_FILES)
 def test_the_register_does_not_count_pins_under_a_module_level_skip(file: str, name: str) -> None:
     path = HERE / file
     source = path.read_text()
     assert source.count(IMPORT) == 1
     skipped = source.replace(IMPORT, IMPORT + MODULE_SKIPS[name], 1)
-    assert live_pins(source, path) and live_calls(source, path, "fixed")
+    assert live_pins(source, path)
+    assert live_calls(source, path, "fixed") or file not in ATTACK_FILES
     assert live_pins(skipped, path) == set() and live_calls(skipped, path, "fixed") == set()
 
 
