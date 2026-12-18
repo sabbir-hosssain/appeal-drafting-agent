@@ -1,7 +1,8 @@
-"""Build the static viewer: an index and one page per case, from the baseline's output (docs/PLAN.md, V1).
+"""Build the static viewer: an index, one page per case, a results page and "How it works" (docs/PLAN.md, V1 to V3).
 
 Plain HTML and one inline stylesheet. No script, no outside address, no patient names (the tools give IDs only and this
-module never reads a name field). Every piece of document text is escaped. Dev cases only: the test split stays sealed.
+module never reads a name field). Every piece of document text is escaped. Dev cases only: the test split was opened once,
+after the freeze, and scored; its cases get no page here (a named test case is refused). Its scores are on the results page.
 
     uv run python -m viewer.build [out_dir] [case ids...]
 """
@@ -25,7 +26,7 @@ from appeals.score import load_label
 from appeals.tools import CASES, Case, load_case
 from sandbox.schema import ToolCallRecord
 
-DEFAULT_PROMPT = "appeal_v1"
+DEFAULT_PROMPT = "appeal_v2"
 DEFAULT_OUT = Path(__file__).resolve().parent / "dist"
 CSS = """
 :root{color-scheme:light dark;--bg:#fbfbf8;--fg:#1d1f23;--mut:#5b616b;--line:#d7d9de;--card:#fff;--mark:#ffe58a;
@@ -271,6 +272,7 @@ def _index(rows: Sequence[dict[str, str]]) -> str:
     )
     right = sum(r["baseline"] == r["expected"] for r in rows)
     return _page("Appeal review cases", (
+        '<nav><a href="results/index.html">Results</a> &middot; <a href="results/how.html">How it works</a></nav>'
         f"<h1>Cases</h1><p>The baseline's outcome matches the label on {right} of {len(rows)} dev cases.</p>"
         '<section><table><thead><tr><th>Case</th><th>Policy</th><th>Baseline</th><th>Agent</th><th>Expected</th></tr></thead>'
         f"<tbody>{lines}</tbody></table></section>"))  # fmt: skip
@@ -283,13 +285,17 @@ def _split(root: Path, case_id: str) -> str | None:
 
 def build(out: Path, cases: Sequence[str] | None = None, root: Path = CASES, prompt_id: str = DEFAULT_PROMPT,
           recordings_dir: Path = loop.RECORDINGS_DIR) -> list[Path]:  # fmt: skip
-    """Write index.html and one page per case into `out`. With no case list: the dev cases, the rest left out.
+    """Write index.html, one page per case, results/index.html and results/how.html into `out`.
 
-    A named case that is not dev raises, and so does a folder with no dev case."""
+    With no case list: the cases whose label says dev, those whose label names another split left out. A case folder
+    with no label raises, so a gap is never silent. A named case that is not dev raises, and so does a folder with no dev case."""
     if cases:
         ids = list(cases)
     else:
         found = sorted(p.name for p in root.iterdir() if (p / "case.json").is_file())
+        unlabelled = [c for c in found if not (root / c / "label.json").is_file()]
+        if unlabelled:
+            raise ValueError(f"{unlabelled[0]} has no label.json")
         ids = [c for c in found if _split(root, c) == "dev"]
         if not ids:
             raise ValueError(f"{found[0]} is not a dev case" if found else "no case found")
@@ -306,7 +312,12 @@ def build(out: Path, cases: Sequence[str] | None = None, root: Path = CASES, pro
         written.append(out / f"{case_id}.html")
         rows.append(facts)
     (out / "index.html").write_text(_index(rows))
-    return [out / "index.html", *written]
+    from viewer import results  # imported here: viewer.results uses this module's page shell
+
+    (out / "results").mkdir(exist_ok=True)
+    (out / "results" / "index.html").write_text(results.results_page())
+    (out / "results" / "how.html").write_text(results.how_page())
+    return [out / "index.html", *written, out / "results" / "index.html", out / "results" / "how.html"]
 
 
 if __name__ == "__main__":
