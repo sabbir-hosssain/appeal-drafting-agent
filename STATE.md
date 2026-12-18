@@ -1,21 +1,22 @@
 # STATE (orchestrator only; one records PR per wave)
-As of 18 Dec 2026, main at ce81d42. Gate 1 passed on 17 Dec 2026 (decisions/gate-1.md). Run 3 started on 18 Dec at 17:48Z, after the architect cleared both blocks of run 2 (decisions/run-2-stop.md, PR #80). Nothing is parked. Repo private. The freeze is on main (PR #107); the test split is sealed on main, and S3's second pull request opens it.
+As of 18 Dec 2026, main at ee3c53d. Gate 1 passed on 17 Dec 2026 (decisions/gate-1.md). Run 3 started on 18 Dec at 17:48Z, after the architect cleared both blocks of run 2 (decisions/run-2-stop.md, PR #80). Nothing is parked. Repo private. **The test split was opened once, after the freeze, and has been scored. Nothing judged may change any more.**
 
 **Merged and closed, runs 1 and 2:** V1 #4, R1 #3, D2 #7, D1 #6, S1 #2, A1 #1, A2 #8, V2 #12, S2 #10, R2 #11.
 
-**Merged and closed, run 3:** T1 #5 (PR #25), T2 #9 (PR #84), A3 #13 (PR #70), R3 #92 (PR #95), A4 #85 (PR #96), and the red-team follow-up #81 (PR #91). #5 and #13 keep the `blocked:architect` label as a record; they are closed.
+**Merged and closed, run 3:** T1 #5 (PR #25), T2 #9 (PR #84), A3 #13 (PR #70), S3 #14 (PRs #107 and #114), the red-team follow-up #81 (PR #91), and four stories the orchestrator added under §5: R3 #92 (PR #95), A4 #85 (PR #96), D4 #108 (PR #110), V4 #109 (PR #111). #5 and #13 keep the `blocked:architect` label as a record; they are closed.
 
-**Four stories were added by the orchestrator under §5.** Two had to land before the freeze, because it covers the files they change:
-- **A4 #85:** a live run can reach `redteam/cases/`, and recording never overwrites a recording that still replays.
-- **R3 #92:** the command line defaults to `appeal_v2`, the prompt that has recordings.
+**Open:** S4 #15, T3 #16 and D5 #115 (the labels card after the opening, also added under §5) are in progress. Then V3 #17, D3 #18, P1 #19.
 
-The other two, **D4 #108** and **V4 #109**, make the labels-card and viewer tests count only dev cases. S3's second pull request can't go green without them.
+**Test result (results/test.json, 24 cases, `appeal_v2`):** on the one scored run all seven gates pass.
 
-**Open:** S3 #14, D4 #108 and V4 #109 are in progress. Behind S3: S4 #15 and T3 #16, then V3 #17, D3 #18, P1 #19.
+| | Outcomes right | Criteria right | Letters that shouldn't exist | Letters missed |
+|---|---|---|---|---|
+| Agent | 24/24 | 95/95 | 0 | 0 |
+| Baseline | 9/24 | 57/95 | 1 | 9 |
 
-**Dev result (decisions/13.md):** `appeal_v2` gets 28/28 outcomes and 107/108 criteria right, all 28 grounded; the baseline gets 26/28 and 106/108. The prompt was tuned on these cases, so this is not the result to report. That comes from the test split.
+**Read it with the variance (results/test_variance.json):** runs 2, 3 and 4 each got 23/24 outcomes, with one answer each that the grounding checker refused (S-129 twice, S-126 once), so no letter was written there. The cases are synthetic, and the baseline got 26/28 on dev, so part of the gap is a baseline fitted to dev.
 
-**Live runs on main (results/spend.jsonl):** 84 of 260, $1.64 of $20. 28 of the 84 are run 2's failed calls, at $0.
+**Live runs (results/spend.jsonl):** 180 of 260, $3.87 of $20. 28 of the 180 are run 2's failed calls, at $0.
 
 **Red team (redteam/findings.py):** 34 findings: 22 open (1 high, 16 medium, 5 low) and 12 fixed. All 22 open ones are in protected files, so they wait for the architect. The three newest:
 - **RT-32, high:** 11 command forms still get a merge past `guard_shell.py`.
