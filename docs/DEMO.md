@@ -23,7 +23,7 @@ S-115  do_not_appeal  letter: no
 Only `draft` writes a letter. The other two outcomes get a list of what is missing, or the criteria that fail.
 
 ## 2. A case with no letter
-`show` prints the agent's judgment of each policy criterion, the word-for-word quote behind it, and the outcome that code decided. Here the file does not show the plan's approval, so the outcome is `needs_evidence` and the list says what to find.
+`show` prints the agent's judgment of each policy criterion, the quote behind it (a checker matches each quote to a document in the case, and has known gaps, RT-06 and RT-07), and the outcome that code decided. Here the file does not show the plan's approval, so the outcome is `needs_evidence` and the list says what to find.
 
 ```console
 $ uv run python -m appeals.cli show S-103
@@ -41,7 +41,7 @@ No letter for this outcome.
 ```
 
 ## 3. A case with a letter
-When every criterion of one ground is met, code writes the letter. Every date, amount, code and ID in it comes from the case file, not from the model. The letter is marked as a draft and left unsigned.
+When every criterion of one ground is met, code writes the letter. By design, every date, amount, code and ID in it is written by code from the case file, and the model's statements are checked so that they carry none. That check has known gaps: some forms of a number, date, amount, code or ID, and some signature wording, can still get through in a model statement. They are the open findings RT-02, RT-03, RT-09, RT-22, RT-23 and RT-30 in `results/report.md`, so read a letter against the file. The letter is marked as a draft and left unsigned.
 
 ```console
 $ uv run python -m appeals.cli show S-102

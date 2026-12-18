@@ -1,6 +1,6 @@
 # appeal-drafting-agent
 
-An AI agent reads a denied, synthetic insurance claim, a fictional plan's appeal policy and the patient's chart file. It judges each policy criterion as met, not met or not shown, quoting the file word for word. Code turns those judgments into an outcome (draft, needs evidence, or do not appeal) and writes the letter. A specialist edits, signs and sends. The most important thing it does is not write a letter when the file does not support one.
+An AI agent reads a denied, synthetic insurance claim, a fictional plan's appeal policy and the patient's chart file. It judges each policy criterion as met, not met or not shown, quoting the file; a checker tests that each quote comes from a document the agent opened. Code turns those judgments into an outcome (draft, needs evidence, or do not appeal) and writes the letter. A specialist edits, signs and sends. The most important thing it does is not write a letter when the file does not support one.
 
 ## Result
 Test split, n=24 synthetic cases, prompt appeal_v2. The test split was sealed until the agent, prompt and baseline were frozen. The scored run is the first row: one recorded run per case, read once. Runs 2 to 4 are three more runs of the same cases, kept apart from it. The baseline is rules written by hand, with no model. Read the first row with the other three.
@@ -27,6 +27,7 @@ This is not a claim that the agent is error-free. The model answers differently 
 - Nobody scored whether a letter is persuasive, and nothing here predicts whether an appeal would win.
 - It never sends anything. No second-level or patient appeals. No CPT codes. The X12 files are a teaching subset.
 - The live red-team runs were 24 attack runs on 8 cases, all written by this project, and none succeeded. The model stopped them, not code. Finding RT-31 is open: if a model obeys text hidden in a document, code still writes the letter, and nothing after the model notices. 22 red-team findings are open; they are listed in `results/report.md`.
+- By design, code writes every date, amount, code and ID in a letter, and the model's statements are checked so that they carry none. That check has known gaps: some forms of a number, date, amount, code or ID, and some signature wording, can still get through. They are the open findings RT-02, RT-03, RT-09, RT-22, RT-23 and RT-30, so a specialist must read a letter against the file.
 - How the build went, including what is still unknown, is in `docs/HARNESS.md`.
 
 ## Run it

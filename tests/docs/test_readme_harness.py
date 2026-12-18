@@ -311,3 +311,19 @@ def test_readme_commands_parse() -> None:
 @pytest.mark.parametrize("path", [README, HARNESS, DEMO])
 def test_documents_exist_and_are_not_empty(path: Path) -> None:
     assert len(_text(path).split()) > 80
+
+
+LETTER_GAPS = ("RT-02", "RT-03", "RT-09", "RT-22", "RT-23", "RT-30")
+
+
+def test_the_letter_facts_claim_comes_with_its_known_gaps() -> None:
+    for gap in LETTER_GAPS:
+        assert FINDINGS[gap].status == "open", f"{gap} is fixed: update the wording in README.md and docs/DEMO.md"
+    for path in (README, DEMO):
+        text = _text(path)
+        assert "every date, amount, code and ID" in text, path
+        assert "known gaps" in text, path
+        assert "By design" in text, path
+        assert "not from the model" not in text, path
+        for gap in LETTER_GAPS:
+            assert gap in text, (path, gap)
