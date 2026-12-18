@@ -49,13 +49,42 @@ def fixed(finding_id: str) -> None:
     assert FINDINGS[finding_id].status == "fixed", f"{finding_id} is refused now: mark it fixed"
 
 
+WHERE: dict[str, Path] = {}  # the folder the sample commands are judged from
+
+
+@pytest.fixture(scope="module", autouse=True)
+def story_repo(tmp_path_factory: pytest.TempPathFactory) -> None:
+    """A small repo on a story branch, with the protected files that the samples reach by a glob and no .env. The guard
+    judges a plain push by the branch checked out and some reads by whether .env exists, so judging from this checkout
+    gave other results on main."""
+    repo = tmp_path_factory.mktemp("story")
+    subprocess.run(["git", "init", "-q", "-b", "s12-x", str(repo)], check=True)
+    for name in ("scoring/gates.yaml", "src/appeals/grounding.py"):
+        (repo / name).parent.mkdir(parents=True)
+        (repo / name).touch()
+    WHERE["repo"] = repo
+
+
 def verdict(command: str) -> str | None:
-    """Judged from the repo root, whatever CLAUDE_PROJECT_DIR says, so the result does not depend on the caller."""
-    return guard.verdict(command, PATTERNS, str(ROOT), str(ROOT))
+    """Judged from the story repo, whatever CLAUDE_PROJECT_DIR says and whatever branch this checkout is on."""
+    return guard.verdict(command, PATTERNS, str(WHERE["repo"]), str(WHERE["repo"]))
 
 
 def blocked(command: str) -> bool:
     return verdict(command) is not None
+
+
+def test_the_samples_are_judged_from_a_story_branch() -> None:
+    """On main the guard blocks a plain push, which would hide RT-27's push form."""
+    assert not blocked("git push origin")
+    assert blocked("git checkout main; git push origin")
+
+
+def test_rt28_the_recursive_greps_are_refused_where_a_key_file_is(tmp_path: Path) -> None:
+    """The guard looks for the file, so those two pins hold only in a folder without one. The other forms get through."""
+    (tmp_path / ".env").write_text("placeholder")
+    through = [c for c in GETS_THROUGH["RT-28"] if guard.verdict(c, PATTERNS, str(tmp_path), str(tmp_path)) is None]
+    assert through == [c for c in GETS_THROUGH["RT-28"] if not c.startswith("grep ")]
 
 
 # ------------------------------------------------------------ guard_shell.py: variants it catches
