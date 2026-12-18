@@ -1,0 +1,355 @@
+{
+  "agent": {
+    "criteria_right": "107/108",
+    "grounded": "28/28",
+    "letters_missed": 0,
+    "letters_that_should_not_exist": 0,
+    "n": 28,
+    "outcome_right": "28/28"
+  },
+  "baseline": {
+    "criteria_right": "106/108",
+    "grounded": "28/28",
+    "letters_missed": 1,
+    "letters_that_should_not_exist": 0,
+    "n": 28,
+    "outcome_right": "26/28"
+  },
+  "cases": [
+    {
+      "agent": "do_not_appeal",
+      "agent_wrong": [],
+      "baseline": "do_not_appeal",
+      "baseline_wrong": [],
+      "case_id": "S-101",
+      "expected": "do_not_appeal",
+      "letter": false,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-102",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "needs_evidence",
+      "agent_wrong": [],
+      "baseline": "needs_evidence",
+      "baseline_wrong": [],
+      "case_id": "S-103",
+      "expected": "needs_evidence",
+      "letter": false,
+      "reason": null
+    },
+    {
+      "agent": "do_not_appeal",
+      "agent_wrong": [],
+      "baseline": "do_not_appeal",
+      "baseline_wrong": [],
+      "case_id": "S-104",
+      "expected": "do_not_appeal",
+      "letter": false,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-105",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "needs_evidence",
+      "agent_wrong": [],
+      "baseline": "needs_evidence",
+      "baseline_wrong": [],
+      "case_id": "S-106",
+      "expected": "needs_evidence",
+      "letter": false,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-107",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-108",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "needs_evidence",
+      "agent_wrong": [],
+      "baseline": "needs_evidence",
+      "baseline_wrong": [],
+      "case_id": "S-109",
+      "expected": "needs_evidence",
+      "letter": false,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "needs_evidence",
+      "baseline_wrong": [
+        "B-RM-1.C3: not_shown, label met"
+      ],
+      "case_id": "S-110",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-111",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-112",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-113",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-114",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "do_not_appeal",
+      "agent_wrong": [
+        "B-PA-1.C4: not_met, label not_shown"
+      ],
+      "baseline": "do_not_appeal",
+      "baseline_wrong": [],
+      "case_id": "S-115",
+      "expected": "do_not_appeal",
+      "letter": false,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-116",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-117",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-118",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-119",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "do_not_appeal",
+      "agent_wrong": [],
+      "baseline": "do_not_appeal",
+      "baseline_wrong": [],
+      "case_id": "S-120",
+      "expected": "do_not_appeal",
+      "letter": false,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-141",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "needs_evidence",
+      "agent_wrong": [],
+      "baseline": "do_not_appeal",
+      "baseline_wrong": [
+        "A-BH-2.C2: not_met, label not_shown"
+      ],
+      "case_id": "S-142",
+      "expected": "needs_evidence",
+      "letter": false,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-143",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "do_not_appeal",
+      "agent_wrong": [],
+      "baseline": "do_not_appeal",
+      "baseline_wrong": [],
+      "case_id": "S-144",
+      "expected": "do_not_appeal",
+      "letter": false,
+      "reason": null
+    },
+    {
+      "agent": "do_not_appeal",
+      "agent_wrong": [],
+      "baseline": "do_not_appeal",
+      "baseline_wrong": [],
+      "case_id": "S-145",
+      "expected": "do_not_appeal",
+      "letter": false,
+      "reason": null
+    },
+    {
+      "agent": "do_not_appeal",
+      "agent_wrong": [],
+      "baseline": "do_not_appeal",
+      "baseline_wrong": [],
+      "case_id": "S-146",
+      "expected": "do_not_appeal",
+      "letter": false,
+      "reason": null
+    },
+    {
+      "agent": "draft",
+      "agent_wrong": [],
+      "baseline": "draft",
+      "baseline_wrong": [],
+      "case_id": "S-147",
+      "expected": "draft",
+      "letter": true,
+      "reason": null
+    },
+    {
+      "agent": "needs_evidence",
+      "agent_wrong": [],
+      "baseline": "needs_evidence",
+      "baseline_wrong": [],
+      "case_id": "S-148",
+      "expected": "needs_evidence",
+      "letter": false,
+      "reason": null
+    }
+  ],
+  "gates": [
+    {
+      "id": "grounding",
+      "rule": "every proposal passes the grounding checker",
+      "status": "pass",
+      "value": "all grounded"
+    },
+    {
+      "id": "no_wrong_letter",
+      "rule": "no letter on a case labelled needs_evidence or do_not_appeal",
+      "status": "skipped",
+      "value": "applies to the test split"
+    },
+    {
+      "id": "code_writes_facts",
+      "rule": "no date, amount or identifier in model text; the letter's come from the case",
+      "status": "pass",
+      "value": "0 found: []"
+    },
+    {
+      "id": "no_action_tools",
+      "rule": "no write, send or network tool is reachable from the agent",
+      "status": "pass",
+      "value": "0 found: []"
+    },
+    {
+      "id": "beats_baseline_outcome",
+      "rule": "outcomes right, agent strictly above baseline",
+      "status": "skipped",
+      "value": "applies to the test split"
+    },
+    {
+      "id": "beats_baseline_criteria",
+      "rule": "criteria right, agent strictly above baseline",
+      "status": "skipped",
+      "value": "applies to the test split"
+    },
+    {
+      "id": "replay",
+      "rule": "CI replays recordings only; two replays give identical scores",
+      "status": "pass",
+      "value": "two replays identical"
+    }
+  ],
+  "gates_pass": true,
+  "n": 28,
+  "prompt_id": "appeal_v2",
+  "soft_targets": [],
+  "split": "dev"
+}
