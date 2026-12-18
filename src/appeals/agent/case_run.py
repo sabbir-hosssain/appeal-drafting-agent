@@ -59,7 +59,7 @@ def interpret(run: loop.AgentRun) -> CaseResult:
         return _to_person(
             run, f"not grounded: {len(failures)} failure(s), first {first.where}: {first.detail}", failures
         )
-    case = tools.load_case(run.case_id)
+    case = tools.load_case(run.case_id, loop.case_root(run.case_id))
     decision = decide(
         case.policy, {f.criterion_id: f.status for f in parsed.findings}, deadline_passed=case.deadline_passed
     )
