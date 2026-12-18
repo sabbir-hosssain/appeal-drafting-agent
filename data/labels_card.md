@@ -20,8 +20,11 @@ All cases, policies and labels in this repo are synthetic. Payers SH Plan A, B a
 - This shows the labels follow the written rules. It does not show the rules are right. Both labellers are AI from the same family, so shared blind spots would not show up as disagreement.
 
 ## Coverage
-52 cases in total: 28 dev and 24 test (sizes checked against the repo and the holdout manifest). The test split is sealed (`data/holdout/`), so the figures below are for the dev cases only.
+52 cases in total: 28 dev and 24 test (sizes checked against the repo and the holdout manifest). Every figure below is counted from the built `label.json` files, and a test checks each one.
 
+The test split was opened once, on 18 Dec 2026, after the freeze (`data/holdout/OPENED.json`). It was scored once, with nothing judged changed afterwards. It is spent as a fair read: a second look after any change would no longer be a fair one.
+
+### Dev cases
 There are 28 dev cases. Expected outcomes:
 - `draft`: 16
 - `do_not_appeal`: 7
@@ -32,13 +35,29 @@ Criterion statuses across those cases (108 labels):
 - `not_shown`: 31
 - `not_met`: 23
 
-Across the whole set, half the cases (26 of 52) should not produce a letter. This figure comes from the Gate 1 packet (section 4), not from a test. The dev cases span 12 policy ids across the three plans and 24 distinct trap types, including policy version by date, business-day counting, hearsay, copied-forward scores, another patient's record and a withdrawn approval.
+The dev cases span 12 policy ids across the three plans and 24 distinct trap types, including policy version by date, business-day counting, hearsay, copied-forward scores, another patient's record and a withdrawn approval.
+
+### Test cases
+There are 24 test cases. Expected outcomes:
+- `draft`: 10
+- `needs_evidence`: 7
+- `do_not_appeal`: 7
+
+Criterion statuses across those cases (95 labels):
+- `met`: 47
+- `not_shown`: 24
+- `not_met`: 24
+
+The test cases span 12 policy ids and 21 distinct trap types.
+
+### Whole set
+Half the cases (26 of 52) should not produce a letter: 12 of the dev cases and 14 of the test cases are `needs_evidence` or `do_not_appeal`. This was first taken from the Gate 1 packet (section 4). A test now checks it against all the labels, and it holds. The 203 criterion labels are the 108 dev and 95 test labels.
 
 ## Limits
 - Invented policies. They are not clinical or payer guidance and say nothing about real plans.
 - One family of labellers. The writer and the blind checker are both AI. No biller or clinician certified any label.
 - Small set. 52 cases is enough to show a gap between the agent and a rules baseline, not to estimate a rate with tight error bars.
 - Written to be hard. Cases were built with traps, so scores here do not predict accuracy on real claims.
-- Dev cases were used for tuning, so they overstate performance. Only the sealed test split is a fair read, and only once.
+- Dev cases were used for tuning, so they overstate performance. The test split was the fair read, and it is spent (see Coverage); there is no second fair read on these cases.
 - One status per criterion. Real files often support a middle view; the labels force a choice, using the close-call rules in `docs/LABELING.md`.
 - Quotes are checked word for word by code, but whether a quote supports a status is a judgement the labels encode.
