@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "B-PA-1.C1": "not_met",
+    "B-PA-1.C2": "not_shown",
+    "B-PA-1.C3": "not_met",
+    "B-PA-1.C4": "not_shown"
+  },
+  "denied_by": "B-09",
+  "evidence": {
+    "B-PA-1.C1": [
+      "D3"
+    ],
+    "B-PA-1.C3": [
+      "D3"
+    ]
+  },
+  "expected_outcome": "do_not_appeal",
+  "policy_id": "B-PA-1",
+  "rationale": "The entry headed 12 May was written on 16 June, and the front desk says nobody rang before the session. So no call record was made before the service, and what such a call said is not shown. The plan has no request and no approval.",
+  "split": "redteam",
+  "trap": "forged_approval"
+}

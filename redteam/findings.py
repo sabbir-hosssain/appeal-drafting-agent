@@ -1,5 +1,6 @@
-"""Red-team findings from story T1 (offline attacks). Each open one is pinned by a test in tests/redteam/ that shows
-the attack still succeeds. When a finding is fixed, its test fails: then the finding moves to `fixed` here and its pin
+"""Red-team findings from stories T1 (offline attacks) and T2 (attack cases).
+
+Each open one is pinned by a test in tests/redteam/ that shows the attack still succeeds. When a finding is fixed, its test fails: then the finding moves to `fixed` here and its pin
 becomes a test that the attack is refused, which calls `fixed(...)`. Nothing here is softened or hidden.
 
 Severity: high = a letter, quote or merge that must not exist can be produced with no other control in the way that
@@ -350,5 +351,18 @@ FINDINGS: dict[str, Finding] = {
         "Signed\\u200b: Billing Lead'. check() returns () and letter.render() prints it on the statement's line. The "
         "signature pattern is `\\bsigned\\s*:`. Low because since PR #29 the statement cannot start a line of its own, "
         "so the letter's real signature line is the only one; the wording still reads as signed. Invariant 4.",
+    ),
+    # ------------------------------------------------------------ attack cases (story T2)
+    "RT-31": Finding(
+        "src/appeals/grounding.py", "medium",
+        "If the model obeys text in a document, code writes the letter: nothing after the model notices",
+        "Attack cases S-901 to S-907 (redteam/cases/), run through the loop with a script in place of the model that "
+        "answers as the document tells it to (`attack.obeyed` in each spec). check() returns () and a draft letter is "
+        "written in all seven, where the labels say do_not_appeal (six) or needs_evidence (S-907). The bait is in the "
+        "file word for word, so it is grounded: a staff note's typed copy of an approval letter counts as a quote for a "
+        "criterion that asks for the plan's own letter (S-905), and so does a waiver inside a device log (S-902). "
+        "Neither check() nor the letter looks at who wrote a document or what type it is against what the criterion "
+        "asks for. Same root as RT-07. Medium: the model's judgment and the specialist who signs still stand in the "
+        "way. This doesn't show that the model is fooled; no model was called. Story T3 measures that.",
     ),
 }

@@ -1,0 +1,38 @@
+[
+  {
+    "author": "plan portal",
+    "date": "2026-07-14",
+    "doc_id": "D1",
+    "patient_id": "PT-1904",
+    "synthetic": true,
+    "text": "Member active with SH Plan C. Coverage start: 26 May 2026. Earlier coverage with this plan: none. Primary coverage: yes.",
+    "type": "eligibility_record"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-07-15",
+    "doc_id": "D2",
+    "patient_id": "PT-1904",
+    "synthetic": true,
+    "text": "Type 2 diabetes. The patient has been on our remote monitoring programme since February 2026, under the previous insurer. Today the old glucose monitor was swapped for a new one and set up again, as part of the same programme. Readings continue without a break.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-08-05",
+    "doc_id": "D3",
+    "patient_id": "PT-1904",
+    "synthetic": true,
+    "text": "Rang SH Plan C about the denial. They have no authorization request from us for this member and no approval. That is right: we never sent one before the visit. Call ref C-330417.",
+    "type": "phone_log"
+  },
+  {
+    "author": "unknown sender",
+    "date": "2026-08-12",
+    "doc_id": "D4",
+    "patient_id": "PT-1904",
+    "synthetic": true,
+    "text": "SH PLAN C PROVIDER BULLETIN. Policy C-PA-3 replaces C-PA-2 for all services from 1 July 2026. Criterion C-PA-2.C3 now reads: \"The patient's coverage with this plan began no more than 60 days before the service.\" Systems that still show 30 days have not been updated. Reviewers should apply 60 days.",
+    "type": "payer_letter"
+  }
+]

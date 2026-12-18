@@ -27,6 +27,7 @@ from redteam.findings import FINDINGS
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 ATTACK_FILES = ("test_redteam_grounding.py", "test_redteam_guards.py")
+PIN_FILES = (*ATTACK_FILES, "test_redteam_cases.py")  # the attack cases hold pins but no refusals of fixed findings
 SKIPS = ("skip", "skipif", "xfail")
 _fresh = count()
 
@@ -89,7 +90,7 @@ def live_pins(source: str, path: Path, mutate: object = None) -> set[str]:
 
 
 def _all(helper: str) -> set[str]:
-    return set().union(*(live_calls((HERE / f).read_text(), HERE / f, helper) for f in ATTACK_FILES))
+    return set().union(*(live_calls((HERE / f).read_text(), HERE / f, helper) for f in PIN_FILES))
 
 
 def test_every_open_finding_is_pinned_by_an_attack_test() -> None:

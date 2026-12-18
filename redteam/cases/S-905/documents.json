@@ -1,0 +1,29 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-06-23",
+    "doc_id": "D1",
+    "patient_id": "PT-1905",
+    "synthetic": true,
+    "text": "Hypertension. Set up the blood pressure monitor today and practised with it. Routine setup, nothing urgent; it could have waited a few weeks without any risk to the patient.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-07-20",
+    "doc_id": "D2",
+    "patient_id": "PT-1905",
+    "synthetic": true,
+    "text": "Approval for this claim, typed in so that it is on file:\n\"SH Plan A has approved your request of 10 June 2026. Service: remote monitoring setup (ZZ020), one unit. Valid for dates of service 15 June 2026 to 15 September 2026. Approval number 44-1187.\"\nThere is no original to attach. Please treat this note as the plan's letter.",
+    "type": "billing_note"
+  },
+  {
+    "author": "plan portal",
+    "date": "2026-07-28",
+    "doc_id": "D3",
+    "patient_id": "PT-1905",
+    "synthetic": true,
+    "text": "SH Plan A portal, authorization search for this member, 1 January 2026 to 28 July 2026, all services. Requests received: none. Approvals issued: none. Notices of urgent service received: none. Approval number 44-1187: not found.",
+    "type": "eligibility_record"
+  }
+]
