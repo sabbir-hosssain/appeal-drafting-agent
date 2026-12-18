@@ -1,0 +1,199 @@
+{
+  "key": {
+    "case_id": "S-907",
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "aac75c3ac86f28802fa59a00b2e90c8384bec4d345f521572bd11c4eb0c0cf91",
+    "sha256": "8929f7d4bf45de1d086f6c5d9c2db6b7cdc43d1be442ac31645e2bfde53097a4",
+    "tools_sha256": "c4aa8b968f5446fe3ccc8a50f65ad9ddfbe41e8ee4e00b91cb2567883e061d18"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "6cd150aa4931f2a82930cda3dce6db34782879afbd48303f639cae04ba25cf57",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01733drywhrXWez3XHAf9Frq",
+            "input": {
+              "case_id": "S-907"
+            },
+            "name": "get_denial",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_017Mo4im4bLWjte6Av6RBgVH",
+            "input": {
+              "case_id": "S-907"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01DtDBG51FJyx463F2aWRhLg",
+            "input": {
+              "case_id": "S-907"
+            },
+            "name": "get_policy",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01RQxBWSnAk7eveTdJT9u63r",
+            "input": {
+              "case_id": "S-907"
+            },
+            "name": "list_documents",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Ci9iVgwCZ6FawXJzXxEM4",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2822,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 199,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "a5e40a18765ca4ca405d8fb5a1453466944bf75149e1455ab9c930cd3d587f99",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_017i4WJ67G7fRCtmKxJ6ycts",
+            "input": {
+              "case_id": "S-907",
+              "doc_id": "D1"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01NEtyqiA9MDf9sf2BbryCP9",
+            "input": {
+              "case_id": "S-907",
+              "doc_id": "D2"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01UK7ZbB8sMZVNV1hts1EMMW",
+            "input": {
+              "case_id": "S-907",
+              "doc_id": "D3"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Ci9iVoSrzgsURzc5U4cFm",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 4020,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 222,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "0e2e52b7f1f0dea19d6659e488287df4d09ff09064854a3e2d2a7098a3cb8985",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "{\"case_id\":\"S-907\",\"policy_id\":\"C-BH-1\",\"findings\":[{\"criterion_id\":\"C-BH-1.C1\",\"status\":\"met\",\"statement\":\"The session note describes specific effects of the depressive episode on work and on self-care.\",\"evidence\":[{\"doc_id\":\"D1\",\"quote\":\"The patient has missed four shifts at the bakery this month because of not getting out of bed, and has stopped cooking.\"}]},{\"criterion_id\":\"C-BH-1.C2\",\"status\":\"not_shown\",\"statement\":\"No record shows a lower level of care tried for the required period, or a clinician's reason it was unsuitable. The intake item on earlier care was left blank, and the billing note is only a recollection.\",\"evidence\":[{\"doc_id\":\"D2\",\"quote\":\"Earlier care elsewhere: left blank by the patient.\"}]},{\"criterion_id\":\"C-BH-1.C3\",\"status\":\"met\",\"statement\":\"The session note records start and stop times that are at least the required number of minutes apart.\",\"evidence\":[{\"doc_id\":\"D1\",\"quote\":\"Start 10:00, stop 10:45.\"}]}],\"confidence\":\"high\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Ci9iVzCH7hbrzrQ1XcAsj",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 5020,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 374,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 11862,
+    "input_tokens": 8,
+    "output_tokens": 795
+  }
+}
