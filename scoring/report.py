@@ -4,7 +4,9 @@ The report is built from committed files only: results/dev.json and test.json (t
 results/spend.jsonl, scoring/gates.yaml, redteam/results.json (when it exists), redteam/findings.py, each case's
 label.json (the rationale in the misses) and decisions/*.md (notes quoted in the misses). The variance misses are read
 by replaying the committed recordings; no model is called (invariant 7). Every result figure comes from one of those
-files. The Limits and red-team limit lines are fixed prose that cite their sources by name and carry no result figure.
+files. The Limits and red-team limit lines are mostly fixed wording. The figures in them (counts, runs, cases) are worked
+out from those files; the wording around them is typed, and so are a few conclusions, such as where the grounding gate
+passes and that a refused statement repeats a number not in its quotes. Some lines name a source and some do not.
 A test fails when the committed report differs from what this script writes. It judges nothing and changes no result.
 """
 
