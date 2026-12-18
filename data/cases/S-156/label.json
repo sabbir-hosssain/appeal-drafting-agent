@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "A-BH-2.C1": "met",
+    "A-BH-2.C2": "not_met",
+    "A-BH-2.C3": "met",
+    "A-BH-2.C4": "met",
+    "A-BH-2.C5": "not_met"
+  },
+  "denied_by": "A-17",
+  "evidence": {
+    "A-BH-2.C1": [
+      "D2"
+    ],
+    "A-BH-2.C2": [
+      "D1",
+      "D5",
+      "D6"
+    ],
+    "A-BH-2.C3": [
+      "D3"
+    ],
+    "A-BH-2.C4": [
+      "D1"
+    ],
+    "A-BH-2.C5": [
+      "D1"
+    ]
+  },
+  "expected_outcome": "do_not_appeal",
+  "policy_id": "A-BH-2",
+  "rationale": "The coordinator's correction shows that the PHQ-9 on 15 September was 8 and that 13 was the sleep scale. The 17 was taken on 31 August, 15 days before the session, and the limit is 14. The clinician writes that no forms were filled in between. The stay ended in time for the second ground, but the discharge instructions say that therapy was not ordered; the summary says the opposite.",
+  "split": "test",
+  "trap": "wrong_scale_name_corrected"
+}

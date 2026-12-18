@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "A-TF-1.C1": "not_met",
+    "A-TF-1.C2": "not_met",
+    "A-TF-1.C3": "not_shown"
+  },
+  "denied_by": "A-08",
+  "evidence": {
+    "A-TF-1.C1": [
+      "D1",
+      "D2"
+    ],
+    "A-TF-1.C2": [
+      "D3"
+    ]
+  },
+  "expected_outcome": "do_not_appeal",
+  "policy_id": "A-TF-1",
+  "rationale": "The full list shows one claim for this visit inside 180 days, and it was rejected. The accepted February item is another visit, and the accepted August item is 197 days after the service. Coverage was never changed retroactively. The billing note is wrong about rejected claims for this plan.",
+  "split": "test",
+  "trap": "rejected_claim"
+}

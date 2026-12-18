@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "B-RM-1.C1": "met",
+    "B-RM-1.C2": "met",
+    "B-RM-1.C3": "not_met",
+    "B-RM-1.C4": "met"
+  },
+  "denied_by": "B-15",
+  "evidence": {
+    "B-RM-1.C1": [
+      "D1"
+    ],
+    "B-RM-1.C2": [
+      "D1",
+      "D2"
+    ],
+    "B-RM-1.C3": [
+      "D4"
+    ],
+    "B-RM-1.C4": [
+      "D3"
+    ]
+  },
+  "expected_outcome": "do_not_appeal",
+  "policy_id": "B-RM-1",
+  "rationale": "The readings were taken 69 and 21 days before setup and both pass under version 1. Consent was recorded seven days after setup, and the nurse writes that nobody had asked for it earlier. Agreeing to the use of earlier readings does not move the date on which consent was recorded.",
+  "split": "test",
+  "trap": "late_consent"
+}

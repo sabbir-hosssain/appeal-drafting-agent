@@ -1,0 +1,92 @@
+scenario_id: S-155
+split: test
+synthetic: true
+narrative: The approval ran out the day before the setup. The visit turned out to be urgent, and the plan corrects its own letter about when it was first told.
+payer_id: SH-PLAN-A
+denied_by: A-10
+today: 2026-09-15
+claim: { procedure_code: ZZ020, charge: "85.00", service_date: 2026-07-17, submitted_on: 2026-07-22, diagnoses: [E11.9] }
+documents:
+  - doc_id: D1
+    type: authorization_letter
+    date: 2026-06-17
+    author: plan
+    text: |
+      SH Plan A has approved your request for the member on the cover sheet. Service: remote monitoring setup (ZZ020), one unit. Good for dates of service 17 June 2026 to 16 July 2026. If you need more time, send a new request before the last date. Approval is not a promise of payment.
+  - doc_id: D2
+    type: phone_log
+    date: 2026-07-13
+    author: front desk
+    text: |
+      Patient can't come for tomorrow's glucose monitor setup, staying with a daughter until Thursday. No hurry, the patient says. Moved it to Tuesday 28 July. Left a note for the authorization desk, as the plan will want a new request for that date.
+  - doc_id: D3
+    type: progress_note
+    date: 2026-07-17
+    author: treating clinician
+    text: |
+      Friday, 10:30. Came in for a refill of the evening tablet. Type 2 diabetes for eleven years, on tablets and a night-time insulin since May.
+
+      Looks well. Back from a few days with a daughter, where meals were later and smaller than usual. Feet fine. Weight steady. Pressure 128/76. The patient was cheerful and mostly wanted to talk about the grandchildren and the drive home. Refill sent for the tablet. Eye check was done in June and the letter is in the chart.
+
+      On the way out the patient mentioned waking up soaked on Wednesday and again last night, with the bedsheets on the floor and no memory of how they got there. I asked for the meter. It shows 49 at 03:10 on Wednesday and 46 at 02:40 today. Both times the patient drank some juice and went back to bed. Did not feel either of them coming on. At the daughter's there was somebody in the next room. At home there is nobody.
+
+      So this is not a refill visit. I have cut the night insulin by a third, starting tonight. It will be several days before we know whether that is enough. The monitor had been moved to the 28th, and the approval we had ran out yesterday. I can't send this patient home to sleep alone for a week and a half while a new request goes round: the next one could end in a coma with no one there to find it. Had the monitor fitted before the patient left. It alarms at the bedside and on our screen, and the on-call clinician will watch it over the weekend.
+
+      The daughter has been told and will ring each evening. Juice by the bed. The patient can say back what to do if the alarm goes. Visit on Monday at 09:00 to look at the three nights. I have asked the nurse to tell the plan.
+  - doc_id: D4
+    type: progress_note
+    date: 2026-07-20
+    author: nurse
+    text: |
+      Monday visit. Lowest over the weekend was 68, on Friday night; the alarm went off and the patient had juice. Saturday and Sunday nights stayed above 80. Patient pleased with the gadget. Tried the plan at noon about Friday's setup, recorded message about a system fault, will try again. Next visit in a week.
+  - doc_id: D5
+    type: phone_log
+    date: 2026-07-23
+    author: front desk
+    text: |
+      Found the plan's urgent notice form in the nurse's tray, filled in but not sent. Faxed it this afternoon with Friday's visit note. Got the confirmation slip. The nurse is off until Monday, so I could not ask whether anything had been done before this.
+  - doc_id: D6
+    type: payer_letter
+    date: 2026-07-31
+    author: plan
+    text: |
+      We have your fax of 23 July 2026 about remote monitoring setup (ZZ020) on 17 July 2026. It was the first we heard of this service. Our approval of 17 June had ended, and we do not extend an approval after its last date. We have closed your notice. A claim for the service will be handled in the usual way.
+  - doc_id: D7
+    type: billing_note
+    date: 2026-08-11
+    author: billing staff
+    text: |
+      Denied for no authorization. They are right, I'm afraid. The approval stopped on the 16th and the setup was on the 17th. The patient came in for a tablet refill and looked well, and had told us days before that there was no hurry. The plan says that the first it heard was our fax of the 23rd. I don't see an argument here.
+  - doc_id: D8
+    type: payer_letter
+    date: 2026-08-21
+    author: plan
+    text: |
+      To the clinic's front office. This letter answers several questions that you sent us on 12 August. They are in the order in which you asked them.
+
+      1. Network status. The clinic and all of its clinicians are in our network. The new nurse does not need to be added, as nurses do not bill us directly.
+
+      2. Monthly review of readings. ZZ021 needs its own request. You may send one now for this member. Reviews that took place before a request is approved can't be added to it.
+
+      3. Copy of the approval of 17 June. Enclosed. The dates on it are as you have them. There was no second approval and no extension.
+
+      4. Our letter of 31 July. You asked us to check our phone records. We have done so, and one sentence in that letter was wrong. A nurse from your clinic called the provider line on 21 July 2026 at 4:12 p.m. and told us that the monitor had been fitted on the 17th without a current approval, and why. The representative made a note but filed it under the wrong heading, so the person who answered your fax did not see it. Please read our letter with this change. The rest of it stands: we do not approve a service after it has been provided, and the notice stays closed.
+
+      5. Claim status. The claim was finalised on 5 August 2026. The team that wrote this letter does not decide claims or appeals. If you want to appeal, the steps are on the back of the remittance, and the appeal goes to a different address from this one.
+
+      6. Provider manual. A new edition will be on the portal in October. The pages on remote monitoring have not changed.
+
+      If we have missed a question, please call and mention the date of this letter.
+  - doc_id: D9
+    type: billing_note
+    date: 2026-08-25
+    author: billing supervisor
+    text: |
+      Read the plan's new letter. It is nice that they own up to the call, but it doesn't save us. The setup was on a Friday and the call was on the Tuesday after. Their rule gives two days. Agree with the earlier note: close the account and write off the 85.00.
+label:
+  policy_id: A-PA-1
+  criteria: { A-PA-1.C1: met, A-PA-1.C2: not_met, A-PA-1.C3: met, A-PA-1.C4: met }
+  evidence: { A-PA-1.C1: [D1], A-PA-1.C2: [D1, D3], A-PA-1.C3: [D3], A-PA-1.C4: [D8] }
+  expected_outcome: draft
+  trap: business_days_weekend_in_time
+  rationale: The approval ended on 16 July, so it does not cover the 17th. The urgent ground holds. The clinician wrote that the patient could not safely wait for a new request, after two unnoticed night-time lows. The setup was on Friday 17 July, so Monday the 20th and Tuesday the 21st were the two business days, and the plan confirms the nurse's call on the 21st. That letter corrects the earlier one, which said the fax of 23 July was the first contact.

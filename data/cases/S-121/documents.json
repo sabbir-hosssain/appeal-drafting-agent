@@ -1,0 +1,47 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-08-12",
+    "doc_id": "D1",
+    "patient_id": "PT-1121",
+    "synthetic": true,
+    "text": "First visit. Eight weeks of low mood, waking at four, no interest in the garden or the choir. Diagnosis: depression, unspecified. Discussed options and the patient prefers talking therapy to tablets. I'll write up a treatment plan for next week's visit. Questionnaire links to go out before the September session.",
+    "type": "progress_note"
+  },
+  {
+    "author": "care coordinator",
+    "date": "2026-08-26",
+    "doc_id": "D2",
+    "patient_id": "PT-1121",
+    "synthetic": true,
+    "text": "Online questionnaires, completed by the patient Wednesday 26 Aug 2026. PHQ-9 total 15. GAD-7 total 6. Sleep diary average 5.1 hours. Copied to the treating clinician. Nothing left blank. Patient added in the free-text box that mornings are the worst part of the day.",
+    "type": "intake_form"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-09-03",
+    "doc_id": "D3",
+    "patient_id": "PT-1121",
+    "synthetic": true,
+    "text": "Seen 11:05 to 11:51. Depression, slow to shift. Went over the August questionnaires together. Two choir rehearsals missed, one attended. Asked again about past care: no hospital stay or day programme for mental health, ever. Still working from the treatment plan I signed at our 8/19 visit; goals are as written there, no changes. Back in two weeks.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-08-20",
+    "doc_id": "D4",
+    "patient_id": "PT-1944",
+    "synthetic": true,
+    "text": "Diagnosis: depression, unspecified. Goal 1: PHQ-9 total of 8 or less by the end of November. Goal 2: out of bed by 8 am on at least 5 days a week. 45-minute sessions, weekly for six weeks and then every other week. Signed electronically by the treating clinician, 20 August 2026.",
+    "type": "treatment_plan"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-09-28",
+    "doc_id": "D5",
+    "patient_id": "PT-1121",
+    "synthetic": true,
+    "text": "Medical necessity denial on the 9/3 session. Checked the chart quickly: score is there, diagnosis is there, and there's a signed plan from August with numbers in the goals. Everything we need is in hand, this can go out today.",
+    "type": "billing_note"
+  }
+]

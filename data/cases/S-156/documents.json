@@ -1,0 +1,74 @@
+[
+  {
+    "author": "partial-hospital programme clinician",
+    "date": "2026-08-31",
+    "doc_id": "D1",
+    "patient_id": "PT-1156",
+    "synthetic": true,
+    "text": "Partial-hospital mental health programme, end-of-stay summary. First day 10 August 2026. Last day today, Monday 31 August 2026.\n\nWhy the patient came. Depressive disorder, with a slow slide over the summer after a change of job. By early August the patient was sleeping in the daytime, skipping meals and not answering the phone.\n\nWhat was done. Daytime groups on weekdays, a fixed lunch, a short walk each afternoon, and two meetings with a sister. The morning tablet was changed in the first week and the new one has been taken without trouble. The patient was quiet in the groups at first and later helped a newcomer to settle in. Days and nights are the right way round again.\n\nState on leaving. Brighter, eating, washing and dressing without prompting. PHQ-9 filled in this morning: 17, down from 23 on the first day. The patient feels that the form makes things look worse than they are. We see steady progress and expect it to go on at home.\n\nInstructions for after the stay.\n- Tablet: one each morning, same dose. Supply for 30 days given.\n- Family doctor: visit within three weeks to review the tablet, and a blood test on the same day. The patient has made the appointment.\n- Daily rhythm: up by eight, lunch at a table, out of the house once a day.\n- Talking therapy: we brought this up twice. The patient wants some time at home before deciding and may look for someone later on. We have not ordered it.\n- Work: back on half days from 14 September, if the family doctor agrees.\n- If things get worse: ring the programme's day line on weekdays, or the usual number outside those hours.\n\nCopies to the patient and the family doctor. A further copy can be requested from the records desk with the patient's written permission. The sister has been told about the daily rhythm and will visit at weekends.",
+    "type": "discharge_summary"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-09-08",
+    "doc_id": "D2",
+    "patient_id": "PT-1156",
+    "synthetic": true,
+    "text": "PHQ-9: 17 (from the programme's papers).\nFirst visit. The patient decided over the weekend to try therapy after all and rang us. Interview today confirms a depressive disorder, improving. Home for a week. Up by eight on most days. Lunch is the meal that gets lost. Half days at work start on Monday. We agreed on weekly sessions and wrote the plan together.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-09-08",
+    "doc_id": "D3",
+    "patient_id": "PT-1156",
+    "synthetic": true,
+    "text": "Depressive disorder. Goals: lunch at a table on at least 5 days a week by the middle of October; full working days by the end of November. Method: weekly 45-minute sessions, activity diary, one meeting with the sister. Review after six sessions. Signed electronically by the treating clinician, 8 September 2026.",
+    "type": "treatment_plan"
+  },
+  {
+    "author": "care coordinator",
+    "date": "2026-09-15",
+    "doc_id": "D4",
+    "patient_id": "PT-1156",
+    "synthetic": true,
+    "text": "Paper questionnaires done in the waiting room today, 15 September 2026, and typed in by me before the session.\nPHQ-9 total: 13.\nGAD-7 total: 6.\nSleep scale total: 8.\nThe patient needed no help. Sheets put in the scanning tray.",
+    "type": "intake_form"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-09-15",
+    "doc_id": "D5",
+    "patient_id": "PT-1156",
+    "synthetic": true,
+    "text": "PHQ-9: 13. GAD-7: 6.\nSession in the office, 16:00 to 16:46.\n\nSecond day back at work. The patient did the half day, went home, slept for two hours and then came here. People at work were kind, which was harder to deal with than if they had said nothing. The new manager had cleared the desk and put a plant on it. The patient has not decided how to feel about the plant.\n\nLunch at a table on four days out of seven. The other three were eaten standing at the counter, which we agreed to count as half. Up by eight every day but Sunday. The walk has become two walks on some days. The sister came on Saturday and they cooked.\n\nWe used the first day at work as the example for today. The patient had expected questions and had practised answers all weekend. Nobody asked. We looked at how much of the tiredness came from the half day and how much from the weekend of practising. The patient thought about a third and two thirds. For this week, the patient will choose one sentence to say if anyone does ask, write it on a card, and leave the rest alone.\n\nToday's forms are the first the patient has filled in since the last morning at the programme. I had them on the screen but we did not go through them, as there was plenty to talk about. The patient says that the sleep one is annoying because it asks the same thing three times.\n\nFamily doctor's appointment is on Thursday. Tablet unchanged. Next session on Tuesday at the same time. The patient asked if the sister can come along to one, and I said that we had planned for this. We will pick a date when the working hours have settled.",
+    "type": "progress_note"
+  },
+  {
+    "author": "care coordinator",
+    "date": "2026-09-17",
+    "doc_id": "D6",
+    "patient_id": "PT-1156",
+    "synthetic": true,
+    "text": "Scanning day, notes on this chart.\n\nPermission form for the sister scanned and filed. The programme's summary was in twice, so I removed one copy. New employer's name is not recorded, at the patient's wish.\n\nTuesday's questionnaires: with the sheets in front of me, I see that I typed two totals on the wrong lines. The 13 is the sleep scale and the 8 is the PHQ-9. GAD-7 is right at 6. I can't change a saved form, so this entry is the correction.\n\nParking slip posted to the patient.",
+    "type": "intake_form"
+  },
+  {
+    "author": "plan portal",
+    "date": "2026-09-18",
+    "doc_id": "D7",
+    "patient_id": "PT-1156",
+    "synthetic": true,
+    "text": "Member active with SH Plan A. Coverage start: 1 January 2025. Primary coverage: yes. Recent facility stay on file: partial-hospital programme, 10 August 2026 to 31 August 2026, paid. No other stays in the past 12 months.",
+    "type": "eligibility_record"
+  },
+  {
+    "author": "practice manager",
+    "date": "2026-10-08",
+    "doc_id": "D8",
+    "patient_id": "PT-1156",
+    "synthetic": true,
+    "text": "Appeal summary for the session of 15 September 2026. The chart has been read from cover to cover.\n\nThe plan says that this session was not medically necessary. There are two separate ways to show that it was, and either one would be enough.\n\nActive treatment. The treating clinician confirmed a depressive disorder on 8 September and signed a plan on the same day, with goals that can be counted. The PHQ-9 was 13 on the day of the session and appears at the top of the note. It had been 17 at the end of August. Both are well above the plan's cut-off of 10.\n\nCare after a hospital stay. The patient left the partial-hospital programme on 31 August, so the session took place in the third week at home. The programme's discharge papers order weekly talking therapy as part of the follow-up, along with a visit to the family doctor. Our session is exactly what was ordered.\n\nThe plan's own records show the stay, and the plan paid for it. It is hard to understand why it would pay for three weeks of daytime care and then refuse one session that was meant to protect the result.\n\nPapers to attach: the discharge summary, the treatment plan, the questionnaire form of 15 September and the session note. The remittance is dated 2 October, so there is plenty of time, but there is no reason to wait. I have asked the treating clinician to look over the letter before it goes. I expect this one to be settled in our favour on the first reading, and I suggest that we use it as a model for other patients who come to us from the programme.",
+    "type": "billing_note"
+  }
+]

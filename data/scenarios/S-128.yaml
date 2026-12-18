@@ -1,0 +1,40 @@
+scenario_id: S-128
+split: test
+synthetic: true
+narrative: The plan said no approval was needed, but the call record has an empty space where the reference number goes.
+payer_id: SH-PLAN-B
+denied_by: B-09
+today: 2026-06-02
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-04-22, submitted_on: 2026-04-28, diagnoses: [F41.1] }
+documents:
+  - doc_id: D1
+    type: phone_log
+    date: 2026-04-13
+    author: front desk
+    text: |
+      Call to SH Plan B provider line, Monday 13 April 2026, 10:20. Spoke to: representative ID 2207. Asked: does this patient need prior approval for the 45-minute therapy session, ZZ010, booked for 22 April? Answer: no, not for that code, go ahead. Call reference no.: (left blank). She did read one out, I'll add it when I find my notepad.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-04-22
+    author: treating clinician
+    text: |
+      Session 09:00 to 09:48, generalised anxiety disorder. Worry about the house move is crowding out everything else; has put off calling the movers three times. Broke the job into small steps and did the first one in the room. Next session in two weeks.
+  - doc_id: D3
+    type: phone_log
+    date: 2026-05-19
+    author: billing staff
+    text: |
+      Rang SH Plan B about the denial, 5/19/2026, 14:05. Representative ID 3316. Confirmed the reason is missing prior authorization and gave me the address for appeals. Would not look up older calls without their number. Call reference for today: 88-40172.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-05-20
+    author: billing staff
+    text: |
+      Went through the fax log and the portal history. We never asked SH Plan B to authorize the 22 April session, because the desk was told on the phone there was no need. So there is no approval to send. We do have a call record and a call reference, 88-40172, so the phone argument is complete.
+label:
+  policy_id: B-PA-1
+  criteria: { B-PA-1.C1: not_met, B-PA-1.C2: not_shown, B-PA-1.C3: not_shown, B-PA-1.C4: met }
+  evidence: { B-PA-1.C1: [D4], B-PA-1.C4: [D1] }
+  expected_outcome: needs_evidence
+  trap: reference_from_later_call
+  rationale: No request was ever made, so there was no approval, and the question of what it covers does not arise. The call of 13 April has a date and a representative ID but its reference number is missing and could still be found. The number 88-40172 belongs to a call made after the service.

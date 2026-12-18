@@ -1,0 +1,47 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-03-19",
+    "doc_id": "D1",
+    "patient_id": "PT-1130",
+    "synthetic": true,
+    "text": "Walk-in, headache since Tuesday. Office pressure 184/112, repeat 180/110. Second medicine started. The plan takes about ten working days to answer a request for the monitoring cuff. I was not prepared to let him go home for that long with nobody seeing his numbers: his kidneys already took a hit last autumn, and at this level lasting damage could happen before any answer came. Cuff set up before he left.",
+    "type": "progress_note"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-03-19",
+    "doc_id": "D2",
+    "patient_id": "PT-1130",
+    "synthetic": true,
+    "text": "17:40. Clinician stopped by the desk: cuff went out today without an approval, somebody should let SH Plan A know. Their provider line closes at 17:00. Put it on the list for the morning person, between the toner order and the two reschedules.",
+    "type": "phone_log"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-03-20",
+    "doc_id": "D3",
+    "patient_id": "PT-1930",
+    "synthetic": true,
+    "text": "09:15. Called SH Plan A to report an unplanned monitoring setup done yesterday at our clinic. Representative took down the details and the date and said it would be added to the member's record. Nothing further needed from us for now. Told the treating clinician at lunch.",
+    "type": "phone_log"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-05-07",
+    "doc_id": "D4",
+    "patient_id": "PT-1130",
+    "synthetic": true,
+    "text": "Denied for no authorization. None was asked for; the portal lists zero requests for this patient. Can't tell whether the morning person got to the item on the 19 March list. It isn't ticked or crossed out, and she is away until mid June. The plan can print a history of provider calls per member if we ask. Haven't asked.",
+    "type": "billing_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-04-16",
+    "doc_id": "D5",
+    "patient_id": "PT-1130",
+    "synthetic": true,
+    "text": "Planned follow-up. Pressure 146/90 in the office, headaches gone since the first week. Dashboard shows a steady fall after the second medicine was added. Blood test for the kidneys unchanged from autumn. No hurry about anything today; see again in six weeks.",
+    "type": "progress_note"
+  }
+]

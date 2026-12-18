@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "B-TF-1.C1": "not_met",
+    "B-TF-1.C2": "not_shown",
+    "B-TF-1.C3": "met",
+    "B-TF-1.C4": "met"
+  },
+  "denied_by": "B-07",
+  "evidence": {
+    "B-TF-1.C1": [
+      "D7"
+    ],
+    "B-TF-1.C3": [
+      "D4"
+    ],
+    "B-TF-1.C4": [
+      "D4",
+      "D6"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "B-TF-1",
+  "rationale": "The policy counts 60 days from the date on the other insurer's remittance, 17 April. The claim was filed on 16 June, which is day 60. The decision of 2 April is an earlier internal step. The other insurer received the claim for this visit on 10 February and processed it; paying nothing does not matter. Plan B's history shows no earlier claim for this visit, so there is no first claim to judge under C2.",
+  "split": "test",
+  "trap": "remittance_date_vs_decision_date"
+}

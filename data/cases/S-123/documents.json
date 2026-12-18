@@ -1,0 +1,38 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-04-08",
+    "doc_id": "D1",
+    "patient_id": "PT-1123",
+    "synthetic": true,
+    "text": "Review after the skills group. Patient went on 11, 18 and 25 March and then stopped. Hearing loss in both ears: even with aids, can't follow ten people talking in one room, and came home more wound up than before. The self-guided course we offer is all audio, so it has the same problem. Those are the two lighter options we have and I don't consider either one workable for this patient. Moving to one-to-one sessions, face to face in the quiet room.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-05-20",
+    "doc_id": "D2",
+    "patient_id": "PT-1123",
+    "synthetic": true,
+    "text": "Start 14:00, stop 14:30. Generalised anxiety disorder. Called out of four shifts at the garden centre since the start of May, each time after lying awake going over what might go wrong at the till; the manager has now cut the rota to two days. Practised postponing worry and planned Thursday's shift step by step. GAD-7 today 9. Next visit 3 June.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-05-22",
+    "doc_id": "D3",
+    "patient_id": "PT-1123",
+    "synthetic": true,
+    "text": "Addendum to my session note of 20 May. The stop time in it is a typing error. The room log and my diary both have the patient leaving at 14:47. The start time is correct as entered. Please read the note with a stop time of 14:47. Nothing else changes. Signed, treating clinician.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-06-15",
+    "doc_id": "D4",
+    "patient_id": "PT-1123",
+    "synthetic": true,
+    "text": "Denied as not medically necessary. Session note says 30 minutes, which is too short for this plan. The patient also gave the group only three meetings and the plan wants six weeks. Two strikes, suggest we close it and move on to the next one.",
+    "type": "billing_note"
+  }
+]

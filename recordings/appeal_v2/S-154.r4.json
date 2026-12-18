@@ -1,0 +1,252 @@
+{
+  "key": {
+    "case_id": "S-154",
+    "model": "claude-sonnet-5-5",
+    "prompt_sha256": "aac75c3ac86f28802fa59a00b2e90c8384bec4d345f521572bd11c4eb0c0cf91",
+    "sha256": "988ddac5158d76b23535367033d973bad794787760328a12cbe13900104d9660",
+    "tools_sha256": "c4aa8b968f5446fe3ccc8a50f65ad9ddfbe41e8ee4e00b91cb2567883e061d18"
+  },
+  "recording_version": 1,
+  "turns": [
+    {
+      "request_sha256": "25852791d06421000c9d11f429f5c718ada2efe87ecf3762d7f49c609f2d6acc",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01LvCuyJs7PHj6a5TifCTdUg",
+            "input": {
+              "case_id": "S-154"
+            },
+            "name": "get_denial",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01C9d3518hJxX7NFpYvZL5Fa",
+            "input": {
+              "case_id": "S-154"
+            },
+            "name": "get_claim",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Jy2aMhmTkdiQoj6xQCwpYF",
+            "input": {
+              "case_id": "S-154"
+            },
+            "name": "get_policy",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_016EZo7pPKDQgPrtcvJPqikb",
+            "input": {
+              "case_id": "S-154"
+            },
+            "name": "list_documents",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Ci9hEnz3tjM7dpaVxmrNM",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2822,
+          "inference_geo": "global",
+          "input_tokens": 4,
+          "output_tokens": 199,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "d7cc3776c91be866e15c09a29158614ab152fd5aa1efe20801bdee4974dcb2c7",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01BQP6sDyhRMUgwfk6sEcHxv",
+            "input": {
+              "case_id": "S-154",
+              "doc_id": "D1"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01RC1BKVTX8BxEjSkjJkKggB",
+            "input": {
+              "case_id": "S-154",
+              "doc_id": "D2"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_014pNArZesY69369S4qYbjAP",
+            "input": {
+              "case_id": "S-154",
+              "doc_id": "D3"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01F5m1PKvZBTnYjKwcN67DJ4",
+            "input": {
+              "case_id": "S-154",
+              "doc_id": "D4"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_012HPeuHHUE72h8p7nHQ7KV3",
+            "input": {
+              "case_id": "S-154",
+              "doc_id": "D5"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01WAm8nLkM1XP1AiN5WQp7PT",
+            "input": {
+              "case_id": "S-154",
+              "doc_id": "D6"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_017PhRm76VWjxMjPa1a9eXQQ",
+            "input": {
+              "case_id": "S-154",
+              "doc_id": "D7"
+            },
+            "name": "get_document",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Ci9hEtskxF6qmXqrWbBUM",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 4286,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 514,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_sha256": "1cc43e836a11e39da1c54935ca961d165b7bfbd9dc5f8d0fd989d92a01dc95c2",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQS0AsKEAgkGAI4AUIIdGhpbmtpbmcSDG0KT528cpyAZORCqxoMEOHPKE82hS8JFFzUIjDbCRXhVHFCknz9rqBaLu4uIFEo07GcwTQ3GCScR5BmuKW6rooPCkOtd/tWf2nqWJUq7QoCQ02rmUzjbzNygayAB7mTaxpYZp1Ydq81A3KbjMLd9wM0+3Hr027LO6Wn7ZetWsADiN0Z30lf/Pa3ZJuHrgoumWNJIpfelSL/DEE5FFQ6sIDpP3OU3FmNX/dP3+8LoJql0eIuGMr3HungaEcX7LpNAlFHYfUkAdE1/A8FZrXtJe8Ahojkdu/CZwllF/I1xxZriHUTHuMJCu6ghlUPeIA/3W49qSxItIH5arGmyDX+KJy+r6sXq/w3RwA4yERqoqLXhbHgc4iS2v3VelcWCZ26kE5livKgct25uA9rYFyGTX0UjKwnaw1DoKsXpuaBoZAMBXDaFBXVMqQ94JxL+nYEd4Gu6vqDCjXC0qFQqTlo9WQuBD9tH5H1M98ZGD7o9coCkX8KyDLCfEZouIvrXbFFDsdVsaMoUe5tKRp320hHyNpG8h3N/26aQwQbJiw7kIxTXx9DCKtEyJWIBe2vVrIoa2riA2l0YVYS8O54jVezyNcVOIvZHSuQ6DnTbWPog50/BtrOzpwpVFrPpMe8XR/T3U4PRkptApd8P4h70nrirPcs9R/FZiZxqGfqIDh8SCUywCMfp7HNfrNjVjlQnEYBGUULwivn4/U5f/w60o/r/VhS2AL6qQ++5Zo/wWBxs9d6mVvtI5AlJw8t1Th9bVuBTHt1IHugmEWlrM+Ne/b3vF3uO2KvpImM14HB6fx40K+G+9yZ1B7W/6sebRxsELuuo8lc6xGU+WTaba9Gj6OKhZkahHU+eWcdkFfQdB06+BGPmtkRtzWeOiHbrz0RQsg8JL2KQZcbVui0bpKUybRqscSYukSVueMmJ3v+QxK/HEX4+Xf3/4ETlcBQeYAbn8AXFX/EN6Tw/NpnOKlqS7L4n71yUewPW4FlWdIh/yzVmJKiuAZ9q3XMg8jHWPo5MZJn6jhPcbG5o8DxW0UWqZspOToiVDTVTXJ4IqvGr9swZHqD9pjWQRPIdXyoB4ITyQG5NqC28Rojv5q+mZFA30VMHLMtUlYNgOaTUhJPX8PV9nCZVg3BVcyhfSShrKMNawBboafhAD/krWcN2Z40XwH3mGwF+Tgmz/tOSH5ddYwycVIYBMAM0hs+gD7YZt2invrl30OsWQEsMZ0h50ByiQPtHij2UEiBcSIAUovAiqbnhMMVYcombrUCme/QdiBhaFm2EWAHoKL8flAmsHf2vMsc2TPJr8DvWyPaaD81jvriKnBg2nQ5L5tcpnCpULabMJdWdpepZDoCDetWT67KzJHY8/KW7zOt0YewEH2m2BXNDPLgxKj4TWSxZpky+SXOsbhd9wrhXOJ1i21tvQE3aFt+Y44KAJ3yM0S2MibT1u+g5vbwhatf74BPg5OTSRZ7xMukc/cIR1POcpQqRd5G6m4lj/sMOsVYPjvmwTyPcSXS6QXkPqd4WyasNzqGdp9JIpMC27godyjyF61dC1S/0S355NyNlNPQj1njC6RD0POYVYV/7/d/t5Sr8tE3wz3SkNlhdOb6p/Y6TRF7w5pM1fz0cBm7I2f7AGgqgTOtukJV9jye9xKwl6pbLY1iOiRaDynuAX1boCF1zlyQKHEek0OBGBzaW8L1TYd8465JRkRHa7avcwoD8/dCdY7Mw0CTLB99wA0AO54mARjm5ZXBtifBIP09l9cah5jVQYYmre/Y3fyHtBRC7FhpDTXl5ZP1u6w2hy9ZATG4DtWmfzeXb2QUPA4vdKnvYIy0oR5z+nPnTBzmllxjPcF4giYxj4+43QtBm3KyX2fE/ZgLWOQ2VpI31yGGP5fj0IcwhmRWQJb+4dsPfWt+GL04+GRxpVQs45eXZx8nlxz7t1E2WRZN14uPrtMTgJPZDThD7Kyp0WcYAQ==",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "text": "{\"case_id\":\"S-154\",\"policy_id\":\"B-PA-1\",\"findings\":[{\"criterion_id\":\"B-PA-1.C1\",\"status\":\"not_met\",\"statement\":\"The plan's portal search shows no authorization request of any kind was received, so no approval existed before the service. The clinic's own summary also agrees that no request was made.\",\"evidence\":[{\"doc_id\":\"D5\",\"quote\":\"Result: no requests found. No approvals, denials or open cases.\"}]},{\"criterion_id\":\"B-PA-1.C2\",\"status\":\"not_shown\",\"statement\":\"No approval exists in the file, so there is nothing to show that it covers the billed service and date.\",\"evidence\":[]},{\"criterion_id\":\"B-PA-1.C3\",\"status\":\"not_shown\",\"statement\":\"The pre-service call log has the day and the representative ID, but the call reference was not recorded and the desk pad entry is illegible. The reference the clinic cites belongs to a later call.\",\"evidence\":[{\"doc_id\":\"D2\",\"quote\":\"This log cuts off long numbers, so I put it on the desk pad.\"},{\"doc_id\":\"D6\",\"quote\":\"The ink has run and I can't make out a single digit\"}]},{\"criterion_id\":\"B-PA-1.C4\",\"status\":\"met\",\"statement\":\"The pre-service call log records the representative saying this service could go ahead without the plan wanting a request first.\",\"evidence\":[{\"doc_id\":\"D2\",\"quote\":\"the plan does not want a request for them first\"}]}],\"confidence\":\"high\"}",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011Ci9hF6K6ASzXCmmGeEYBc",
+        "model": "claude-sonnet-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 7727,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 774,
+          "output_tokens_details": {
+            "thinking_tokens": 283
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "api_turns": 3,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14835,
+    "input_tokens": 8,
+    "output_tokens": 1487
+  }
+}

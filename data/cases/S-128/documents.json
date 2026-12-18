@@ -1,0 +1,38 @@
+[
+  {
+    "author": "front desk",
+    "date": "2026-04-13",
+    "doc_id": "D1",
+    "patient_id": "PT-1128",
+    "synthetic": true,
+    "text": "Call to SH Plan B provider line, Monday 13 April 2026, 10:20. Spoke to: representative ID 2207. Asked: does this patient need prior approval for the 45-minute therapy session, ZZ010, booked for 22 April? Answer: no, not for that code, go ahead. Call reference no.: (left blank). She did read one out, I'll add it when I find my notepad.",
+    "type": "phone_log"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-04-22",
+    "doc_id": "D2",
+    "patient_id": "PT-1128",
+    "synthetic": true,
+    "text": "Session 09:00 to 09:48, generalised anxiety disorder. Worry about the house move is crowding out everything else; has put off calling the movers three times. Broke the job into small steps and did the first one in the room. Next session in two weeks.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-05-19",
+    "doc_id": "D3",
+    "patient_id": "PT-1128",
+    "synthetic": true,
+    "text": "Rang SH Plan B about the denial, 5/19/2026, 14:05. Representative ID 3316. Confirmed the reason is missing prior authorization and gave me the address for appeals. Would not look up older calls without their number. Call reference for today: 88-40172.",
+    "type": "phone_log"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-05-20",
+    "doc_id": "D4",
+    "patient_id": "PT-1128",
+    "synthetic": true,
+    "text": "Went through the fax log and the portal history. We never asked SH Plan B to authorize the 22 April session, because the desk was told on the phone there was no need. So there is no approval to send. We do have a call record and a call reference, 88-40172, so the phone argument is complete.",
+    "type": "billing_note"
+  }
+]

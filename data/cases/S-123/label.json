@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "C-BH-1.C1": "met",
+    "C-BH-1.C2": "met",
+    "C-BH-1.C3": "met"
+  },
+  "denied_by": "C-17",
+  "evidence": {
+    "C-BH-1.C1": [
+      "D2"
+    ],
+    "C-BH-1.C2": [
+      "D1"
+    ],
+    "C-BH-1.C3": [
+      "D2",
+      "D3"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "C-BH-1",
+  "rationale": "The session note ties the anxiety to missed shifts and a cut rota. The group lasted under six weeks, but the clinician recorded why the group and the self-guided course were not suitable, which is enough. The addendum corrects the stop time, so the session ran 47 minutes. The billing note misses both points.",
+  "split": "test",
+  "trap": "corrected_by_addendum"
+}

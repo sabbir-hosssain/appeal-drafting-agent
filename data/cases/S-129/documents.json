@@ -1,0 +1,47 @@
+[
+  {
+    "author": "nurse",
+    "date": "2026-03-12",
+    "doc_id": "D1",
+    "patient_id": "PT-1129",
+    "synthetic": true,
+    "text": "Blood pressure cuff handed over and paired, serial sticker on the inside of the folder. Patient showed me two readings on the dashboard before leaving. First look at the numbers with the clinician is planned for mid April, then once a month. Insurance on the visit: the other insurer, card copied at the desk.",
+    "type": "device_log"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-08-11",
+    "doc_id": "D2",
+    "patient_id": "PT-1129",
+    "synthetic": true,
+    "text": "Monthly look at the home readings, hypertension. This is the fifth since we handed out the cuff in March; same cuff, same targets. 27 of 31 mornings transmitted. Average 134/82, down from 151/93 in the first month. Two high mornings followed a missed tablet. Keep the dose. Next look in September.",
+    "type": "progress_note"
+  },
+  {
+    "author": "plan portal",
+    "date": "2026-08-03",
+    "doc_id": "D3",
+    "patient_id": "PT-1129",
+    "synthetic": true,
+    "text": "Printed 08/03/2026. Payer: SH Plan C. Member status: active. Effective from: 07/01/2026. Earlier spans with this payer: none. Other coverage on record: none. Group renewal month: January. Copay, office: 25.00. Card reissued 07/20/2026 because of a spelling error in the first name; member number unchanged.",
+    "type": "eligibility_record"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-09-04",
+    "doc_id": "D4",
+    "patient_id": "PT-1129",
+    "synthetic": true,
+    "text": "Rang SH Plan C about the denial of the 11 August review. The representative searched under the member and under our clinic and found no authorization request of any kind, open or closed. That matches our side: we never sent one. The other insurer had not wanted one for this, so nobody thought to ask when the card changed.",
+    "type": "phone_log"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-09-08",
+    "doc_id": "D5",
+    "patient_id": "PT-1129",
+    "synthetic": true,
+    "text": "Denied for no authorization. The patient only moved to SH Plan C this summer and was mid-programme at the time. The plan gives new members 60 days when they bring ongoing care with them, and the August review is well inside that. Should be a quick win, please draft.",
+    "type": "billing_note"
+  }
+]

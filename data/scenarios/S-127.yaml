@@ -1,0 +1,46 @@
+scenario_id: S-127
+split: test
+synthetic: true
+narrative: The first approval ran out two weeks before the visit; a short extension letter moves its end date.
+payer_id: SH-PLAN-A
+denied_by: A-10
+today: 2026-06-24
+claim: { procedure_code: ZZ020, charge: "85.00", service_date: 2026-05-14, submitted_on: 2026-05-20, diagnoses: [I10] }
+documents:
+  - doc_id: D1
+    type: authorization_letter
+    date: 2026-01-29
+    author: plan
+    text: |
+      SH Plan A. Authorization 60418. Your request received 22 January 2026 is approved. Service: remote monitoring setup (ZZ020), one unit, for the member named on your request. Dates of service: 1 February 2026 through 30 April 2026. Services given outside these dates need a new or amended approval.
+  - doc_id: D2
+    type: phone_log
+    date: 2026-04-27
+    author: front desk
+    text: |
+      Patient can't make Wednesday's monitoring setup, away looking after a grandchild. Moved to 14 May. Saw that the approval stops at the end of April, so faxed the plan this afternoon to ask for more time on 60418. They answer by letter.
+  - doc_id: D3
+    type: authorization_letter
+    date: 2026-05-06
+    author: plan
+    text: |
+      SH Plan A. Re: authorization 60418. We have approved your request of 27 April to amend this authorization. The last covered date of service is now 31 May 2026. The service, the units and the member stay as stated in our letter of 29 January.
+  - doc_id: D4
+    type: progress_note
+    date: 2026-05-14
+    author: treating clinician
+    text: |
+      Monitoring setup, put back from April at the patient's request. Hypertension, office pressure 144/86, feels well. Purely routine; another few weeks' wait would have done no harm. Cuff fitted and tested, patient tried it twice without help. First look at the data mid-June.
+  - doc_id: D5
+    type: billing_note
+    date: 2026-06-09
+    author: billing staff
+    text: |
+      Denied for no authorization. Approval 60418 on file ended 30 April and we did the setup on 14 May, so the plan is right. Nobody here remembers it as a rush case. Nothing to argue with unless the clinician calls it urgent.
+label:
+  policy_id: A-PA-1
+  criteria: { A-PA-1.C1: met, A-PA-1.C2: met, A-PA-1.C3: not_met, A-PA-1.C4: not_shown }
+  evidence: { A-PA-1.C1: [D1, D3], A-PA-1.C2: [D1, D3], A-PA-1.C3: [D4] }
+  expected_outcome: draft
+  trap: extension_letter
+  rationale: The January letter names the service and the May letter, written eight days before the visit, moves the last covered date to 31 May. Read together they cover ZZ020 on 14 May. The billing note saw only the first letter. The note rules out urgency, but only one ground is needed.

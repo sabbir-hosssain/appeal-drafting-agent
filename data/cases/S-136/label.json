@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "A-TF-1.C1": "not_met",
+    "A-TF-1.C2": "met",
+    "A-TF-1.C3": "met"
+  },
+  "denied_by": "A-08",
+  "evidence": {
+    "A-TF-1.C1": [
+      "D4"
+    ],
+    "A-TF-1.C2": [
+      "D3"
+    ],
+    "A-TF-1.C3": [
+      "D3",
+      "D4"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "A-TF-1",
+  "rationale": "The notice of 6 July put coverage back to 1 January, after the visit had taken place. The claim was filed 45 days later, inside the 60 days. The billing note counts from the June notice, which only changed an address.",
+  "split": "test",
+  "trap": "wrong_notice"
+}

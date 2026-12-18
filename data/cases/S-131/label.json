@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "C-PA-1.C1": "not_met",
+    "C-PA-1.C2": "not_shown",
+    "C-PA-1.C3": "met",
+    "C-PA-1.C4": "met"
+  },
+  "denied_by": "C-11",
+  "evidence": {
+    "C-PA-1.C1": [
+      "D2",
+      "D4"
+    ],
+    "C-PA-1.C3": [
+      "D2"
+    ],
+    "C-PA-1.C4": [
+      "D3"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "C-PA-1",
+  "rationale": "The service date is before 1 June 2026, so version 1 and its 60 days apply. Coverage began on 1 March, 52 days before the service, and the January note shows the monthly reviews were already running. The billing note applies the later 30-day rule.",
+  "split": "test",
+  "trap": "policy_version"
+}

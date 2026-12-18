@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "B-TF-1.C1": "not_met",
+    "B-TF-1.C2": "not_shown",
+    "B-TF-1.C3": "not_shown",
+    "B-TF-1.C4": "not_shown"
+  },
+  "denied_by": "B-07",
+  "evidence": {
+    "B-TF-1.C1": [
+      "D3"
+    ]
+  },
+  "expected_outcome": "needs_evidence",
+  "policy_id": "B-TF-1",
+  "rationale": "The clearinghouse shows no claim to this plan before 8 July, 153 days after the service. The other insurer's remittance for this patient is known only from a colleague's memory, date included, and the copy in the file is another patient's. The paper or a duplicate could still be found.",
+  "split": "test",
+  "trap": "other_patient"
+}

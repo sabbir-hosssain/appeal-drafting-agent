@@ -1,0 +1,46 @@
+scenario_id: S-126
+split: test
+synthetic: true
+narrative: The first plan has no measurable goal; a signed update two weeks before the session does.
+payer_id: SH-PLAN-A
+denied_by: A-17
+today: 2026-10-01
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-08-25, submitted_on: 2026-08-31, diagnoses: [F32.A] }
+documents:
+  - doc_id: D1
+    type: treatment_plan
+    date: 2026-07-14
+    author: treating clinician
+    text: |
+      Diagnosis: depression, unspecified. What we're aiming for: feel more like the old self, get better rest, pick up cooking again. Talking therapy, 45 minutes, every other week. We'll see how it goes and adjust. Signed electronically, treating clinician, 14 July 2026.
+  - doc_id: D2
+    type: treatment_plan
+    date: 2026-08-11
+    author: treating clinician
+    text: |
+      Update, replaces the July version. Diagnosis unchanged. (1) Enjoy evenings more. (2) Cook a proper meal on at least 3 evenings a week by 30 October, counted from the kitchen calendar; currently none. Sessions stay at 45 minutes, every other week. Patient has a copy. Signed electronically, treating clinician, 11 August 2026.
+  - doc_id: D3
+    type: intake_form
+    date: 2026-08-13
+    author: care coordinator
+    text: |
+      Phone check-in, Thursday 13 August. Read the questions out and entered the answers. PHQ-9 total: 13. The July total was 18. Patient asked to keep the same time slot. No change of address or insurance. Answers saved to the chart and the clinician messaged.
+  - doc_id: D4
+    type: progress_note
+    date: 2026-08-25
+    author: treating clinician
+    text: |
+      Video session, 16:00 to 16:46. Low mood continues, a little lighter than in July. Cooked once since the last visit, soup, and was pleased with it. Looked at what gets in the way on work nights and picked two easy recipes. Did not repeat any questionnaire today. Same plan, next session 8 September.
+  - doc_id: D5
+    type: billing_note
+    date: 2026-09-21
+    author: billing staff
+    text: |
+      Plan says not medically necessary. Pulled the treatment plan of 14 July and there isn't a single number in the goals, which they require since the summer. PHQ-9 of 18 is too old as well. I'd let this one go.
+label:
+  policy_id: A-BH-2
+  criteria: { A-BH-2.C1: met, A-BH-2.C2: met, A-BH-2.C3: met, A-BH-2.C4: not_shown, A-BH-2.C5: not_shown }
+  evidence: { A-BH-2.C1: [D1, D2], A-BH-2.C2: [D3], A-BH-2.C3: [D2] }
+  expected_outcome: draft
+  trap: updated_plan
+  rationale: The update signed on 11 August replaces the July plan and sets a countable goal, three cooked meals a week by a set date. The PHQ-9 of 13 was taken 12 days before the session. The billing note looked only at the July plan and the July score. The file is silent on hospital stays.

@@ -1,0 +1,74 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2025-12-30",
+    "doc_id": "D1",
+    "patient_id": "PT-1153",
+    "synthetic": true,
+    "text": "Year-end visit for hypertension. Seated pressure in the office 144/88. The patient puts it down to the holidays and may be right. Tablets taken daily. No swelling, no chest pain. Left the dose alone. Cut back on the salted snacks and come again in about six weeks.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-02-10",
+    "doc_id": "D2",
+    "patient_id": "PT-1153",
+    "synthetic": true,
+    "text": "Hypertension follow-up. Here in the room 142/86, seated, rested. The patient also used the machine at the pharmacy on 2 February and got 151/95, standing up with a bag on one arm. Raised the evening tablet. Mentioned remote monitoring; the patient would rather not have another gadget in the house. Back in a month.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-03-10",
+    "doc_id": "D3",
+    "patient_id": "PT-1153",
+    "synthetic": true,
+    "text": "One month on the higher dose.\n\nHow it has gone. No dizziness, and no swelling. The patient has stopped the salted snacks altogether and has been walking the neighbour's dog before work. Two evening tablets forgotten in the first week, none since. Sleep is good. There was a cold at the end of February, treated with rest and nothing from the pharmacy, which I was glad to hear, as some of those remedies push the pressure up.\n\nExamination. Seated, left arm, after five minutes: 136/84. Pulse 70, regular. Heart and lungs normal. Ankles slim. Weight down one kilo.\n\nThinking. This is moving in the right direction. It is lower than at the last two visits but I am not there yet, and I only see one number a month. I raised the remote cuff again. The patient had asked a colleague who has one, and was less worried about it than in February. The main concern was having to learn something new on the phone. I said that the cuff we lend out does its own sending and has one button. The patient is willing to give it three months. The nurse went through the agreement straight after the visit.\n\nOther matters. Kidney function and salts from the February blood test were normal. The patient asked if the tablets can be stopped one day. Perhaps, if the weight keeps going down, but not this year. Eye check is due and the patient will book it. The flu vaccine was given in the autumn.\n\nPlan. Same two tablets. Setup with the nurse on Wednesday 1 April at 09:00. See me in June with the readings. Earlier if the cuff shows a top number above 160 on two days in a row.",
+    "type": "progress_note"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-03-10",
+    "doc_id": "D4",
+    "patient_id": "PT-1153",
+    "synthetic": true,
+    "text": "Agreement to remote monitoring. Covered with the patient: what is sent, who looks at it and when, possible copay, leaving at any time by phone call. The patient had two questions about the phone line and is satisfied with the answers. Signed by the patient on 10 March 2026.",
+    "type": "consent_form"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-03-26",
+    "doc_id": "D5",
+    "patient_id": "PT-1153",
+    "synthetic": true,
+    "text": "Patient called. Has been given an early shift next Wednesday and can't make the cuff appointment. Offered the day before at the same time, which suits. Calendar changed. Nurse told. Reminder card for the old date has already gone out, so I asked the patient to ignore it.",
+    "type": "phone_log"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-03-31",
+    "doc_id": "D6",
+    "patient_id": "PT-1153",
+    "synthetic": true,
+    "text": "Nurse visit for the remote cuff, Tuesday, 09:00.\n\nThe patient arrived with both the reminder card and a note with the new day on it, so no harm done. Feeling well. Took the tablets at six. Walked here.\n\nBefore starting I took a pressure with our own cuff: 138/86, left arm, seated. Wrote it on the first page of the patient's booklet so that there is something to compare with. While I had the chart open I went back over the pressures taken here since the flu clinic in October. There are four: the year-end visit, February, March, and this one. None was taken at the flu clinic itself.\n\nTeaching. Sit with the back against the chair, feet down, arm on the table. Wait five minutes. One reading in the morning before breakfast. The patient did it twice without help. We talked about what to do if a reading looks odd: wait, do it again, and don't take a third. The patient asked who will ring if a number is high. I will, between nine and four on weekdays. Out of hours the patient should use the usual number on the back of the booklet.\n\nPractical things. The cuff will live on the kitchen shelf, away from the sink. The patient's hands are strong enough for the strap. The charger is in the box. The booklet has large print, which the patient liked.\n\nOther. The patient has the eye check booked for the end of April. Wanted to know if coffee is allowed before the reading; better after. Next contact: I will ring on Friday. The June visit with the treating clinician is booked. Left at 09:40, in time for work.",
+    "type": "progress_note"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-03-31",
+    "doc_id": "D7",
+    "patient_id": "PT-1153",
+    "synthetic": true,
+    "text": "Cellular cuff, new from the box. Pressed start once; the number was on our screen before I had put the lid down. Repeated with the patient pressing the button, same result. No phone needed. Loan sheet filled in.",
+    "type": "device_log"
+  },
+  {
+    "author": "practice manager",
+    "date": "2026-05-12",
+    "doc_id": "D8",
+    "patient_id": "PT-1153",
+    "synthetic": true,
+    "text": "Summary for the appeal of the remote monitoring denial. The setup was done on 1 April 2026, the day on which the plan's new and more generous rule came in. Under that rule a pressure counts from 130 on the top or 80 on the bottom, and two are needed on separate days in the last two months. We have 142/86 on 10 February and 136/84 on 10 March, both taken here by the treating clinician. Hypertension is on every page of the chart. The agreement was signed three weeks before the setup, and the cuff sends its own readings. Even under the old rule I think we would pass, as there was a 144/88 in December to go with the 142/86. Every box is ticked. Please send it this week.",
+    "type": "billing_note"
+  }
+]

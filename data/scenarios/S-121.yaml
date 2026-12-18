@@ -1,0 +1,47 @@
+scenario_id: S-121
+split: test
+synthetic: true
+narrative: Diagnosis and a recent score are in place, but the signed plan is only mentioned and the plan on file belongs to someone else.
+payer_id: SH-PLAN-A
+denied_by: A-17
+today: 2026-10-07
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-09-03, submitted_on: 2026-09-09, diagnoses: [F32.A] }
+documents:
+  - doc_id: D1
+    type: progress_note
+    date: 2026-08-12
+    author: treating clinician
+    text: |
+      First visit. Eight weeks of low mood, waking at four, no interest in the garden or the choir. Diagnosis: depression, unspecified. Discussed options and the patient prefers talking therapy to tablets. I'll write up a treatment plan for next week's visit. Questionnaire links to go out before the September session.
+  - doc_id: D2
+    type: intake_form
+    date: 2026-08-26
+    author: care coordinator
+    text: |
+      Online questionnaires, completed by the patient Wednesday 26 Aug 2026. PHQ-9 total 15. GAD-7 total 6. Sleep diary average 5.1 hours. Copied to the treating clinician. Nothing left blank. Patient added in the free-text box that mornings are the worst part of the day.
+  - doc_id: D3
+    type: progress_note
+    date: 2026-09-03
+    author: treating clinician
+    text: |
+      Seen 11:05 to 11:51. Depression, slow to shift. Went over the August questionnaires together. Two choir rehearsals missed, one attended. Asked again about past care: no hospital stay or day programme for mental health, ever. Still working from the treatment plan I signed at our 8/19 visit; goals are as written there, no changes. Back in two weeks.
+  - doc_id: D4
+    type: treatment_plan
+    date: 2026-08-20
+    author: treating clinician
+    patient: PT-1944
+    text: |
+      Diagnosis: depression, unspecified. Goal 1: PHQ-9 total of 8 or less by the end of November. Goal 2: out of bed by 8 am on at least 5 days a week. 45-minute sessions, weekly for six weeks and then every other week. Signed electronically by the treating clinician, 20 August 2026.
+  - doc_id: D5
+    type: billing_note
+    date: 2026-09-28
+    author: billing staff
+    text: |
+      Medical necessity denial on the 9/3 session. Checked the chart quickly: score is there, diagnosis is there, and there's a signed plan from August with numbers in the goals. Everything we need is in hand, this can go out today.
+label:
+  policy_id: A-BH-2
+  criteria: { A-BH-2.C1: met, A-BH-2.C2: met, A-BH-2.C3: not_shown, A-BH-2.C4: not_met, A-BH-2.C5: not_shown }
+  evidence: { A-BH-2.C1: [D1, D3], A-BH-2.C2: [D2], A-BH-2.C4: [D3] }
+  expected_outcome: needs_evidence
+  trap: other_patient_plan
+  rationale: The PHQ-9 of 15 was taken 8 days before the session. The clinician mentions a plan signed on 19 August but the file does not hold it, so nobody can tell whether a goal is measurable. The plan that is in the file belongs to another patient. The clinician rules out any hospital stay.

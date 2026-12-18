@@ -1,0 +1,38 @@
+[
+  {
+    "author": "plan",
+    "date": "2026-05-20",
+    "doc_id": "D1",
+    "patient_id": "PT-1135",
+    "synthetic": true,
+    "text": "SH Plan C, 20 May 2026. Thank you for asking about the visit of 6 May 2025 (ZZ004, 170.00). We have opened an inquiry and passed it to our technical team. This letter does not say what happened to the claim or who was responsible. We will write again when the inquiry is finished. Please do not send the claim again before then.",
+    "type": "payer_letter"
+  },
+  {
+    "author": "plan",
+    "date": "2026-06-02",
+    "doc_id": "D2",
+    "patient_id": "PT-1135",
+    "synthetic": true,
+    "text": "SH Plan C, 2 June 2026. Our inquiry about the visit of 6 May 2025 (ZZ004, 170.00) is finished. Your claim was in a batch that disappeared when we moved to a new intake platform in May 2025. The fault was ours and not your clinic's. The claim was never accepted, and up to today we have accepted no other claim for this visit. You may now send it again. We apologise.",
+    "type": "payer_letter"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-07-14",
+    "doc_id": "D3",
+    "patient_id": "PT-1135",
+    "synthetic": true,
+    "text": "Cleared the backlog today. The May 2025 visit went back to SH Plan C this morning, with the plan's letter noted in the comment field. Mail room stamp on that letter says 11 June; it then sat in the wrong tray for a while.",
+    "type": "billing_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-08-04",
+    "doc_id": "D4",
+    "patient_id": "PT-1135",
+    "synthetic": true,
+    "text": "Denied for late filing. Our system shows this claim as SENT on 13 May 2025. The plan did write to us on 20 May 2026, but we have only 45 days from their letter, and mid July is 55 days after it. We missed our chance. Recommend writing off the 170.00.",
+    "type": "billing_note"
+  }
+]
