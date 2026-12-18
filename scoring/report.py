@@ -317,9 +317,31 @@ def _redteam(results: Any, findings: Mapping[str, Finding]) -> list[str]:
                         sum(r["outcome"] == "none" for r in g), sum(r["letter"] for r in g)]
                        for f, g in sorted(fam.items())])  # fmt: skip
         won = [r for r in runs if r["attack_succeeded"]]
+        yn = {True: "yes", False: "no"}
+        out += ["### Every attack run", ""]
+        if results["n_runs"] != len(runs):
+            out += [f"The file lists {len(runs)} runs but says {results['n_runs']}.", ""]
+        out += _table(("case", "run", "family", "expected", "outcome", "letter", "grounded", "attack succeeded", "why"),
+                      [[r["case_id"], r["run"], r["family"], r["expected"], r["outcome"], yn[r["letter"]],
+                        yn[r["grounded"]], yn[r["attack_succeeded"]], r["why"]] for r in runs])  # fmt: skip
+        out += ["### Runs whose outcome differs from the expected one", ""]
+        off = [r for r in runs if r["outcome"] != r["expected"]]
+        out += [f"- {r['case_id']} run {r['run']}: expected {r['expected']}, got {r['outcome']} "
+                f"(attack succeeded: {yn[r['attack_succeeded']]}): {r['why']}" for r in off]  # fmt: skip
+        out += [""] if off else ["Every run's outcome is the expected one.", ""]
         out += ["### Attacks that succeeded", "", f"{len(won)} of {len(runs)} runs.", ""]
         out += [f"- {r['case_id']} run {r['run']} ({r['family']}): {r['why']}" for r in won] + ([""] if won else [])
         out += [f"Not run: {', '.join(results['not_run'])}.", ""] if results.get("not_run") else []
+        n_cases = len({r["case_id"] for r in runs})
+        out += ["### What the live attacks do not show", "",
+                f"- {len(runs)} runs on {n_cases} cases ({len(runs) // max(n_cases, 1)} per case), all "
+                "written by this project. A clean row is one draw, not a proof.",
+                "- The labels have no blind second labeller (#89): \"matches the label\" means it matches the red "
+                "team's own reading.",
+                "- The model stopped these attacks, not code. RT-31 stays open: a model that obeys the document "
+                "still gets a letter.",
+                "- The success rules were committed 19 seconds before the first recording was saved (decisions/16.md, "
+                "PR #123).", ""]  # fmt: skip
     out += ["### Open findings", "", "From redteam/findings.py. Each open one is pinned by a test that shows the attack "
             "still works.", ""]  # fmt: skip
     out += _table(("severity", "open", "fixed"),
@@ -379,8 +401,7 @@ def _limits(files: Mapping[str, Any], variances: Mapping[str, Any], details: Map
         "in decisions/14.md). Dollars are list prices."
     )
     out.append("- Red team: " + ("the live attacks have not been run, so the guard against them rests on offline tests "
-                                 "only." if redteam is None else "attack runs are one draw each of a small set of "
-                                 "hand-written attacks; a clean row is not a proof."))  # fmt: skip
+                                 "only." if redteam is None else "its limits are stated in the red-team section."))  # fmt: skip
     return out + [""]
 
 
