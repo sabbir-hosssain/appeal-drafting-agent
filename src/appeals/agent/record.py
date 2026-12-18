@@ -37,7 +37,7 @@ def usd(usage: loop.Usage) -> Decimal:
 
 def parent_command() -> str:
     """The command line of the process that started this one."""
-    done = subprocess.run(["ps", "-o", "args=", "-p", str(os.getppid())], capture_output=True, text=True, check=False)
+    done = subprocess.run(["ps", "-ww", "-o", "args=", "-p", str(os.getppid())], capture_output=True, text=True, check=False)
     return done.stdout.strip()
 
 

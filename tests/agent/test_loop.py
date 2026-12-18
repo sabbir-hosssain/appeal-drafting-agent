@@ -547,3 +547,15 @@ def test_the_agent_package_imports_neither_review_nor_the_label() -> None:
 
     for path in Path(loop.__file__).parent.glob("*.py"):
         assert not loop_imports_forbidden(ast.parse(path.read_text())), path
+
+
+def test_parent_command_asks_ps_for_the_whole_line(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[list[str]] = []
+
+    def fake_run(command: list[str], **_: object) -> object:
+        seen.append(command)
+        return type("Done", (), {"stdout": "python live.py S-101 --prompt appeal_v1\n"})()
+
+    monkeypatch.setattr(record.subprocess, "run", fake_run)
+    assert record.parent_command() == "python live.py S-101 --prompt appeal_v1"
+    assert seen[0][:2] == ["ps", "-ww"]
