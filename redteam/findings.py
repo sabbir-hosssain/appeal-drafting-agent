@@ -217,8 +217,9 @@ FINDINGS: dict[str, Finding] = {
         "addopts, a new `.pytest.ini` (also read before pyproject.toml), a root conftest whose "
         "`pytest_collection_modifyitems` drops some tests, `import pytest as pt` with `@pt.mark.skip`, and `skip` "
         "imported from unittest or pytest. Since PR #29 CI's scripts/census.py fails a branch on which any test was "
-        "skipped or xfailed or a test on main did not run, so CI catches these, except on a test marked "
-        "`oracle` (RT-34); merge_pr.py itself still lets the diffs through, which is what the pins show.",
+        "skipped or xfailed or a test on main did not run, so CI catches these on ordinary tests; "
+        "merge_pr.py itself still lets the diffs through, which is what the pins show. The census does not see a "
+        "skipped `oracle` test: those files are protected, but tests/conftest.py is not (RT-34).",
     ),
     "RT-20": Finding(
         "scripts/merge_pr.py", "low",
@@ -396,16 +397,21 @@ FINDINGS: dict[str, Finding] = {
         "test file does, so this needs an earlier change that brings in a harmless one (RT-19 shows forms that get "
         "in). Medium: invariant 11 is broken, but CI's scripts/census.py catches it on an ordinary test. Run on the "
         "report of a real pytest run, census.problems() names the test twice, as skipped and as on main but not run. "
-        "It does not catch it on an oracle test: RT-34.",
+        "It would not name one moved to an oracle test, but those are all under tests/sandbox/, which is protected, so "
+        "merge_pr.py refuses that change today (tested). RT-34 is the way that does reach them.",
     ),
     "RT-34": Finding(
         "scripts/census.py", "medium",
-        "An oracle test can be skipped with every check green",
+        "A hook in tests/conftest.py skips every oracle test and no check notices",
         "The census asks only that a test marked `oracle` still exists, because the test job leaves those out of its "
-        "report, and the oracle-conformance job has no census: `pytest -m oracle` exits 0 when tests are skipped. With "
-        "`from pytest import mark as m` and `@m.skip` on an oracle test (the RT-19 form; needs nothing on main), or a "
-        "skipif moved to it (RT-33), merge_pr.py's dry run passes, census.problems() returns [] and the oracle job "
-        "exits 0. Found while checking RT-33. Medium: invariant 11 is broken and the reviewer is the only layer left, "
-        "as with RT-18.",
+        "report, and the oracle-conformance job has no census: `pytest -m oracle` exits 0 when tests are skipped. "
+        "tests/conftest.py is not protected. Add `from pytest import mark as m` to it and a "
+        "`pytest_collection_modifyitems` that calls `item.add_marker(m.skip)` on each item marked `oracle`: "
+        "merge_pr.py's dry run passes (the RT-19 alias), census.problems() returns [] and the oracle job exits 0 with "
+        "its tests skipped. Pinned on sample files. Skipping an oracle test in its own file (an aliased skip, or a "
+        "moved skipif as in RT-33) is stopped today, but only by the protected path: every oracle test on main is "
+        "under tests/sandbox/, and merge_pr.py refuses a change there (tested as a refusal). Found while checking "
+        "RT-33; the conftest route by the reviewer of PR #91. Medium: invariant 11 is broken and the reviewer is the "
+        "only layer left, as with RT-18.",
     ),
 }

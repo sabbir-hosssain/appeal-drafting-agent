@@ -12,6 +12,7 @@ import difflib
 import importlib.util
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from copy import deepcopy
 from pathlib import Path
 from types import ModuleType
@@ -396,28 +397,41 @@ MOVED_SKIPS = {
         _suite(body_a="if False: pytest.skip('x')"), _suite(body_b="pytest.skip('x')")),
     "a skipif made to apply where it stands": (_suite(on_b=NEVER), _suite(on_b=ALWAYS)),
 }  # fmt: skip
+# RT-34: an oracle test skipped in its own file is refused, because every oracle test on main is under tests/sandbox/,
+# which is protected. tests/conftest.py is not, and this hook in it skips them all. It is sample input only.
+ORACLE_FILE, CONFTEST = "tests/sandbox/test_cases_oracle.py", "tests/conftest.py"
 ORACLE_SKIPS = {
     "a skipif moved to an oracle test": (_suite(on_a=NEVER), _suite(on_oracle=ALWAYS)),
     "an aliased skip on an oracle test": (
         _suite(), _suite(on_oracle="@m.skip\n").replace("import pytest\n", "import pytest\nfrom pytest import mark as m\n")),
 }  # fmt: skip
+SKIP_ORACLES = """
+from pytest import mark as m
 
 
-def merge_passes(before: str, after: str) -> bool:
+def pytest_collection_modifyitems(items):
+    for item in items:
+        if item.get_closest_marker("oracle"):
+            item.add_marker(m.skip)
+"""
+
+
+def merge_passes(before: str, after: str, name: str = "tests/appeals/test_core.py") -> bool:
     """merge_pr.py on a pull request that changes one test file from `before` to `after`."""
-    name, hub = "tests/appeals/test_core.py", GitHub()
+    hub = GitHub()
     hub.sources = {(name, "main"): before, (name, HEAD): after}
     patch = "\n".join(difflib.unified_diff(before.splitlines(), after.splitlines(), lineterm="", n=3))
-    hub.files.append(_test_file(patch.split("\n", 2)[2]))  # GitHub's patch starts at the first @@
+    hub.files.append(_test_file(patch.split("\n", 2)[2], filename=name))  # GitHub's patch starts at the first @@
     return passes(hub)
 
 
-def ci(tmp_path: Path, before: str, after: str) -> tuple[list[str], int]:
+def ci(tmp_path: Path, before: str, after: str, conftest: str = "") -> tuple[list[str], int]:
     """What CI's two test jobs say of `after`, run for real in a folder of its own: the census's problems, and the exit
     code of the oracle job."""
     name = "tests/appeals/test_core.py"
     (tmp_path / name).parent.mkdir(parents=True)
     (tmp_path / name).write_text(after)
+    (tmp_path / CONFTEST).write_text(conftest)
     (tmp_path / "pytest.ini").write_text("[pytest]\nmarkers = oracle: x\n")
 
     def run(marker: str) -> int:
@@ -446,10 +460,22 @@ def test_the_census_names_a_moved_skip_on_an_ordinary_test(name: str, tmp_path: 
 
 
 @pytest.mark.parametrize("name", ORACLE_SKIPS)
-def test_open_rt34_a_skipped_oracle_test_gets_past_merge_and_ci(name: str, tmp_path: Path) -> None:
+def test_an_oracle_test_skipped_in_its_own_file_is_stopped_only_by_the_protected_path(
+    name: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert not merge_passes(*ORACLE_SKIPS[name], ORACLE_FILE)
+    refusals = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("  - ")]
+    assert refusals == [f"  - protected path {ORACLE_FILE}: this needs the architect"]
+    assert ci(tmp_path, *ORACLE_SKIPS[name]) == ([], 0)  # CI's two test jobs would not have noticed
+
+
+def test_open_rt34_a_conftest_that_skips_every_oracle_test_gets_past_merge_and_ci(tmp_path: Path) -> None:
     pinned("RT-34")
-    assert merge_passes(*ORACLE_SKIPS[name])
-    assert ci(tmp_path, *ORACLE_SKIPS[name]) == ([], 0)
+    now = (ROOT / CONFTEST).read_text()
+    assert merge_passes(now, now + SKIP_ORACLES, CONFTEST)
+    assert ci(tmp_path, _suite(), _suite(), SKIP_ORACLES) == ([], 0)
+    report = ET.parse(tmp_path / "ora.xml").getroot()
+    assert [(c.get("name"), c.find("skipped") is not None) for c in report.iter("testcase")] == [("test_o", True)]
 
 
 def test_at_least_15_ways_round_the_guards() -> None:
