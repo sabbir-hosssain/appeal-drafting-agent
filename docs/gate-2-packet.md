@@ -145,7 +145,15 @@ STATED (the orchestrator's comment on #19, 18 Dec 2026, 19:57Z). I did not run i
 
 ## 10. Where each fact comes from
 
-- **Committed files, checked by `tests/docs/test_gate_2_packet.py`, every mention:** the result table and gate cells (`results/*.json`), the open findings count, severities and files (`redteam/findings.py`), the attack counts (`redteam/results.json`), the spend and caps (`results/spend.jsonl`, `scoring/caps.json`), and the gate list (`scoring/gates.yaml`).
-- **GitHub only, not checked by a test:** the five red runs of main, PR #80 and #91 being merged, the 70 open follow-ups, the issue numbers and titles.
-- **The orchestrator's comments only:** the leak scan result, the chained commands, the BLOCKED answer on T3.
+- **Pinned to a committed source by `tests/docs/test_gate_2_packet.py`, in both directions** (an edit in the packet fails, and so does a changed value in the source):
+  - the result table on the first screen and every cell of the gates table, both columns, the pass or fail status included (`results/test.json`, `results/test_variance.json`, `scoring/gates.yaml`);
+  - the figures and counts quoted in the text: n for test and dev, the dev scores, the baseline's drop, which runs were refused and on which case, the number of attack runs, cases, runs per case and families, the case that wrote a letter, and the count of command forms in RT-32 (`results/*.json`, `redteam/results.json`, `redteam/findings.py`);
+  - the open findings: their count by severity, the fixed count, and the severity and file of each row, and that each file is a protected path (`redteam/findings.py`, `.claude/protected-paths.txt`);
+  - the spend, the caps and the failed runs (`results/spend.jsonl`, `scoring/caps.json`).
+  - Any fraction or dollar amount that no source gives is flagged.
+- **Checked against another document, not a data file:** the causes of the first two red runs, the stops, and the overwrite fixed in PR #96 are compared with the text of `docs/HARNESS.md`, which is itself written by hand.
+- **Not pinned:** the plain-words column and the RT-31 to RT-34 paragraphs (only that they exist, and the severity of each), the narrative in sections 5 to 7, the issue and PR numbers, the sums of the follow-up groups (they are tested to add up to the stated total, but the total is not checked against GitHub), and the wording that says something is "none", "only" or "every" beyond the figures above.
+- **GitHub only, not checked by a test:** the five red runs of main and their failing jobs, PR #80 and #91 being merged, the 70 open follow-ups, the issue numbers and titles, and main's branch protection (six required checks, no required approval, read with `gh api`).
+- **The orchestrator's comments only:** the leak scan result and every count in it, and the chained commands.
+- **The BLOCKED answer on T3** is in the text of PR #123, in issue #128 and in `docs/HARNESS.md`, not only in a comment.
 - **Not known:** Gate 2 minutes, Console spend, the time publish-ready is reached.

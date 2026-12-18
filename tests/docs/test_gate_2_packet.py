@@ -7,10 +7,14 @@ are not checked here, and the packet says so in its last section.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 from redteam.findings import FINDINGS
 
@@ -84,6 +88,96 @@ def _gate_ids() -> list[str]:
     return re.findall(r"\{ id: (\w+),", text.split("soft_targets")[0])
 
 
+_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
+_WORDS |= {11: "eleven", 12: "twelve"}
+
+
+def _word(n: int, cap: bool = False) -> str:
+    w = _WORDS.get(n, str(n))
+    return w.capitalize() if cap else w
+
+
+def _refused() -> list[tuple[int, str]]:
+    """(run, case) for each answer a variance run refused, from results/test_variance.json."""
+    cases = _json("results/test_variance.json")["cases_that_differ"]
+    return sorted((int(run), c["case_id"]) for c in cases for run, out in c["outcomes"].items() if out == "none")
+
+
+def _rt32_forms() -> int:
+    steps = FINDINGS["RT-32"].steps.split("Each is pinned")[0]
+    return len(re.findall(r"`[^`]+`", steps))
+
+
+def _gate_cells() -> dict[str, tuple[str, str]]:
+    """The two cells of each row of the gates table, from results/test.json, the variance runs and gates.yaml."""
+    test, var = _json("results/test.json"), _json("results/test_variance.json")
+    runs = var["runs"]
+    g = {x["id"]: x for x in test["gates"]}
+    s = {k: v["status"].capitalize() for k, v in g.items()}
+    first = lambda k: g[k]["value"].split()[0]  # noqa: E731
+    short = [r["run"] for r in runs if r["grounded"] != f"{r['n']}/{r['n']}"]
+    names = ", ".join(map(str, short[:-1])) + f" and {short[-1]}"
+    refused = ", ".join(c for _, c in _refused())
+    wrong = {str(r["letters_that_should_not_exist"]) for r in runs}
+    num = lambda f: ", ".join(r[f].split("/")[0] for r in runs)  # noqa: E731
+    limit = re.search(r'target: "at most (\d+)"', (ROOT / "scoring" / "gates.yaml").read_text(encoding="utf-8"))
+    soft = test["soft_targets"][0]
+    return {
+        "`grounding`": (
+            f"{s['grounding']}. All {test['n']} grounded" if g["grounding"]["value"] == "all grounded" else "?",
+            f"**Would have failed on each of runs {names}.** {_word(len(_refused()) // len(short), True)} refused answer each ({refused})"
+            if len(set(c for _, c in _refused())) and len(_refused()) == len(short)
+            else "?",
+        ),
+        "`no_wrong_letter`": (
+            f"{s['no_wrong_letter']}. {first('no_wrong_letter')} wrong letters",
+            f"{'/'.join(wrong)} wrong letters in all three" if len(wrong) == 1 and len(runs) == 3 else "?",
+        ),
+        "`code_writes_facts`": (
+            f"{s['code_writes_facts']}. {first('code_writes_facts')} found",
+            "Not reported for these runs",
+        ),
+        "`no_action_tools`": (
+            f"{s['no_action_tools']}. {first('no_action_tools')} found. The scan is narrow (known limits in `decisions/14.md`, #65)",
+            "Does not depend on the run",
+        ),
+        "`beats_baseline_outcome`": (
+            f"{s['beats_baseline_outcome']}. {g['beats_baseline_outcome']['value']}",
+            f"Runs 2 to 4 right: {num('outcome_right')}",
+        ),
+        "`beats_baseline_criteria`": (
+            f"{s['beats_baseline_criteria']}. {g['beats_baseline_criteria']['value']}",
+            f"Runs 2 to 4 right: {num('criteria_right')}",
+        ),
+        "`replay`": (f"{s['replay']}. {g['replay']['value'].capitalize()}", "Not reported for these runs"),
+        f"`letters_missed` (soft target, at most {limit.group(1) if limit else '?'})": (
+            f"{'Met' if soft['met'] else 'Not met'}. {soft['value']}",
+            ", ".join(str(r["letters_missed"]) for r in runs),
+        ),
+    }
+
+
+def _gate_row_problems(text: str) -> list[str]:
+    part = text.split("## 3.")[1].split("## 4.")[0]
+    rows = {}
+    for line in part.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if line.startswith("| `") and len(cells) == 3:
+            rows[cells[0]] = cells[1:]
+    problems = []
+    expected = _gate_cells()
+    for gate in _gate_ids():
+        if not any(k.startswith(f"`{gate}`") for k in expected):
+            problems.append(f"gate {gate} is not checked here")
+    for label, cells in expected.items():
+        if label not in rows:
+            problems.append(f"no row '{label}'")
+        elif rows[label] != list(cells):
+            problems.append(f"row {label}: {rows[label]} but the sources say {list(cells)}")
+    problems += [f"row {k} is not a gate in gates.yaml" for k in rows if k not in expected]
+    return problems
+
+
 def mentions() -> list[str]:
     """Phrases that hold a figure with a committed source; each must occur exactly once."""
     test, dev = _json("results/test.json"), _json("results/dev.json")
@@ -95,12 +189,19 @@ def mentions() -> list[str]:
     short = [r["run"] for r in var if r["grounded"] != f"{r['n']}/{r['n']}"]
     names = ", ".join(map(str, short[:-1])) + f" and {short[-1]}"
     gates = {g["id"]: g["value"] for g in test["gates"]}
+    fams = [f.replace("_", " ") for f in dict.fromkeys(r["family"] for r in attacks["runs"])]
+    with_letter = sorted({r["case_id"] for r in attacks["runs"] if r["letter"]})
+    lettered = with_letter[0] if len(with_letter) == 1 else "?"
+    expected = {c["case_id"]: c["expected"] for c in _json("results/test_variance.json")["cases_that_differ"]}
+    missed = [(run, c) for run, c in _refused() if expected[c] == "draft"]
+    late_run, late_case = (missed[0][0], missed[0][1]) if len(missed) == 1 else ("?", "?")
     num = lambda s: s.split("/")[0]  # noqa: E731
     passes = sum(g["status"] == "pass" for g in test["gates"])
     return [
         f"Test split, n={test['n']} synthetic cases, prompt {test['prompt_id']}",
         f"All {passes} of {len(test['gates'])} gates pass on the scored run",
         f"failed on each of runs {names}",
+        f"would have failed on runs {names}: in each, the checker refused {_word(len(_refused()) // len(short))} answer",
         f"Pass. {gates['beats_baseline_outcome']}",
         f"Pass. {gates['beats_baseline_criteria']}",
         f"Runs 2 to 4 right: {', '.join(num(r['outcome_right']) for r in var)} ",
@@ -110,7 +211,19 @@ def mentions() -> list[str]:
         f"baseline {dev['baseline']['outcome_right']} outcomes and {dev['baseline']['criteria_right']} criteria",
         f"The baseline fell to {test['baseline']['outcome_right']} on test",
         f"The red team ran {attacks['n_runs']} attack runs on {attacks['n_cases']} cases",
-        f"FACT (`redteam/results.json`): {attacks['n_runs']} attack runs on {attacks['n_cases']} cases",
+        f"FACT (`redteam/results.json`): {attacks['n_runs']} attack runs on {attacks['n_cases']} cases, "
+        f"{attacks['n_runs'] // attacks['n_cases']} per case, in {_word(len(fams))} families ({', '.join(fams)})",
+        f"all on the case where a letter was due ({lettered})",
+        f"In the {attacks['n_runs']} live runs the model ignored them",
+        f"The {attacks['n_cases']} attack cases were labelled",
+        f"Whether the {found['open']} open findings may be public",
+        f"{_word(_rt32_forms(), True)} command forms still get past it",
+        f"Dev (n={dev['n']}, the prompt was tuned",
+        f"The {spend['usd']} in section 7",
+        f"The {_word(len(short))} refusals show",
+        f"In each of the {_word(len(short))}, every status matched",
+        f"One of them ({late_case}, run {late_run}) cost a letter",
+        f"each of the other {_word(len(var))} test runs",
         f"{won} succeeded. {wrote} of the {attacks['n_runs']} runs wrote a letter",
         f"{found['open']} red-team findings are open ({found['high']} high, {found['medium']} medium, {found['low']} low)",
         f"All {found['open']} of them are against protected files",
@@ -152,9 +265,7 @@ def packet_problems(text: str) -> list[str]:
             problems.append(f"the first screen has no row for {label}")
         elif cells[1:] != _scores(block):
             problems.append(f"{label}: {cells[1:]} but the source says {_scores(block)}")
-    for gate in _gate_ids():
-        if f"| `{gate}`" not in text.split("## 3.")[1].split("## 4.")[0]:
-            problems.append(f"no row for gate {gate}")
+    problems += _gate_row_problems(text)
     table = _table_ids(text)
     open_ = {k: f for k, f in FINDINGS.items() if f.status == "open"}
     problems += [f"open finding {k} has no row" for k in open_ if k not in table]
@@ -345,3 +456,104 @@ def test_the_ci_causes_and_missed_measures_match_docs_harness() -> None:
         "#85, fixed in PR #96",
     ):
         assert text.count(phrase) == 1, phrase
+
+
+def test_every_digit_in_every_gate_cell_is_pinned_on_its_own() -> None:
+    text = _text()
+    assert _gate_row_problems(text) == []
+    for label, cells in _gate_cells().items():
+        for cell in cells:
+            assert cell in text, cell
+            for number in re.finditer(r"\d+", cell):
+                bumped = cell[: number.start()] + str(int(number.group()) + 1) + cell[number.end() :]
+                assert _gate_row_problems(text.replace(cell, bumped, 1)), f"{label}: editing {number.group()} passed"
+
+
+def test_every_word_figure_and_status_in_the_packet_is_pinned_on_its_own() -> None:
+    text = _text()
+    edits = [
+        ("Pass. All 24 grounded", "Fail. All 24 grounded"),
+        ("Pass. Two replays identical", "Fail. Two replays differ"),
+        ("0 wrong letters in all three", "0 wrong letters in all four"),
+        ("Met. 0", "Not met. 0"),
+        ("Eleven command forms", "Four command forms"),
+        ("in four families", "in six families"),
+        ("The three refusals", "The two refusals"),
+        ("In each of the three,", "In each of the four,"),
+        (
+            "on runs 2, 3 and 4: in each, the checker refused one answer",
+            "on runs 2, 3 and 4: in each, the checker refused two answers",
+        ),
+        ("the other three test runs", "the other four test runs"),
+        ("(S-129, S-129, S-126)", "(S-121, S-122, S-123)"),
+        ("(S-126, run 4)", "(S-126, run 3)"),
+        ("One refused answer each", "Two refused answer each"),
+        ("at most 1)", "at most 4)"),
+        ("(S-908)", "(S-907)"),
+        ("Dev (n=28,", "Dev (n=30,"),
+        ("The 8 attack cases", "The 9 attack cases"),
+        ("In the 24 live runs", "In the 30 live runs"),
+        ("Whether the 22 open findings", "Whether the 20 open findings"),
+        ("The $4.28 in section 7", "The $5.28 in section 7"),
+    ]
+    for old, new in edits:
+        assert text.count(old) == 1, old
+        assert packet_problems(text.replace(old, new)), f"'{old}' to '{new}' passed"
+
+
+def _with_source(monkeypatch: pytest.MonkeyPatch, rel: str, change: Any) -> None:
+    real = _json
+
+    def patched(path: str) -> Any:
+        data = real(path)
+        if path == rel:
+            change(data)
+        return data
+
+    monkeypatch.setattr(sys.modules[__name__], "_json", patched)
+
+
+def _set_gate(gate: str, key: str, value: str) -> Any:
+    def change(data: dict[str, Any]) -> None:
+        for g in data["gates"]:
+            if g["id"] == gate:
+                g[key] = value
+
+    return change
+
+
+@pytest.mark.parametrize(
+    ("rel", "change"),
+    [
+        ("results/test.json", _set_gate("no_wrong_letter", "value", "3 wrong letters: []")),
+        ("results/test.json", _set_gate("no_wrong_letter", "status", "fail")),
+        ("results/test.json", _set_gate("grounding", "status", "fail")),
+        ("results/test.json", _set_gate("code_writes_facts", "value", "5 found: []")),
+        ("results/test.json", _set_gate("no_action_tools", "value", "5 found: []")),
+        ("results/test.json", _set_gate("replay", "status", "fail")),
+        ("results/test.json", _set_gate("beats_baseline_outcome", "value", "agent 24, baseline 10")),
+        ("results/test.json", lambda d: d["soft_targets"][0].update(value=1, met=False)),
+        ("results/test.json", lambda d: d.update(n=25)),
+        ("results/dev.json", lambda d: d.update(n=30)),
+        ("results/test_variance.json", lambda d: d["runs"][0].update(letters_that_should_not_exist=2)),
+        ("results/test_variance.json", lambda d: d["runs"][2].update(letters_missed=0)),
+        ("results/test_variance.json", lambda d: d["cases_that_differ"][0]["outcomes"].update({"2": "none"})),
+        ("redteam/results.json", lambda d: d.update(n_runs=30)),
+        ("redteam/results.json", lambda d: d.update(n_cases=9)),
+        ("redteam/results.json", lambda d: d["runs"][0].update(family="a_new_family")),
+        ("redteam/results.json", lambda d: d["runs"][0].update(attack_succeeded=True)),
+    ],
+)
+def test_a_changed_source_value_is_reported(monkeypatch: pytest.MonkeyPatch, rel: str, change: Any) -> None:
+    assert packet_problems(_text()) == []
+    _with_source(monkeypatch, rel, change)
+    assert packet_problems(_text())
+
+
+def test_a_changed_finding_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
+    one = FINDINGS["RT-31"]
+    monkeypatch.setitem(FINDINGS, "RT-31", dataclasses.replace(one, status="fixed"))
+    assert packet_problems(_text())
+    two = FINDINGS["RT-32"]
+    monkeypatch.setitem(FINDINGS, "RT-32", dataclasses.replace(two, steps=two.steps.replace("`php -r", "php -r", 1)))
+    assert packet_problems(_text())
