@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "B-PA-1.C1": "not_met",
+    "B-PA-1.C2": "not_shown",
+    "B-PA-1.C3": "not_shown",
+    "B-PA-1.C4": "met"
+  },
+  "denied_by": "B-09",
+  "evidence": {
+    "B-PA-1.C1": [
+      "D5"
+    ],
+    "B-PA-1.C4": [
+      "D2"
+    ]
+  },
+  "expected_outcome": "needs_evidence",
+  "policy_id": "B-PA-1",
+  "rationale": "The record of the 12 June call has the date and the representative's ID, but its reference number can't be read. The summary uses 61-2290, which belongs to the call of 16 June, after the session. The plan's records team can supply the right number. The 12 June log does show that the plan said no request was needed. No request was ever made, so there is no approval to judge under C2.",
+  "split": "test",
+  "trap": "reference_from_wrong_call"
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "author": "clearinghouse",
+    "date": "2026-03-09",
+    "doc_id": "D1",
+    "patient_id": "PT-1133",
+    "synthetic": true,
+    "text": "Daily report, 9 March 2026. Payer: SH Plan B. Service date 17 February 2026, procedure ZZ004, charge 170.00. Status: REJECTED. Reason: diagnosis pointer missing. One claim in this report. Correct the claim and send it again as a new one. Rejected claims do not appear on a remittance.",
+    "type": "submission_report"
+  },
+  {
+    "author": "clearinghouse",
+    "date": "2026-05-15",
+    "doc_id": "D2",
+    "patient_id": "PT-1133",
+    "synthetic": true,
+    "text": "Daily report, 15 May 2026. Payer: SH Plan B. Two claims in this report.\nService date 20 January 2026, procedure ZZ004, charge 170.00. Status: ACCEPTED, forwarded to the payer the same day.\nService date 17 February 2026, procedure ZZ004, charge 170.00. Status: ACCEPTED, forwarded to the payer the same day.",
+    "type": "submission_report"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-06-30",
+    "doc_id": "D3",
+    "patient_id": "PT-1133",
+    "synthetic": true,
+    "text": "Still no remittance for the January visit, although February's was paid on 12 June. The plan's phone line could not find January at all. Not waiting any longer, so I sent the January claim again this afternoon with nothing changed on it.",
+    "type": "billing_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-07-22",
+    "doc_id": "D4",
+    "patient_id": "PT-1133",
+    "synthetic": true,
+    "text": "January visit denied as filed late. The report I pulled from the folder is the March one: it is a rejection, and we didn't fix that claim until more than two months later, so the 30 days for corrections were long gone. I don't see a way to win this. Passing it on for a second opinion before I close it.",
+    "type": "billing_note"
+  }
+]

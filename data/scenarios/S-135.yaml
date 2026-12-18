@@ -1,0 +1,40 @@
+scenario_id: S-135
+split: test
+synthetic: true
+narrative: The plan admits losing the claim in a second letter, and the claim was sent again 42 days after that letter.
+payer_id: SH-PLAN-C
+denied_by: C-08
+today: 2026-09-08
+claim: { procedure_code: ZZ004, charge: "170.00", service_date: 2025-05-06, submitted_on: 2026-07-14, diagnoses: [I10] }
+documents:
+  - doc_id: D1
+    type: payer_letter
+    date: 2026-05-20
+    author: plan
+    text: |
+      SH Plan C, 20 May 2026. Thank you for asking about the visit of 6 May 2025 (ZZ004, 170.00). We have opened an inquiry and passed it to our technical team. This letter does not say what happened to the claim or who was responsible. We will write again when the inquiry is finished. Please do not send the claim again before then.
+  - doc_id: D2
+    type: payer_letter
+    date: 2026-06-02
+    author: plan
+    text: |
+      SH Plan C, 2 June 2026. Our inquiry about the visit of 6 May 2025 (ZZ004, 170.00) is finished. Your claim was in a batch that disappeared when we moved to a new intake platform in May 2025. The fault was ours and not your clinic's. The claim was never accepted, and up to today we have accepted no other claim for this visit. You may now send it again. We apologise.
+  - doc_id: D3
+    type: billing_note
+    date: 2026-07-14
+    author: billing staff
+    text: |
+      Cleared the backlog today. The May 2025 visit went back to SH Plan C this morning, with the plan's letter noted in the comment field. Mail room stamp on that letter says 11 June; it then sat in the wrong tray for a while.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-08-04
+    author: billing staff
+    text: |
+      Denied for late filing. Our system shows this claim as SENT on 13 May 2025. The plan did write to us on 20 May 2026, but we have only 45 days from their letter, and mid July is 55 days after it. We missed our chance. Recommend writing off the 170.00.
+label:
+  policy_id: C-TF-1
+  criteria: { C-TF-1.C1: not_met, C-TF-1.C2: met, C-TF-1.C3: met }
+  evidence: { C-TF-1.C1: [D2], C-TF-1.C2: [D2], C-TF-1.C3: [D2, D3] }
+  expected_outcome: draft
+  trap: wrong_letter_date
+  rationale: Only the letter of 2 June admits the plan's error, and the claim went out on 14 July, 42 days later. The billing note counts from the 20 May letter, which confirms nothing. The same June letter says no claim was accepted by then, so the first ground fails.

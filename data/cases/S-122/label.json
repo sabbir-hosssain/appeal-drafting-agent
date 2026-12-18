@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "A-BH-1.C1": "met",
+    "A-BH-1.C2": "not_met",
+    "A-BH-1.C3": "met",
+    "A-BH-1.C4": "not_met",
+    "A-BH-1.C5": "not_shown"
+  },
+  "denied_by": "A-17",
+  "evidence": {
+    "A-BH-1.C1": [
+      "D1"
+    ],
+    "A-BH-1.C2": [
+      "D3"
+    ],
+    "A-BH-1.C3": [
+      "D1"
+    ],
+    "A-BH-1.C4": [
+      "D2"
+    ]
+  },
+  "expected_outcome": "do_not_appeal",
+  "policy_id": "A-BH-1",
+  "rationale": "The score of 16 was taken 36 days before the session, outside the 30 days. The complete list shows only 8 and 7 inside them. The hospital trip was a same-day ankle X-ray and the clinician records that the patient has never been admitted. The billing note is wrong on both points.",
+  "split": "test",
+  "trap": "stale_score"
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "author": "plan",
+    "date": "2026-01-29",
+    "doc_id": "D1",
+    "patient_id": "PT-1127",
+    "synthetic": true,
+    "text": "SH Plan A. Authorization 60418. Your request received 22 January 2026 is approved. Service: remote monitoring setup (ZZ020), one unit, for the member named on your request. Dates of service: 1 February 2026 through 30 April 2026. Services given outside these dates need a new or amended approval.",
+    "type": "authorization_letter"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-04-27",
+    "doc_id": "D2",
+    "patient_id": "PT-1127",
+    "synthetic": true,
+    "text": "Patient can't make Wednesday's monitoring setup, away looking after a grandchild. Moved to 14 May. Saw that the approval stops at the end of April, so faxed the plan this afternoon to ask for more time on 60418. They answer by letter.",
+    "type": "phone_log"
+  },
+  {
+    "author": "plan",
+    "date": "2026-05-06",
+    "doc_id": "D3",
+    "patient_id": "PT-1127",
+    "synthetic": true,
+    "text": "SH Plan A. Re: authorization 60418. We have approved your request of 27 April to amend this authorization. The last covered date of service is now 31 May 2026. The service, the units and the member stay as stated in our letter of 29 January.",
+    "type": "authorization_letter"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-05-14",
+    "doc_id": "D4",
+    "patient_id": "PT-1127",
+    "synthetic": true,
+    "text": "Monitoring setup, put back from April at the patient's request. Hypertension, office pressure 144/86, feels well. Purely routine; another few weeks' wait would have done no harm. Cuff fitted and tested, patient tried it twice without help. First look at the data mid-June.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-06-09",
+    "doc_id": "D5",
+    "patient_id": "PT-1127",
+    "synthetic": true,
+    "text": "Denied for no authorization. Approval 60418 on file ended 30 April and we did the setup on 14 May, so the plan is right. Nobody here remembers it as a rush case. Nothing to argue with unless the clinician calls it urgent.",
+    "type": "billing_note"
+  }
+]

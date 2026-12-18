@@ -1,0 +1,74 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2025-07-14",
+    "doc_id": "D1",
+    "patient_id": "PT-1150",
+    "synthetic": true,
+    "text": "Long visit for low back pain, about five weeks after moving house. Worse on getting up, better by mid-morning. Legs strong, no numbness. Went through lifting, sitting and sleeping positions at length, and the patient practised getting out of a chair. No imaging needed. Heat, walking, and a sheet of exercises. Back if not better in a month.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-06-10",
+    "doc_id": "D2",
+    "patient_id": "PT-1150",
+    "synthetic": true,
+    "text": "Called SH Plan C about a visit from last July that has never been paid. The representative could see no claim for it in the processing system. I said that we had sent it twice last summer. They will ask the technical team to trace the file and will write to us.",
+    "type": "phone_log"
+  },
+  {
+    "author": "plan",
+    "date": "2026-07-03",
+    "doc_id": "D3",
+    "patient_id": "PT-1150",
+    "synthetic": true,
+    "text": "3 July 2026. To the billing office. Your question of 10 June about a visit on 14 July 2025.\n\nThank you for your patience while we looked into this. You told us that a claim for this visit had been sent twice in the summer of 2025, and that you had no answer to the second one. We asked our technical team to go through the gateway records for that period.\n\nWhat we found. The first file was turned back on 21 July 2025 because it had no diagnosis code. That was correct. The second file reached our gateway on 29 July 2025 with the code filled in. It should have gone on to claims processing that night. The overnight job that moves files from one place to the other stopped halfway and did not pick up the rest when it was started again. Your claim was in the part that was left behind. Nobody here noticed, and no message was sent to you. The fault was in our program and not in anything you did.\n\nWhat we are doing. The program has been rewritten and is being tested. The new version takes effect on 20 July 2026. After that, a file that is left behind will raise an alert within the hour. We are also writing to other offices whose files were in the same batch.\n\nWhat you need to do. We cannot bring back the old file, as gateway files are erased after six months. Please send the claim again in the usual way. You do not have to wait for the new program, since claims sent now are watched by hand. If the claim is turned down for its age, this letter can be used in an appeal. The time allowed for sending it again is the one in our appeal rules, and we cannot extend it by letter.\n\nWho to ask. The provider line is open on weekdays. Please quote the date of this letter. We are sorry for the trouble and for the long wait for an answer.",
+    "type": "payer_letter"
+  },
+  {
+    "author": "clearinghouse",
+    "date": "2026-07-16",
+    "doc_id": "D4",
+    "patient_id": "PT-1150",
+    "synthetic": true,
+    "text": "Claim trace, run 16 July 2026 for our clinic. Payer: SH Plan C. Period: 14 July 2025 to 15 July 2026. The trace lists every claim sent to the payer for this member in the period. Two found.\n\nTrace 1. Service date 07/14/2025, ZZ004, one unit, 170.00. File received from provider 07/18/2025. Clearinghouse check: ACCEPTED 07/18/2025. Sent on to payer 07/18/2025. Payer's answer 07/21/2025: REJECTED, no diagnosis code. Final status: REJECTED BY PAYER.\n\nTrace 2. Service date 07/14/2025, ZZ004, one unit, 170.00. Diagnosis M54.50. File received from provider 07/29/2025. Sent on to payer 07/29/2025. Payer's answer: none on record. Final status: NOT ACCEPTED, no answer from payer.\n\nReading the trace. The clearinghouse check looks at the shape of the file: can it be opened, are the required segments there, is the payer known. It says nothing about whether the payer has taken the claim. The payer's answer is the message that comes back from the payer itself. The final status is drawn from the payer's answer only. Where no answer is on record after ten days, the claim is shown as not accepted, and we advise the provider to contact the payer. An alert is placed in the provider's message box on the eleventh day.\n\nAlerts placed for this member: one, 8 August 2025, trace 2. Alert opened by provider: 9 June 2026.\n\nTraces can be requested for claims up to 24 months old. They cover claims only. Eligibility questions, authorization requests and attachments have their own reports. For help in reading a trace, send a message through the clearinghouse portal.",
+    "type": "submission_report"
+  },
+  {
+    "author": "front desk",
+    "date": "2026-07-21",
+    "doc_id": "D5",
+    "patient_id": "PT-1150",
+    "synthetic": true,
+    "text": "Rang SH Plan C to ask whether their repaired program is running. Representative said yes, it was switched on yesterday as announced, and no problems so far. Passed on to billing so that the old July visit can go out again.",
+    "type": "phone_log"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-08-18",
+    "doc_id": "D6",
+    "patient_id": "PT-1150",
+    "synthetic": true,
+    "text": "Back from leave and caught up on the pile. The July 2025 back pain visit was ready to go yesterday, but the upload page was down all Monday. Sent it this morning with the diagnosis code on it. Confirmation came back within minutes. Eleven other claims in the same upload, none for this patient.",
+    "type": "billing_note"
+  },
+  {
+    "author": "plan portal",
+    "date": "2026-08-18",
+    "doc_id": "D7",
+    "patient_id": "PT-1150",
+    "synthetic": true,
+    "text": "Member active with SH Plan C. Coverage start: 1 January 2025. No gaps. Primary coverage: yes. No other coverage on file. Record last changed: 1 January 2025.",
+    "type": "eligibility_record"
+  },
+  {
+    "author": "billing supervisor",
+    "date": "2026-09-10",
+    "doc_id": "D8",
+    "patient_id": "PT-1150",
+    "synthetic": true,
+    "text": "Denied for late filing, and I can't remember a better one to appeal. The plan has put in writing that its own program lost our claim. The fix took effect on 20 July, and we sent the claim again in the middle of August, so we are comfortably inside their refiling window. If they argue about that, the clearinghouse trace has ACCEPTED on it four days after the visit. Letter and trace are in the folder. Please send the appeal today.",
+    "type": "billing_note"
+  }
+]

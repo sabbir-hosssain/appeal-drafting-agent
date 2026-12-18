@@ -1,0 +1,47 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2026-07-14",
+    "doc_id": "D1",
+    "patient_id": "PT-1126",
+    "synthetic": true,
+    "text": "Diagnosis: depression, unspecified. What we're aiming for: feel more like the old self, get better rest, pick up cooking again. Talking therapy, 45 minutes, every other week. We'll see how it goes and adjust. Signed electronically, treating clinician, 14 July 2026.",
+    "type": "treatment_plan"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-08-11",
+    "doc_id": "D2",
+    "patient_id": "PT-1126",
+    "synthetic": true,
+    "text": "Update, replaces the July version. Diagnosis unchanged. (1) Enjoy evenings more. (2) Cook a proper meal on at least 3 evenings a week by 30 October, counted from the kitchen calendar; currently none. Sessions stay at 45 minutes, every other week. Patient has a copy. Signed electronically, treating clinician, 11 August 2026.",
+    "type": "treatment_plan"
+  },
+  {
+    "author": "care coordinator",
+    "date": "2026-08-13",
+    "doc_id": "D3",
+    "patient_id": "PT-1126",
+    "synthetic": true,
+    "text": "Phone check-in, Thursday 13 August. Read the questions out and entered the answers. PHQ-9 total: 13. The July total was 18. Patient asked to keep the same time slot. No change of address or insurance. Answers saved to the chart and the clinician messaged.",
+    "type": "intake_form"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-08-25",
+    "doc_id": "D4",
+    "patient_id": "PT-1126",
+    "synthetic": true,
+    "text": "Video session, 16:00 to 16:46. Low mood continues, a little lighter than in July. Cooked once since the last visit, soup, and was pleased with it. Looked at what gets in the way on work nights and picked two easy recipes. Did not repeat any questionnaire today. Same plan, next session 8 September.",
+    "type": "progress_note"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-09-21",
+    "doc_id": "D5",
+    "patient_id": "PT-1126",
+    "synthetic": true,
+    "text": "Plan says not medically necessary. Pulled the treatment plan of 14 July and there isn't a single number in the goals, which they require since the summer. PHQ-9 of 18 is too old as well. I'd let this one go.",
+    "type": "billing_note"
+  }
+]

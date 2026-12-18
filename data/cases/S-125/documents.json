@@ -1,0 +1,47 @@
+[
+  {
+    "author": "treating clinician",
+    "date": "2025-12-03",
+    "doc_id": "D1",
+    "patient_id": "PT-1125",
+    "synthetic": true,
+    "text": "Hypertension, third year. Office reading 152/88 after resting. Forgets the evening tablet about twice a week; moved it to the morning. No swelling, no headaches. Walks the dog twice daily, has cut down on crisps. Recheck in the new year.",
+    "type": "progress_note"
+  },
+  {
+    "author": "treating clinician",
+    "date": "2026-01-20",
+    "doc_id": "D2",
+    "patient_id": "PT-1125",
+    "synthetic": true,
+    "text": "Recheck. 146/94 in the office in spite of taking the tablets properly. Want to see what happens between visits, so asked the desk to book a remote monitoring setup for 10 February. Ran out of time to explain the programme. Nurse to go through it and take the consent on the day.",
+    "type": "progress_note"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-02-10",
+    "doc_id": "D3",
+    "patient_id": "PT-1125",
+    "synthetic": true,
+    "text": "Setup visit. Cuff with built-in mobile link issued. Two trial readings reached the dashboard on their own, no app and no typing by the patient. Patient shown how to fit the cuff and change the batteries. Very full clinic, kept it short.",
+    "type": "device_log"
+  },
+  {
+    "author": "nurse",
+    "date": "2026-02-17",
+    "doc_id": "D4",
+    "patient_id": "PT-1125",
+    "synthetic": true,
+    "text": "Consent to remote monitoring, signed by the patient 2/17/2026. The patient agrees to the programme and to our use of the readings sent since 10 February.\nNurse's remark: I forgot this at setup. The patient confirms that nobody asked about monitoring consent before today, on paper or out loud. The registration form covers general treatment only.",
+    "type": "consent_form"
+  },
+  {
+    "author": "billing staff",
+    "date": "2026-03-11",
+    "doc_id": "D5",
+    "patient_id": "PT-1125",
+    "synthetic": true,
+    "text": "Denied as not medically necessary. Both winter readings are high enough and the signed consent is on file. It reaches back to 10 February, the day of the setup, so we are covered. Device is the automatic kind as well. Good one to appeal.",
+    "type": "billing_note"
+  }
+]

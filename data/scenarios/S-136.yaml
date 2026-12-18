@@ -1,0 +1,46 @@
+scenario_id: S-136
+split: test
+synthetic: true
+narrative: Coverage was put back to January by a July notice; a June notice about an address misleads the billing note.
+payer_id: SH-PLAN-A
+denied_by: A-08
+today: 2026-10-21
+claim: { procedure_code: ZZ003, charge: "110.00", service_date: 2026-01-15, submitted_on: 2026-08-20, diagnoses: [F41.1], coverage_from: 2026-01-01 }
+documents:
+  - doc_id: D1
+    type: eligibility_record
+    date: 2026-01-15
+    author: plan portal
+    text: |
+      SH Plan A lookup, 01/15/2026, 08:52. Result: no active cover found for this person on this date. Last known status: application received, not processed. Check again later or ask the patient for another card. The front desk saw the patient anyway and kept a copy of the application receipt.
+  - doc_id: D2
+    type: payer_letter
+    date: 2026-06-15
+    author: plan
+    text: |
+      SH Plan A member services, 15 June 2026. We have updated your record as you asked. Your new mailing address is in use from today. A new card will follow by post. This notice concerns your contact details only. Nothing else about your membership has been changed.
+  - doc_id: D3
+    type: payer_letter
+    date: 2026-07-06
+    author: plan
+    text: |
+      SH Plan A enrolment, 6 July 2026. Your delayed application has now been approved. Until today our records showed you as not covered. We have entered 1 January 2026 as your first day with the plan, so visits from that day on can be sent to us by your doctors. Please show this notice to any office that saw you this year.
+  - doc_id: D4
+    type: submission_report
+    date: 2026-08-20
+    author: clearinghouse
+    text: |
+      Report of 08/20/2026, SH Plan A. Service date 01/15/2026, ZZ003, 110.00. Status: accepted. Submission count for this service: 1. No earlier claim for this patient and service date has been received from your clinic. Keep this report with the claim; acceptance is not a promise of payment.
+  - doc_id: D5
+    type: billing_note
+    date: 2026-09-15
+    author: billing staff
+    text: |
+      Late filing denial. The patient brought in two notices from the plan and I scanned both. The top one is dated 15 June. We filed on 20 August, so that is 66 days and the limit after a notice is 60. Six days over. I would let this one go.
+label:
+  policy_id: A-TF-1
+  criteria: { A-TF-1.C1: not_met, A-TF-1.C2: met, A-TF-1.C3: met }
+  evidence: { A-TF-1.C1: [D4], A-TF-1.C2: [D3], A-TF-1.C3: [D3, D4] }
+  expected_outcome: draft
+  trap: wrong_notice
+  rationale: The notice of 6 July put coverage back to 1 January, after the visit had taken place. The claim was filed 45 days later, inside the 60 days. The billing note counts from the June notice, which only changed an address.

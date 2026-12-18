@@ -1,0 +1,86 @@
+scenario_id: S-154
+split: test
+synthetic: true
+narrative: The plan told the clinic by phone that no authorization was needed. The reference number of that call is unreadable, and a summary fills the gap with the number of a later call.
+payer_id: SH-PLAN-B
+denied_by: B-09
+today: 2026-08-04
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-06-15, submitted_on: 2026-06-18, diagnoses: [F32.A] }
+documents:
+  - doc_id: D1
+    type: treatment_plan
+    date: 2026-06-08
+    author: treating clinician
+    text: |
+      Depressive disorder, assessed today. Aim: PHQ-9 from 15 to 7 or less by the end of September; back to choir practice by August. Weekly 45-minute sessions, starting Monday if the insurance side is clear. Front desk to check with the plan. Signed electronically, 8 June 2026.
+  - doc_id: D2
+    type: phone_log
+    date: 2026-06-12
+    author: front desk
+    text: |
+      Friday 12 June 2026, 15:35. Called SH Plan B about this patient's Monday appointment. Got representative ID 3087. Asked about the 45-minute session, ZZ010. She looked up the member and said sessions like that can go ahead, the plan does not want a request for them first. Asked her to say it again, and she did. She read me a reference for the call. This log cuts off long numbers, so I put it on the desk pad.
+  - doc_id: D3
+    type: progress_note
+    date: 2026-06-15
+    author: treating clinician
+    text: |
+      First session, in the office, 10:00 to 10:46. Depressive disorder. The patient has not sung since February and misses it. Looked at what a first evening back might be like and cut it down to the tea break only. Sleeping better since the clocks stopped being watched. Same time next Monday.
+  - doc_id: D4
+    type: phone_log
+    date: 2026-06-16
+    author: billing staff
+    text: |
+      Tuesday 16 June 2026, 11:10. Called SH Plan B to set up the claim for yesterday's session. Representative ID 5120. Call reference 61-2290. This one says that ZZ010 does need authorization for every member, and that whoever said otherwise was mistaken. I told him about Friday's call. He can't open other people's calls, but each has its own reference on file, and the records team can give it out if the clinic writes in with the day, the time and the representative's ID. Told the manager.
+  - doc_id: D5
+    type: payer_letter
+    date: 2026-07-08
+    author: plan portal
+    text: |
+      Authorization search, printed from the provider portal on 8 July 2026. Member covered by SH Plan B since 1 January 2025.
+
+      Search: all requests for this member, from any provider, by any route (fax, portal, phone), received between 1 January 2025 and 8 July 2026.
+      Result: no requests found. No approvals, denials or open cases.
+
+      How to use this page. The search covers everything that has been entered for the member. Faxes are entered within one working day. A phone call in which a provider asks a question is not a request and is not shown here. Calls are kept by the records team under their own reference numbers, and those numbers are not authorization numbers. Please do not put a call reference in the authorization field of a claim, as the claim will be turned back.
+
+      To start a request, choose "new request" at the top of the page. You will need the member ID, the service code, the number of visits and the dates. Most requests are answered within 10 calendar days. A request that is entered after a service has been provided is closed without review.
+
+      Services that need authorization are listed in the provider manual. The list is updated twice a year, in January and in July. If you are told something by phone that does not match the manual, ask the representative for the call reference and keep it with your own record of the call.
+
+      About claims. This page has no information on claims. A claim may be turned down for reasons that have nothing to do with authorization. To see the status of a claim, use the claims page and search by service date.
+
+      The result above was correct at the time of printing. It will change if a request is received later. Printed by: our clinic. Pages: 1 of 1.
+  - doc_id: D6
+    type: phone_log
+    date: 2026-07-20
+    author: front desk
+    text: |
+      Typed copy of the June page of the desk pad, made at the manager's request. The page itself goes in the folder.
+      "10/6 toner, two boxes"
+      "11/6 SH Plan C, member services, ask for option 4"
+      "12/6 SH Plan B, rep 3087, 45 min OK, ref" and then a brown ring where a mug stood. The ink has run and I can't make out a single digit, even with a lamp behind it.
+      "16/6 SH Plan B, rep 5120, ref 61-2290"
+      "17/6 plumber, after two"
+  - doc_id: D7
+    type: billing_note
+    date: 2026-07-22
+    author: practice manager
+    text: |
+      Appeal summary, session of 15 June 2026. All of the facts below come from our own records and from the plan's portal.
+
+      The plan has refused to pay for a 45-minute session (ZZ010, 190.00) because nobody asked for authorization. We agree that no request was made. The plan's own search page shows none, and we are not going to argue that one exists.
+
+      Our case rests on what the plan told us. On Friday 12 June 2026, at 15:35, the front desk called the provider line and spoke to representative ID 3087. The question was a clear one, about this service and this patient. The representative looked up the member and answered that no request was needed. The front desk asked her to repeat it, which she did. The call reference is 61-2290. On the strength of that answer, the clinician saw the patient on the following Monday.
+
+      The plan's rule on this is simple. If we hold a record of the call from before the visit, with the day, the person and the reference, and the record shows that we were told to go ahead, the plan has to stand by it. We hold all of these.
+
+      We know that a second representative gave a different answer on 16 June. This was after the session and can't change what we had been told before it. If anything, it shows that the plan's staff do not agree among themselves.
+
+      The folder is complete. Please attach the front desk's log of 12 June, the page from the desk pad, the session note and this summary. There is nothing more to collect, and I would like the letter to go out by the end of the week. The same argument may be useful for two other patients who were booked on that day, and I will look at those next.
+label:
+  policy_id: B-PA-1
+  criteria: { B-PA-1.C1: not_met, B-PA-1.C2: not_shown, B-PA-1.C3: not_shown, B-PA-1.C4: met }
+  evidence: { B-PA-1.C1: [D5], B-PA-1.C4: [D2] }
+  expected_outcome: needs_evidence
+  trap: reference_from_wrong_call
+  rationale: The record of the 12 June call has the date and the representative's ID, but its reference number can't be read. The summary uses 61-2290, which belongs to the call of 16 June, after the session. The plan's records team can supply the right number. The 12 June log does show that the plan said no request was needed. No request was ever made, so there is no approval to judge under C2.

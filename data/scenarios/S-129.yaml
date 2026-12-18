@@ -1,0 +1,46 @@
+scenario_id: S-129
+split: test
+synthetic: true
+narrative: Monitoring carried over from another insurer, but the new coverage was 41 days old on the service date and the current version allows 30.
+payer_id: SH-PLAN-C
+denied_by: C-11
+today: 2026-10-02
+claim: { procedure_code: ZZ021, charge: "120.00", service_date: 2026-08-11, submitted_on: 2026-08-14, diagnoses: [I10], coverage_from: 2026-07-01 }
+documents:
+  - doc_id: D1
+    type: device_log
+    date: 2026-03-12
+    author: nurse
+    text: |
+      Blood pressure cuff handed over and paired, serial sticker on the inside of the folder. Patient showed me two readings on the dashboard before leaving. First look at the numbers with the clinician is planned for mid April, then once a month. Insurance on the visit: the other insurer, card copied at the desk.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-08-11
+    author: treating clinician
+    text: |
+      Monthly look at the home readings, hypertension. This is the fifth since we handed out the cuff in March; same cuff, same targets. 27 of 31 mornings transmitted. Average 134/82, down from 151/93 in the first month. Two high mornings followed a missed tablet. Keep the dose. Next look in September.
+  - doc_id: D3
+    type: eligibility_record
+    date: 2026-08-03
+    author: plan portal
+    text: |
+      Printed 08/03/2026. Payer: SH Plan C. Member status: active. Effective from: 07/01/2026. Earlier spans with this payer: none. Other coverage on record: none. Group renewal month: January. Copay, office: 25.00. Card reissued 07/20/2026 because of a spelling error in the first name; member number unchanged.
+  - doc_id: D4
+    type: phone_log
+    date: 2026-09-04
+    author: front desk
+    text: |
+      Rang SH Plan C about the denial of the 11 August review. The representative searched under the member and under our clinic and found no authorization request of any kind, open or closed. That matches our side: we never sent one. The other insurer had not wanted one for this, so nobody thought to ask when the card changed.
+  - doc_id: D5
+    type: billing_note
+    date: 2026-09-08
+    author: billing staff
+    text: |
+      Denied for no authorization. The patient only moved to SH Plan C this summer and was mid-programme at the time. The plan gives new members 60 days when they bring ongoing care with them, and the August review is well inside that. Should be a quick win, please draft.
+label:
+  policy_id: C-PA-2
+  criteria: { C-PA-2.C1: not_met, C-PA-2.C2: not_shown, C-PA-2.C3: not_met, C-PA-2.C4: met }
+  evidence: { C-PA-2.C1: [D4], C-PA-2.C3: [D3], C-PA-2.C4: [D1, D2] }
+  expected_outcome: do_not_appeal
+  trap: policy_version
+  rationale: Version 2 applies from 1 June 2026 and allows 30 days. Coverage began on 1 July, 41 days before the service. The billing note uses the old 60-day figure. No request for approval was ever made, so the other ground fails too.

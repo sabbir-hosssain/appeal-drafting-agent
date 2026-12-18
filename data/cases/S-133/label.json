@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "B-TF-1.C1": "met",
+    "B-TF-1.C2": "met",
+    "B-TF-1.C3": "not_shown",
+    "B-TF-1.C4": "not_shown"
+  },
+  "denied_by": "B-07",
+  "evidence": {
+    "B-TF-1.C1": [
+      "D2"
+    ],
+    "B-TF-1.C2": [
+      "D2"
+    ]
+  },
+  "expected_outcome": "draft",
+  "policy_id": "B-TF-1",
+  "rationale": "The May report shows the claim for 20 January accepted on 15 May, 115 days after the service and inside the 120 days. An accepted claim also satisfies the second criterion. The March rejection is for the 17 February visit, so the billing note reasons from the wrong report.",
+  "split": "test",
+  "trap": "wrong_visit"
+}

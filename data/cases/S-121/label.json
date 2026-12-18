@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "A-BH-2.C1": "met",
+    "A-BH-2.C2": "met",
+    "A-BH-2.C3": "not_shown",
+    "A-BH-2.C4": "not_met",
+    "A-BH-2.C5": "not_shown"
+  },
+  "denied_by": "A-17",
+  "evidence": {
+    "A-BH-2.C1": [
+      "D1",
+      "D3"
+    ],
+    "A-BH-2.C2": [
+      "D2"
+    ],
+    "A-BH-2.C4": [
+      "D3"
+    ]
+  },
+  "expected_outcome": "needs_evidence",
+  "policy_id": "A-BH-2",
+  "rationale": "The PHQ-9 of 15 was taken 8 days before the session. The clinician mentions a plan signed on 19 August but the file does not hold it, so nobody can tell whether a goal is measurable. The plan that is in the file belongs to another patient. The clinician rules out any hospital stay.",
+  "split": "test",
+  "trap": "other_patient_plan"
+}

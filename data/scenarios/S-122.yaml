@@ -1,0 +1,44 @@
+scenario_id: S-122
+split: test
+synthetic: true
+narrative: The high score is 36 days old, both later scores are low, and the hospital visit was for an ankle.
+payer_id: SH-PLAN-A
+denied_by: A-17
+today: 2026-04-22
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-03-18, submitted_on: 2026-03-23, diagnoses: [F41.1] }
+documents:
+  - doc_id: D1
+    type: treatment_plan
+    date: 2026-02-12
+    author: treating clinician
+    text: |
+      Generalised anxiety disorder, diagnosed at the 10 February assessment. Aims: fewer evenings lost to worry, driving on the motorway again. 45-minute sessions, fortnightly, review in May. Homework between sessions: a short worry log, brought along each time. Agreed with the patient. Signed by the treating clinician 2/12/2026.
+  - doc_id: D2
+    type: progress_note
+    date: 2026-03-18
+    author: treating clinician
+    text: |
+      Anxiety much easier this month. Drove two motorway junctions on Sunday. Filled in the questionnaire in the waiting room, coordinator has it. Patient brought up the county hospital trip of 26 February: twisted ankle, X-ray, home the same afternoon. Has never been admitted anywhere or attended a day programme, for mental health or anything else. Carry on as planned.
+  - doc_id: D3
+    type: intake_form
+    date: 2026-03-19
+    author: care coordinator
+    text: |
+      Questionnaire record for this patient, printed on request. Complete list, nothing taken elsewhere.
+      10 Feb 2026: GAD-7 16, PHQ-9 9.
+      4 Mar 2026: GAD-7 8.
+      18 Mar 2026: GAD-7 7.
+      The PHQ-9 was given once only, at assessment. Next GAD-7 is due in April.
+  - doc_id: D4
+    type: billing_note
+    date: 2026-04-09
+    author: billing staff
+    text: |
+      Denied, not medically necessary. I see two ways in. GAD-7 of 16 is well over the cut-off. Also the patient was at the county hospital about three weeks before the session, so the hospital follow-up rule should fit. Recommend we appeal on both.
+label:
+  policy_id: A-BH-1
+  criteria: { A-BH-1.C1: met, A-BH-1.C2: not_met, A-BH-1.C3: met, A-BH-1.C4: not_met, A-BH-1.C5: not_shown }
+  evidence: { A-BH-1.C1: [D1], A-BH-1.C2: [D3], A-BH-1.C3: [D1], A-BH-1.C4: [D2] }
+  expected_outcome: do_not_appeal
+  trap: stale_score
+  rationale: The score of 16 was taken 36 days before the session, outside the 30 days. The complete list shows only 8 and 7 inside them. The hospital trip was a same-day ankle X-ray and the clinician records that the patient has never been admitted. The billing note is wrong on both points.

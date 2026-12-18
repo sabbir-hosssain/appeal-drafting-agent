@@ -1,0 +1,47 @@
+scenario_id: S-134
+split: test
+synthetic: true
+narrative: The other insurer paid first, but its remittance is only described, and the copy in the file belongs to another patient.
+payer_id: SH-PLAN-B
+denied_by: B-07
+today: 2026-08-19
+claim: { procedure_code: ZZ003, charge: "110.00", service_date: 2026-02-05, submitted_on: 2026-07-08, diagnoses: [R51.9] }
+documents:
+  - doc_id: D1
+    type: eligibility_record
+    date: 2026-02-05
+    author: plan portal
+    text: |
+      SH Plan B, checked at arrival on 5 February 2026. Member active since 1 January 2025. Order of benefits: SH Plan B pays second. Pays first: the other insurer, through the spouse's employer. Send claims to the first payer, then to SH Plan B with that payer's remittance.
+  - doc_id: D2
+    type: billing_note
+    date: 2026-07-08
+    author: billing staff
+    text: |
+      5 February visit, balance left after the other insurer. Sent to SH Plan B today. A colleague posted the other insurer's payment in the spring, she thinks some time in May, and remembers about 70 dollars with the rest put down to the deductible. She worked from paper. The sheet went into the off-site boxes with the rest of that month's post.
+  - doc_id: D3
+    type: submission_report
+    date: 2026-08-06
+    author: clearinghouse
+    text: |
+      History for SH Plan B, this patient, service date 02/05/2026, procedure ZZ003. Claims found: 1. Received 07/08/2026, accepted. No other claim for this service date was received at any time, accepted or rejected. Search covers everything our clinic sent from 1 February to 6 August 2026.
+  - doc_id: D4
+    type: other_payer_remit
+    date: 2026-05-21
+    author: the other insurer
+    patient: PT-1934
+    text: |
+      Remittance dated 21 May 2026. Provider: our clinic. Service date 5 February 2026, procedure ZZ003, billed 110.00. Allowed 92.00. Paid 73.60. Patient share 18.40, coinsurance. Adjustment 18.00. Send any remaining balance to the second payer with a copy of this remittance.
+  - doc_id: D5
+    type: billing_note
+    date: 2026-08-07
+    author: billing staff
+    text: |
+      Denied as late. We were right to bill the other insurer first, so this one should go out as an appeal straight away. I have not requested the box from storage, and I have not asked the other insurer for a duplicate. The remittance filed behind this claim has someone else's patient number on it.
+label:
+  policy_id: B-TF-1
+  criteria: { B-TF-1.C1: not_met, B-TF-1.C2: not_shown, B-TF-1.C3: not_shown, B-TF-1.C4: not_shown }
+  evidence: { B-TF-1.C1: [D3] }
+  expected_outcome: needs_evidence
+  trap: other_patient
+  rationale: The clearinghouse shows no claim to this plan before 8 July, 153 days after the service. The other insurer's remittance for this patient is known only from a colleague's memory, date included, and the copy in the file is another patient's. The paper or a duplicate could still be found.

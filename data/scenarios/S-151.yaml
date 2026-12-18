@@ -1,0 +1,101 @@
+scenario_id: S-151
+split: test
+synthetic: true
+narrative: Two attendance sheets were scanned together. Only the first one is this patient's, so the file does not show how long the class was tried.
+payer_id: SH-PLAN-C
+denied_by: C-17
+today: 2026-07-07
+claim: { procedure_code: ZZ010, charge: "190.00", service_date: 2026-05-12, submitted_on: 2026-05-15, diagnoses: [F41.1] }
+documents:
+  - doc_id: D1
+    type: intake_form
+    date: 2026-02-25
+    author: care coordinator
+    text: |
+      Referred by the family doctor for worry and poor sleep. Placed in the Tuesday evening coping class, which is where our clinic starts people before one-to-one therapy. Ten places, run by a class leader at the community centre. First evening is 3 March 2026. People can join for as many weeks as they like, up to nine. Patient has the address.
+  - doc_id: D2
+    type: treatment_plan
+    date: 2026-05-05
+    author: treating clinician
+    text: |
+      Assessment today, first time I have met this patient. Generalised anxiety disorder. Aim: fall asleep within half an hour on five nights a week by August; GAD-7 from 12 to 6. Weekly sessions, 45 minutes booked, starting next Tuesday. The patient agrees. Signed electronically, 5 May 2026.
+  - doc_id: D3
+    type: progress_note
+    date: 2026-05-06
+    author: front desk
+    text: |
+      Scanned from the community centre's envelope, two sheets, one file. Typed out below because the pencil is faint.
+
+      FIRST SHEET
+      Tuesday coping class, attendance. Patient: PT-1151.
+      3 March: here.
+      10 March: here, came early.
+      17 March: here.
+      24 March: here, brought the sleep diary.
+      Foot of sheet: "Sheet full. Next dates on a new sheet."
+
+      SECOND SHEET
+      Tuesday coping class, attendance. Patient: PT-1928.
+      31 March: here.
+      7 April: here.
+      14 April: here, left at the break.
+      21 April: here.
+      28 April: here, last evening, returned the workbook.
+      Foot of sheet: "Finished. Thank you for coming."
+
+      Nothing else was in the envelope. Originals go back to the centre with the next post run.
+  - doc_id: D4
+    type: progress_note
+    date: 2026-05-12
+    author: treating clinician
+    text: |
+      First one-to-one session, in the office. Started 13:09, after a late bus. Ended 13:48.
+
+      Generalised anxiety disorder. The patient is a school cook and lives with an adult son.
+
+      How things are. The worry is loudest at night and follows the patient to work. In the last month the patient has rung in sick on three Mondays, each time after lying awake over whether the fridge at school had been shut properly. The head cook has started doing the Monday order instead. At home, the son now gets six or seven messages a day asking if he has arrived safely, and last week he switched his phone off, which led to a bad evening for both of them. The patient told this with some humour but was close to tears at the end of it.
+
+      What we did. Wrote down the fridge worry from start to finish and timed it: from the first thought to getting out of bed was four minutes. Talked about checking and what it does to the next worry. Agreed on a single check at work, said out loud, and then the door is left alone. For the messages, the patient will send one in the morning and one in the evening, and will tell the son about it so that he knows what is going on.
+
+      The class. The patient went to the Tuesday evenings in the spring and still uses the breathing exercise from there. The attendance papers have been scanned in, so I won't repeat them here.
+
+      Other points. Two cups of strong tea after supper; will try switching to something else. Blood pressure is looked after by the family doctor. No medicine for anxiety. No questionnaire today.
+
+      Next. Tuesday at the same time. The patient will bring a note of how the single check went, and how many messages were sent on each day.
+  - doc_id: D5
+    type: progress_note
+    date: 2026-05-19
+    author: treating clinician
+    text: |
+      Second session, 13:00 to 13:44. Made it to work on Monday. One check at the fridge on four days out of five. Messages down to three a day, and the son has noticed. Sleep still poor. Started on the hour before bed. Same time next week.
+  - doc_id: D6
+    type: billing_note
+    date: 2026-06-18
+    author: practice manager
+    text: |
+      Case summary for the appeal folder. Prepared after a full read of the chart.
+
+      The plan paid nothing for the session of 12 May 2026 and said that it was not medically necessary. The chart answers this on every point.
+
+      Need. The clinician's note describes missed work and strain at home in plain terms. There is no doubt that the anxiety was getting in the way of ordinary life.
+
+      Earlier steps. The patient was not sent straight to one-to-one therapy. The coordinator placed the patient in the evening coping class on 25 February, and the patient gave it every chance. The scanned attendance record runs from 3 March to 28 April 2026, nine Tuesdays in a row without a single absence, and the workbook was handed back on the last evening. Few patients stay the course like this. Only after that did the clinician see the patient for an assessment, on 5 May.
+
+      Length. The session started late, at 13:09, and ended at 13:48. Some colleagues were worried because the service is described as 45 minutes. The plan's rule is about the minutes between start and stop and not about the booked slot, so I do not see a difficulty.
+
+      Questionnaires. None was done on the day. The plan does not ask for one. The GAD-7 of 12 from the assessment can be mentioned but is not needed.
+
+      Conclusion. All of the papers are in the file and nothing further has to be collected. The appeal can go out as soon as the letter is written. Please attach the session note, the coordinator's form and the two attendance sheets, and send a copy to the treating clinician for information. The deadline is not close, but there is no reason to wait.
+  - doc_id: D7
+    type: phone_log
+    date: 2026-06-30
+    author: billing staff
+    text: |
+      Rang the community centre to ask about the Tuesday class in the spring. The class leader remembers our patient and thinks they "stuck with it for a good while", but could not say until when. All the attendance sheets are in a box at the centre. The leader is away until mid-July and will look then if we send a request in writing. Not sent yet.
+label:
+  policy_id: C-BH-1
+  criteria: { C-BH-1.C1: met, C-BH-1.C2: not_shown, C-BH-1.C3: met }
+  evidence: { C-BH-1.C1: [D4], C-BH-1.C3: [D4] }
+  expected_outcome: needs_evidence
+  trap: two_patients_one_scan
+  rationale: The second attendance sheet carries another patient's ID. This patient's own sheet stops at 24 March, three weeks after the start, because it was full, and the next sheet is not in the file. The class leader's memory does not settle it, but the sheets still exist. The session lasted 39 minutes, which is enough.
