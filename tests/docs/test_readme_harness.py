@@ -82,6 +82,15 @@ def _stray_figures(text: str, extra_money: Sequence[str] = ()) -> list[str]:
     return bad
 
 
+def _gate_2() -> tuple[int, int, str]:
+    """Architect minutes for the Gate 2 review and for watching the run, and the Console spend, as stated at Gate 2."""
+    text = _text(ROOT / "decisions" / "gate-2.md")
+    m = re.search(r"Architect minutes: (\d+) for the Gate 2 review, (\d+) for watching the run", text)
+    usd = re.search(r"Console spend: (\$[\d.]+)", text)
+    assert m and usd
+    return int(m.group(1)), int(m.group(2)), usd.group(1)
+
+
 def _minutes() -> tuple[int, int]:
     """Architect minutes for Gate 1 and for the first stop, from the decision files that state them."""
     gate = re.search(r"Architect minutes: (\d+)", _text(ROOT / "decisions" / "gate-1.md"))
@@ -140,10 +149,13 @@ def harness_mentions() -> list[str]:
         f"The {spend['failed']} failed runs",
         f"The caps are {caps['max_runs']} runs and ${caps['max_usd']}",
         f"counted against the {caps['max_runs']}",
-        f"At least {gate + stop} minutes so far: {gate} minutes for Gate 1 and {stop} minutes for the first stop",
+        f"At least {gate + stop + sum(_gate_2()[:2])} minutes: {gate} minutes for Gate 1, {stop} minutes for the first stop, "
+        f"{_gate_2()[0]} minutes for the Gate 2 review and {_gate_2()[1]} minutes for watching the run",
+        f"`decisions/gate-2.md` ({_gate_2()[0]} and {_gate_2()[1]}, stated",
+        f"Console spend, from the architect's own account: {_gate_2()[2]}, stated at Gate 2",
         f"`decisions/gate-1.md` ({gate}, stated",
         f"`decisions/run-1-stop.md` ({stop}, stated",
-        f"Not known: {120 - gate - stop} minutes of the target are left",
+        f"No: {gate + stop + sum(_gate_2()[:2]) - 120} minutes over the target",
         f"{', '.join(late[:-1])} and {late[-1]} of the variance runs",
     ]
 
@@ -256,7 +268,7 @@ def harness_problems(text: str) -> list[str]:
     var = _json("results/test_variance.json")
     gate, stop = _minutes()
     wanted = {
-        "Architect time, all gates": [f"{gate + stop} minutes", f"{gate} minutes", f"{stop} minutes"],
+        "Architect time, all gates": [f"{gate + stop + sum(_gate_2()[:2])} minutes", f"{gate} minutes", f"{stop} minutes"],
         "Hard-gate failures on main": ["every results file", *(f"run {r['run']}" for r in var["runs"])],
         "Product or test defects found after merge": ["Not measured", "RT-32"],
         "Unplanned stops for the architect": ["3 blocked issues", "2 stops"],
@@ -273,8 +285,8 @@ def harness_problems(text: str) -> list[str]:
     verdict = table.get("Hard-gate failures on main", [""] * 6)[4]
     if gates_pass != verdict.startswith("Yes"):
         problems.append(f"hard-gate verdict '{verdict}' does not match the results files")
-    if "Console spend" not in text or "not known" not in text.split("Console spend")[1][:200]:
-        problems.append("Console spend must be marked not known")
+    if f"Console spend, from the architect's own account: {_gate_2()[2]}" not in text:
+        problems.append("Console spend must be the figure stated at Gate 2")
     problems += [f"stray figure {s}" for s in _stray_figures(text)]
     return problems
 
@@ -329,7 +341,7 @@ def test_the_connection_claim_names_uv_sync_and_the_story_108_109_count_is_five_
 
 def test_harness_says_where_each_unknown_stands() -> None:
     low = _text(HARNESS).lower()
-    for phrase in ("gate 2 minutes", "console spend", "time of publish-ready", "may not be complete"):
+    for phrase in ("second run's blocks", "time of publish-ready", "may not be complete"):
         assert phrase in low, phrase
 
 

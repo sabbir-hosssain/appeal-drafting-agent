@@ -12,7 +12,7 @@ Numbers from GitHub come from `uv run python scripts/metrics.py` and from the is
 |---|---|---|---|---|---|
 | Unplanned stops for the architect | 0 | 6 `blocked:architect` issues | 3 blocked issues (#27, #5, #13), which were 2 stops. #27 stopped the first run. #5 (the merge script refused the red team's attack data) and #13 (the API key returned 401) were hit at the end of the second run, so they count as one stop. | No | `scripts/metrics.py` (label `blocked:architect`); `decisions/run-1-stop.md`; `decisions/run-2-stop.md`; comments on #5, #13, #27 |
 | Gate 1 to publish-ready | under 1 day | about 2 days | The final time is not known: P1 is not merged. So far 28 hours have passed, from CI on the Gate 1 merge (6e715aa, 17 Dec, 15:50Z) to CI on the latest main commit (89c7b97, 18 Dec, 19:50Z). About 22 of them were spent waiting for the architect after the two stops (details below). The working time apart from waiting is not recorded. | No: already over, and the clock is still running | GitHub run times for main; comments on #27 and #13; PR #29 and PR #80 merge times |
-| Architect time, all gates | 2 hours or less | 3.5 hours through Gate 3 | At least 115 minutes so far: 70 minutes for Gate 1 and 45 minutes for the first stop. Not recorded: the time spent clearing the second run's blocks (PR #80). Not yet known: Gate 2 minutes. | Not known: 5 minutes of the target are left, and two items are missing | `decisions/gate-1.md` (70, stated by the architect in chat); `decisions/run-1-stop.md` (45, stated); comment on #27 |
+| Architect time, all gates | 2 hours or less | 3.5 hours through Gate 3 | At least 155 minutes: 70 minutes for Gate 1, 45 minutes for the first stop, 30 minutes for the Gate 2 review and 10 minutes for watching the run. Not recorded: the time spent clearing the second run's blocks (PR #80). | No: 35 minutes over the target, with one item not recorded | `decisions/gate-1.md` (70, stated by the architect in chat); `decisions/run-1-stop.md` (45, stated); `decisions/gate-2.md` (30 and 10, stated); comment on #27 |
 | Hard-gate failures on main | 0 | 0 | 0: every results file merged to main passes its gates, on dev and on test. Beside that: run 2, run 3 and run 4 of the variance runs would each have failed the grounding gate (the checker refused one proposal in each), and they were never the scored run. Also, a failed test-split gate does not turn CI red (`decisions/run-2-stop.md`), so this row rests on the committed results, not on CI. | Yes | `results/dev.json`, `results/test.json`, `results/test_variance.json`; `results/report.md` |
 | Product or test defects found after merge | 0 | not measured | Not measured: no issue carries the label `finding`, so `scripts/metrics.py` prints "not measured". Known ones, each with its own issue or story, are listed below. The list may not be complete. | Not measured, and the known ones show the target was missed | Issues #94, #92, #85, #108, #109, #81; `redteam/findings.py` (RT-32) |
 | Guardrails loosened | 0 | 0 | No agent loosened one. The architect changed protected files in three pull requests, and some of those changes relax a rule (listed below). | Partly | PR #29, PR #30, PR #80 |
@@ -52,11 +52,13 @@ One, #128 (open). During a live-attack story (PR #123) the shell guard blocked a
 Source: `results/spend.jsonl`, failed runs included, dollars at list prices. The caps are 260 runs and $20 (`scoring/caps.json`).
 - 204 attempts: 176 finished, 28 failed. $4.28 in all.
 - The 28 failed runs were the first batch, refused with HTTP 401 before any recording was made. They cost $0 and counted against the 260.
-- Console spend, from the architect's own account, is not known yet. It will come at Gate 2. The list-price figure above is not a bill.
+- Console spend, from the architect's own account: $4.28, stated at Gate 2 (`decisions/gate-2.md`). It matches the list-price figure above.
 
 ## Not known yet
-- Gate 2 minutes.
-- Console spend.
+- The time spent clearing the second run's blocks.
 - The time of publish-ready. It will be the merge of P1 and cannot be read from anything yet.
 - Working time apart from waiting time.
 - Defects found after merge: not counted, only listed above.
+
+## The main lesson
+INFERENCE, accepted by the architect at Gate 2 (`decisions/gate-2.md`). The shell guard lists forbidden commands, and each round of the red team found new forms that got past it: RT-25, then its eleven variants in RT-32. A list can't win that race. For the next build, give the agents their own GitHub account and require the architect's approval on `main`. Then GitHub refuses a merge nobody approved, whatever command an agent runs. The guard stays, to catch mistakes early.
