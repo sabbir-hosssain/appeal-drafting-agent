@@ -272,7 +272,8 @@ def _index(rows: Sequence[dict[str, str]]) -> str:
     )
     right = sum(r["baseline"] == r["expected"] for r in rows)
     return _page("Appeal review cases", (
-        '<nav><a href="results/index.html">Results</a> &middot; <a href="results/how.html">How it works</a></nav>'
+        '<nav><a href="explainer/index.html">Explainer</a> &middot; <a href="results/index.html">Results</a> &middot; '
+        '<a href="results/how.html">How it works</a></nav>'
         f"<h1>Cases</h1><p>The baseline's outcome matches the label on {right} of {len(rows)} dev cases.</p>"
         '<section><table><thead><tr><th>Case</th><th>Policy</th><th>Baseline</th><th>Agent</th><th>Expected</th></tr></thead>'
         f"<tbody>{lines}</tbody></table></section>"))  # fmt: skip
@@ -317,7 +318,12 @@ def build(out: Path, cases: Sequence[str] | None = None, root: Path = CASES, pro
     (out / "results").mkdir(exist_ok=True)
     (out / "results" / "index.html").write_text(results.results_page())
     (out / "results" / "how.html").write_text(results.how_page())
-    return [out / "index.html", *written, out / "results" / "index.html", out / "results" / "how.html"]
+    from viewer import explainer
+
+    (out / "explainer").mkdir(parents=True, exist_ok=True)
+    (out / "explainer" / "index.html").write_text(explainer.explainer_page())
+    return [out / "index.html", *written, out / "results" / "index.html", out / "results" / "how.html",
+            out / "explainer" / "index.html"]
 
 
 if __name__ == "__main__":
