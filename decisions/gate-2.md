@@ -3,6 +3,7 @@
 Tags: FACT (source) · STATED (architect, in chat) · INFERENCE. Part of #19.
 
 Architect minutes: 30 for the Gate 2 review, 10 for watching the run (STATED). Not recorded: the time spent clearing the second run's blocks.
+Published: 22 Dec 2026, between 14:23Z and 14:53Z. INFERENCE: GitHub's event log stamps the "made public" event 17 Dec 15:50Z, but places it between the merges of #162 (14:23Z) and #163 (opened 14:53Z), and the repo was checked private on 18 Dec and on the morning of 22 Dec.
 Console spend: $4.28 (STATED), the same as the list-price total in `results/spend.jsonl`.
 
 | Date | Decision | Why | Reversible? |
