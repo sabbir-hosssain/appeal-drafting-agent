@@ -2,6 +2,8 @@
 
 An AI agent reads a denied, synthetic insurance claim, a fictional plan's appeal policy and the patient's chart file. It judges each policy criterion as met, not met or not shown, quoting the file; a checker tests that each quote comes from a document the agent opened. Code turns those judgments into an outcome (draft, needs evidence, or do not appeal) and writes the letter. A specialist edits, signs and sends. The most important thing it does is not write a letter when the file does not support one.
 
+New to this? Read the [five-minute explainer](https://sabbir-hosssain.github.io/appeal-drafting-agent/explainer/), written for readers who are not engineers.
+
 ## Result
 Test split, n=24 synthetic cases, prompt appeal_v2. The test split was sealed until the agent, prompt and baseline were frozen. The scored run is the first row: one recorded run per case, read once. Runs 2 to 4 are three more runs of the same cases, kept apart from it. The baseline is rules written by hand, with no model. Read the first row with the other three.
 

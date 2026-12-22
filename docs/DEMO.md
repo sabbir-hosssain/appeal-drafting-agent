@@ -75,14 +75,14 @@ S-103 has no letter to review (the outcome is not draft)
 If you rerun the first command on the same log file, the entry number goes up. An edited letter is checked for changed dates, amounts and IDs, and you must confirm those changes with `--acknowledge`.
 
 ## 5. Build the pages
-The viewer is plain HTML with no script. It writes one page per dev case, an index, the results page and a "How it works" page. The test cases get no page of their own; their scores are on the results page.
+The viewer is plain HTML with no script. It writes one page per dev case, an index, the results page, a "How it works" page and a plain-language explainer. The test cases get no page of their own; their scores are on the results page.
 
 ```console
 $ uv run python -m viewer.build /tmp/appeals-site
-wrote 31 pages to /tmp/appeals-site
+wrote 32 pages to /tmp/appeals-site
 ```
 
-Open `/tmp/appeals-site/index.html` in a browser. The results page is `results/index.html` under that folder: the scored test run beside the other three runs and the baseline, every gate, and the limits.
+Open `/tmp/appeals-site/index.html` in a browser. The results page is `results/index.html` under that folder: the scored test run beside the other three runs and the baseline, every gate, and the limits. The explainer, for readers who are not engineers, is `explainer/index.html`.
 
 ## What this does not show
 A replay shows what one recorded run said. It does not show how the model would answer today, and it is not a test of anything real. The limits are in the README and `results/report.md`.

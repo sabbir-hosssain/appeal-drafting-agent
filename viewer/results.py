@@ -359,7 +359,7 @@ def results_page(root: Path = ROOT, findings: Mapping[str, Finding] | None = Non
     attacks = _Source("attacks", _json(root, "redteam/results.json"))
     spend = [json.loads(line) for line in (root / "results/spend.jsonl").read_text().splitlines() if line.strip()]
     body = (
-        '<nav><a href="../index.html">All cases</a> &middot; <a href="how.html">How it works</a></nav>'
+        '<nav><a href="../index.html">All cases</a> &middot; <a href="../explainer/index.html">Explainer</a> &middot; <a href="how.html">How it works</a></nav>'
         '<h1>Results</h1><p class="mut">Every figure on this page is read from a committed file when the page is built. '
         "Synthetic cases only.</p>"
         + _headline(test, variance, dev)
@@ -376,7 +376,7 @@ def results_page(root: Path = ROOT, findings: Mapping[str, Finding] | None = Non
 def how_page() -> str:
     """A short account of who does what. No figures: those are on the results page."""
     body = (
-        '<nav><a href="../index.html">All cases</a> &middot; <a href="index.html">Results</a></nav><h1>How it works</h1>'
+        '<nav><a href="../index.html">All cases</a> &middot; <a href="../explainer/index.html">Explainer</a> &middot; <a href="index.html">Results</a></nav><h1>How it works</h1>'
         "<ol>"
         "<li>A claim has been denied. The agent reads the claim, the plan's appeal policy and the chart file, with read-only tools "
         "that return patient IDs and never names.</li>"

@@ -1,4 +1,5 @@
 name: pages
+# Builds the viewer (case pages, results, How it works, explainer) and publishes it. Run by hand after a merge that changes it.
 on:
   workflow_dispatch:
 permissions:
@@ -18,9 +19,12 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      # The pages are built from the committed results and recordings. No model is called.
+      - run: uv sync --locked && uv run python -m viewer.build viewer/dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: viewer
+          path: viewer/dist
       - id: deploy
         uses: actions/deploy-pages@v5
