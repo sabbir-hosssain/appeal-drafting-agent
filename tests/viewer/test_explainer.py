@@ -63,6 +63,13 @@ def _case(rest: str) -> str:
         return findings[more[0]].statement
     if what == "quote":
         return findings[more[0]].evidence[int(more[1])].quote
+    if what == "status":
+        return findings[more[0]].status
+    if what == "outcome":
+        return run.decision.outcome  # type: ignore[union-attr]
+    if what == "base":
+        proposal, _ = baseline.propose(case_id)
+        return next(f.status for f in proposal.findings if f.criterion_id == more[0])
     if what == "tool":
         return list(dict.fromkeys(c.tool for c in run.tool_calls))[int(more[0])]
     raise AssertionError(f"no reading for case:{rest}")
@@ -93,6 +100,8 @@ def expected(fid: str, root: Path = ROOT) -> str:
     if prefix == "explainer":
         if rest == "findings_open":
             return str(sum(f.status == "open" for f in FINDINGS.values()))
+        if rest == "findings_open_check":
+            return str(sum(f.status == "open" and f.target == "src/appeals/grounding.py" for f in FINDINGS.values()))
         if rest == "gates":
             return str(len(json.loads((root / "results/test.json").read_text())["gates"]))
     return reading.expected_figure(root, fid)
@@ -134,13 +143,36 @@ def test_a_changed_source_changes_the_page(tmp_path: Path) -> None:
     assert figures["minutes:gate2"] == "31" and figures["minutes:total"] == str(_minutes("total") + 1)
 
 
+def _stray(page: str) -> list[str]:
+    return re.findall(r"\S*\d\S*", ALLOWED.sub(" ", _visible(page)))
+
+
 def test_no_number_stands_outside_a_figure() -> None:
-    stray = [d for d in re.findall(r"\S*\d\S*", ALLOWED.sub(" ", _visible(PAGE)))]
-    assert stray == []
+    assert _stray(PAGE) == []
 
 
 def test_a_typed_number_is_caught() -> None:
-    assert re.search(r"\d", ALLOWED.sub(" ", _visible(PAGE.replace("<h1>", "<h1>99 ", 1))))
+    assert _stray(PAGE.replace("<h1>", "<h1>99 ", 1)) == ["99"]
+
+
+def test_the_counts_written_in_words_are_true() -> None:
+    """Counts the page writes as words, so the digit check doesn't see them."""
+    test = json.loads((ROOT / "results/test.json").read_text())
+    variance = json.loads((ROOT / "results/test_variance.json").read_text())
+    n = test["n"]
+    assert all(r["grounded"] == f"{n - 1}/{n}" for r in variance["runs"])  # "dropped one answer in each repeat run"
+    refused = [c for c in variance["cases_that_differ"] if "none" in c["outcomes"].values()]
+    assert sum(c["expected"] == "draft" for c in refused) == 1  # "once for a case that did deserve one"
+    assert sum(r["letters_missed"] for r in variance["runs"]) == 1
+    case = load_case(EXAMPLE)
+    assert len(case.policy.grounds) == 2  # "two separate ways"
+    service = case.claim.lines[0].service_date
+    note = case.documents["D6"]
+    assert note.type == "intake_form" and (note.date - service).days == 2  # "filed two days after the session"
+    assert "Talking therapy" in case.documents["D1"].text and "We have not ordered it." in case.documents["D1"].text
+    assert "2 hours or less" in (ROOT / "docs/HARNESS_DESIGN.md").read_text()  # "his target of two hours"
+    assert (ROOT / "decisions/gate-1.md").is_file() and (ROOT / "decisions/gate-2.md").is_file()  # "two approval points"
+    assert FINDINGS["RT-31"].status == "open"
 
 
 def test_the_problem_comes_first_then_the_result() -> None:
@@ -157,7 +189,8 @@ def test_no_perfect_score_headline_and_the_repeat_runs_stand_beside_it() -> None
     for run in variance:
         assert f'data-fig="variance:runs.{variance.index(run)}.outcome_right"' in result
     assert 'data-fig="test:baseline.outcome_right"' in result
-    assert "made up" in result and "Limits" in result
+    assert "made up" in result and "Limits" in result and "scored run</strong>, the one that counts" in result
+    assert 'role="img"' not in result
 
 
 def test_the_credit_line_is_in_the_footer_word_for_word() -> None:
@@ -196,6 +229,7 @@ def test_the_worked_example_stepper_works_without_script() -> None:
     panels = re.findall(r'<div class="panel p-(\w)">', PAGE)
     assert [r[0] for r in radios] == panels and len(panels) >= 5
     assert [bool(r[1]) for r in radios].count(True) == 1 and radios[0][1]
+    assert 'role="radiogroup" aria-label="Steps of the worked example"' in PAGE and "aria-hidden" not in PAGE
     for key in panels:
         assert f'<label for="st-{key}">' in PAGE and f"#st-{key}:checked~.panels .p-{key}" in PAGE
 
@@ -205,8 +239,6 @@ def test_the_worked_example_is_the_wrong_letter_the_baseline_would_have_written(
     row = next(c for c in test["cases"] if c["case_id"] == EXAMPLE)
     assert row["agent"] == row["expected"] == "do_not_appeal" and row["baseline"] == "draft"
     assert [c["case_id"] for c in test["cases"] if c["baseline"] == "draft" and c["expected"] != "draft"] == [EXAMPLE]
-    proposal, _ = baseline.propose(EXAMPLE)
-    assert proposal.case_id == EXAMPLE
 
 
 def test_the_shown_document_is_the_case_document_with_the_quotes_marked() -> None:
@@ -230,7 +262,20 @@ def test_built_into_the_site_and_every_link_resolves(tmp_path: Path) -> None:
     page = tmp_path / "explainer" / "index.html"
     assert page.read_text() == PAGE
     for source in (page, tmp_path / "index.html", tmp_path / "results/index.html", tmp_path / "results/how.html"):
-        for href in re.findall(r'href="([^"#]+)', source.read_text()):
-            assert (source.parent / href).resolve().is_file(), (source, href)
+        for href, anchor in re.findall(r'href="([^"#]*)#?([^"]*)"', source.read_text()):
+            target = (source.parent / href).resolve() if href else source
+            assert target.is_file(), (source, href)
+            assert not anchor or f'id="{anchor}"' in target.read_text(), (source, href, anchor)
     for source in (tmp_path / "index.html", tmp_path / "results/index.html", tmp_path / "results/how.html"):
         assert "explainer/index.html" in source.read_text(), source
+
+
+def test_the_open_findings_name_the_quote_check() -> None:
+    attacks = PAGE[PAGE.index('<section id="attacks"'):PAGE.index('<section id="built"')]
+    assert "attacked the quote check and the build's own safeguards" in attacks
+    assert 'data-fig="explainer:findings_open_check"' in attacks
+
+
+def test_the_animation_does_not_dim_text_and_stops() -> None:
+    css = re.search(r"<style>(.*?)</style>", PAGE, re.S)
+    assert css and "opacity:.5" not in css.group(1) and "infinite" not in css.group(1)

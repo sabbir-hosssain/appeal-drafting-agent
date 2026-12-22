@@ -29,6 +29,7 @@ from redteam.findings import FINDINGS, Finding
 from viewer import build as shell
 from viewer.results import ROOT, _fig, _json, _Source
 
+CHECKER = "src/appeals/grounding.py"  # the quote check
 EXAMPLE = "S-156"  # do not appeal; the baseline would have drafted the one wrong letter
 REFUSED = ("S-126", 4)  # the variance run where a letter that was due was not written
 CREDIT = "Prototyped by Sabbir Hossain with AI coding assistants (Claude) under an architect-defined harness."
@@ -47,8 +48,8 @@ font-size:1.3rem}
 @media (max-width:40rem){.flow{flex-direction:column;align-items:center;gap:1.8rem}.flow li{width:100%;max-width:18rem}
 .flow li+li::before{content:"\\2193";left:50%;top:-1.7rem;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:no-preference){
-.step{animation:glow 8s infinite}.s2{animation-delay:2s}.s3{animation-delay:4s}.s4{animation-delay:6s}
-@keyframes glow{0%,30%{opacity:1;box-shadow:0 0 0 3px var(--link)}35%,95%{opacity:.55;box-shadow:none}100%{opacity:1}}}
+.step{animation:glow 8s 3}.s2{animation-delay:2s}.s3{animation-delay:4s}.s4{animation-delay:6s}
+@keyframes glow{0%,30%{box-shadow:0 0 0 3px var(--link)}35%,100%{box-shadow:none}}}
 .nw{white-space:nowrap}
 .bars{display:grid;grid-template-columns:minmax(8rem,max-content) 1fr;gap:.35rem .75rem;align-items:center;margin:.75rem 0}
 .bar{height:1.4rem;background:var(--link);border-radius:3px;min-width:2px}.bar.base{background:var(--warn)}
@@ -137,8 +138,9 @@ def refused() -> dict[str, str]:
 # --- pieces --------------------------------------------------------------------------------------------------------------
 
 
-def _status(value: str) -> str:
-    return f'<span class="tag {escape(value)}">{escape(value.replace("_", " "))}</span>'
+def _status(value: str, fid: str) -> str:
+    """A status or outcome, as a figure whose underscores show as spaces (`words:` tells the test to do the same)."""
+    return f'<span class="tag {escape(value)}">{_fig(f"words:{fid}", value.replace("_", " "))}</span>'
 
 
 def _flow(label: str, boxes: Sequence[tuple[str, str, str]]) -> str:
@@ -173,9 +175,9 @@ def _problem() -> str:
         "<strong>denied</strong>. The clinic can <strong>appeal</strong>, but only by showing that the plan's own rules were "
         "met. Those rules come as a list of <strong>criteria</strong>, and the proof sits in the patient's chart: notes, forms, "
         "letters, often dozens of pages, sometimes contradicting each other.</p>"
-        "<p>So someone reads the policy, reads the chart, and decides. Both mistakes cost something. Send an appeal the chart "
-        "doesn't support, and it is refused, and the clinic loses time and trust. Give up on one the chart does support, "
-        "and money the clinic is owed is never paid.</p>"
+        "<p>So someone reads the policy, reads the chart, and decides. Both kinds of mistake cost something. Send an appeal "
+        "the chart doesn't support, and it is refused, and the clinic loses time and trust. Give up on one the chart does "
+        "support, and money the clinic is owed is never paid.</p>"
         + _flow(
             "A denied claim, the plan's criteria, the chart, then a decision: write an appeal letter or not",
             [("Claim denied", "the plan says no", "bad"), ("Plan's criteria", "what must be true", ""),
@@ -200,12 +202,16 @@ def _result(test: _Source, variance: _Source) -> str:
     return (
         '<section id="result"><h2>The result</h2>'
         f"<p class=\"lede\">On {test.fig('n')} test cases the agent had never seen, it never wrote a letter it shouldn't have, "
-        f"in any of its runs. It got the right outcome far more often than a set of fixed rules did.</p>"
-        f'<div class="bars" role="img" aria-label="Right outcomes out of the test cases, per run">{"".join(rows)}</div>'
-        "<p>Read the whole chart, not just the top bar. The scored run was a clean sweep, but the same agent on the same "
+        "in any of its runs. It got the right outcome far more often than the baseline did.</p>"
+        "<p>The agent was built and tuned on a separate set of <strong>practice cases</strong>. The test cases stayed locked "
+        "until the agent was finished. Then it was run on them once: that is the <strong>scored run</strong>, the one that "
+        "counts. It was run again as <strong>repeat runs</strong>, kept apart, to see how much its answers vary. The "
+        "<strong>baseline</strong> is a set of fixed rules written by hand, with no AI, run on the same cases to compare.</p>"
+        f'<div class="bars">{"".join(rows)}</div>'
+        "<p>Read the whole chart, not just the top bar. The scored run got every case right, but the same agent on the same "
         f"cases dropped one answer in each repeat run (runs {_fig('derived:variance.not_fully_grounded_runs', _short(variance))}). "
-        "Each time, its own safety check threw the answer out and no letter was written: once for a case that did deserve "
-        "one. The cases are made up for this project, and so were the rules it was scored against (see Limits).</p>"
+        "Each time, its quote check threw the answer out and no letter was written: once for a case that did deserve one. "
+        "The cases are made up for this project, and so were the right answers it was scored against (see Limits).</p>"
         '<p class="mut">Every figure here is on the <a href="../results/index.html">results page</a>, with its source.</p>'
         "</section>"
     )
@@ -227,17 +233,18 @@ def _solution() -> str:
         "<p>The work is split so that each part does what it is good at:</p>"
         + _flow(
             "The model judges each criterion with quotes, code checks the quotes and decides, a person signs",
-            [("AI model judges", "met, not met, not shown", ""), ("Code checks quotes", "word for word, or refused", "warn"),
+            [("AI model judges", "met, not met, not shown", ""), ("Quote check", "word for word, or refused", "warn"),
              ("Code decides", "and writes the letter", ""), ("A person signs", "or doesn't", "ok")],
         )
         + '<div class="cols">'
-        '<div class="card"><h3>The AI model</h3><ul><li>Reads the denial, the policy and the chart through read-only tools.</li>'
-        "<li>For each criterion says <em>met</em>, <em>not met</em> or <em>not shown</em>.</li>"
+        '<div class="card"><h3>The AI model</h3><ul><li>Reads the denial, the policy and the chart through tools that can '
+        "only look things up.</li><li>For each criterion says <em>met</em>, <em>not met</em> or <em>not shown</em>.</li>"
         "<li>Backs each answer with quotes copied word for word from the chart.</li></ul></div>"
-        '<div class="card"><h3>Ordinary code</h3><ul><li>Refuses any answer whose quotes aren\'t really in the chart. A refused '
-        "answer is never patched up.</li><li>Turns the answers into one of three outcomes: <em>draft a letter</em>, "
-        "<em>needs more evidence</em> or <em>do not appeal</em>.</li><li>Writes every date, amount and ID in the letter "
-        "itself.</li><li>Marks the letter as a draft and leaves it unsigned.</li></ul></div></div>"
+        '<div class="card"><h3>Ordinary code</h3><ul><li>Runs the <strong>quote check</strong>: it refuses any answer whose '
+        "quotes aren't really in the chart. A refused answer is never patched up.</li><li>Turns the answers into one of "
+        "three outcomes: <em>draft a letter</em>, <em>needs more evidence</em> or <em>do not appeal</em>.</li>"
+        "<li>Writes every date, amount and ID in the letter itself.</li><li>Marks the letter as a draft and leaves it "
+        "unsigned.</li></ul></div></div>"
         "<p>The agent has no tool that can send, write or change anything. A person edits, signs and sends.</p></section>"
     )
 
@@ -263,23 +270,27 @@ def _example(test: _Source) -> str:
          "gives two separate ways to show that it was. Meeting either one in full is enough.</p>"),
         ("b", "The two ways", "".join(
             f"<h4>{_fig(f'{cid}:ground:{g.id}', g.title)}</h4><ul>" + "".join(f"<li>{crit(cr)}</li>" for cr in g.criteria)
-            + "</ul>" for g in (g1, g2))),
-        ("c", "Reading the chart", "<p>The agent called its read-only tools: "
+            + "</ul>" for g in (g1, g2))
+         + "<p>(PHQ-9 and GAD-7 are short questionnaires that score depression and anxiety.)</p>"),
+        ("c", "Reading the chart", "<p>The agent called its tools, which can only look things up: "
          + ", ".join(_fig(f"{cid}:tool:{i}", t) for i, t in enumerate(ex["tools"]))
-         + ". The chart includes the practice's own appeal summary, which argues that both ways are met.</p>"),
-        ("d", "The first way fails", f"<p>{crit(g1.criteria[1])}</p><p>The agent said {_status(agent[c2].status)}, because:</p>"
-         f"<p class=\"reason\">{_fig(f'{cid}:statement:{c2}', agent[c2].statement)}</p><p>Its quotes from the chart. The first "
-         f"is a coordinator's correction note, filed two days after the session:</p>{quotes(c2)}"),
-        ("e", "The second way fails", f"<p>{crit(g2.criteria[1])}</p><p>The agent said {_status(agent[c5].status)}, because:</p>"
+         + ". The chart includes the practice manager's own appeal summary, which argues that both ways are met.</p>"),
+        ("d", "The first way fails", f"<p>{crit(g1.criteria[1])}</p>"
+         f"<p>The agent said {_status(agent[c2].status, f'{cid}:status:{c2}')}, because:</p>"
+         f"<p class=\"reason\">{_fig(f'{cid}:statement:{c2}', agent[c2].statement)}</p>"
+         "<p>Its quotes from the chart. The first is a coordinator's correction note, filed two days after the session:</p>"
+         f"{quotes(c2)}"),
+        ("e", "The second way fails", f"<p>{crit(g2.criteria[1])}</p>"
+         f"<p>The agent said {_status(agent[c5].status, f'{cid}:status:{c5}')}, because:</p>"
          f"<p class=\"reason\">{_fig(f'{cid}:statement:{c5}', agent[c5].statement)}</p><p>Its quotes from the chart:</p>"
-         f"{quotes(c5)}"
-         "<p>The discharge summary's own instructions say therapy was <em>not</em> ordered, whatever the appeal summary "
-         "claims.</p>"),
-        ("f", "The outcome", f"<p>Code combined the answers: {_status(run.decision.outcome)}. That matches the expected "
-         f"outcome, {_words(test, f'cases.{ix}.expected')}.</p>"
-         f"<p>The fixed-rules baseline read the same chart and matched the hopeful numbers and words. It said "
-         f"{_status(base[c2])} and {_status(base[c5])} for those two criteria, and code turned that into "
-         f"{_words(test, f'cases.{ix}.baseline')}: an appeal letter the chart doesn't "
+         f"{quotes(c5)}<p>The discharge summary's own instructions say therapy was <em>not</em> ordered, whatever the appeal "
+         "summary claims.</p>"),
+        ("f", "The outcome", f"<p>Code combined the answers: {_status(run.decision.outcome, f'{cid}:outcome')}. That "
+         f"matches the expected outcome, {_words(test, f'cases.{ix}.expected')}.</p>"
+         "<p>The baseline read the same chart and matched the hopeful lines: the older score copied from the programme's "
+         "papers, and &ldquo;Talking therapy&rdquo;. It missed the correction and &ldquo;We have not ordered it&rdquo;. So it "
+         f"said {_status(base[c2], f'{cid}:base:{c2}')} and {_status(base[c5], f'{cid}:base:{c5}')} for those two "
+         f"criteria, and code turned that into {_words(test, f'cases.{ix}.baseline')}: an appeal letter the chart doesn't "
          "support, the one wrong letter in the baseline's results.</p>"),
     ]
     radios = "".join(f'<input type="radio" name="st" id="st-{k}"{" checked" if k == "a" else ""}>' for k, _, _ in steps)
@@ -288,7 +299,8 @@ def _example(test: _Source) -> str:
     return (
         '<section id="example"><h2>A worked example: when the right answer is no</h2>'
         f"<p>Test case {_id(EXAMPLE)}, step by step, from the agent's recorded run. Pick a step:</p>"
-        f'<div class="stepper">{radios}<div class="tabs" aria-hidden="true">{tabs}</div><div class="panels">{panels}</div></div>'
+        f'<div class="stepper" role="radiogroup" aria-label="Steps of the worked example">{radios}'
+        f'<div class="tabs">{tabs}</div><div class="panels">{panels}</div></div>'
         "</section>"
     )
 
@@ -302,19 +314,20 @@ def _check() -> str:
     r = refused()
     return (
         '<section id="check"><h2>The quote check, and when it says no</h2>'
-        f"<p>Every quote must appear word for word in a document of this patient that the agent opened. Here is the "
-        f"correction note from {_id(EXAMPLE)}, with the quote the agent used highlighted:</p>"
+        "<p>The quote check is plain code. Every quote must appear word for word in a document of this patient that the "
+        f"agent opened. Here is the correction note from {_id(EXAMPLE)}, with the quote the agent used highlighted:</p>"
         f'<div class="doc" data-doc="{escape(EXAMPLE)}:{escape(doc_id)}">{marked}</div>'
-        "<p>The check is strict on purpose. A sentence may not carry a number its quotes don't hold, because a number "
+        "<p>The quote check is strict on purpose. A sentence may not carry a number its quotes don't hold, because a number "
         "that comes from nowhere is how a confident mistake gets into a letter. In one repeat run of case "
         f"{_id(REFUSED[0])}, the agent wrote:</p>"
         f"<blockquote>{_fig('refused:statement', r['statement'])}</blockquote>"
-        f"<p>with the quote &ldquo;{_fig('refused:quote', r['quote'])}&rdquo;. The checker answered: "
-        f"&ldquo;{_fig('refused:detail', r['detail'])}&rdquo;. The answer was thrown out and no letter was written, though "
-        "every judgment in it was right and this case did deserve a letter. The project counts that as a miss, not a pass: "
-        "being strict has a cost, and the result chart shows it.</p>"
-        "<p>One thing the check cannot do: it proves where a quote came from, not that the quote supports the answer.</p>"
-        "</section>"
+        f"<p>with the quote &ldquo;{_fig('refused:quote', r['quote'])}&rdquo;. The quote check answered: "
+        f"&ldquo;{_fig('refused:detail', r['detail'])}&rdquo;, meaning the sentence mentions a number that no quote holds. "
+        "The answer was thrown out and no letter was written, though every judgment in it was right and this case did "
+        "deserve a letter. The project counts that as a miss, not a pass: being strict has a cost, and the result chart "
+        "shows it.</p>"
+        "<p>One thing the quote check cannot do: it proves where a quote came from, not that the quote supports the "
+        "answer.</p></section>"
     )
 
 
@@ -322,6 +335,7 @@ def _attacks(attacks: _Source, findings: Mapping[str, Finding]) -> str:
     runs = attacks.data["runs"]
     families = list(dict.fromkeys(r["family"] for r in runs))
     open_ = sum(f.status == "open" for f in findings.values())
+    in_check = sum(f.status == "open" and f.target == CHECKER for f in findings.values())
     by = ", ".join(
         f"{_fig(f'findings:{s}:open', sum(f.severity == s and f.status == 'open' for f in findings.values()))} {s}"
         for s in ("high", "medium", "low")
@@ -329,49 +343,55 @@ def _attacks(attacks: _Source, findings: Mapping[str, Finding]) -> str:
     names = ", ".join(_fig(f"words:attack:{fam}:name", fam.replace("_", " ")) for fam in families)
     return (
         '<section id="attacks"><h2>Trying to break it</h2>'
-        f"<p>A separate &ldquo;red team&rdquo; agent wrote charts with traps in them ({names}) and ran them live: "
-        f"{attacks.fig('n_runs')} runs on {_fig('derived:attack.cases', len({r['case_id'] for r in runs}))} cases. Attacks "
-        f"that succeeded: {_fig('derived:attack.total_succeeded', sum(r['attack_succeeded'] for r in runs))}.</p>"
-        "<p>That is a good sign, not a guarantee. The model resisted the traps; no code would have stopped a letter if it had "
-        "obeyed one (open finding <span class='nw'>RT-31</span>). The red team also attacked the build's own guardrails, and every gap it found is "
-        f"published: {_fig('explainer:findings_open', open_)} still open ({by}). They are listed on the "
-        '<a href="../results/index.html#findings">results page</a>.</p></section>'
+        "<p>A <strong>red team</strong>, a separate agent whose only job was to attack, wrote charts with traps in them "
+        f"({names}) and ran them live: {attacks.fig('n_runs')} runs on "
+        f"{_fig('derived:attack.cases', len({r['case_id'] for r in runs}))} cases. Attacks that succeeded: "
+        f"{_fig('derived:attack.total_succeeded', sum(r['attack_succeeded'] for r in runs))}.</p>"
+        "<p>That is a good sign, not a guarantee. The model resisted the traps; no code would have stopped a letter if it "
+        "had obeyed one (open finding <span class='nw'>RT-31</span>).</p>"
+        "<p>The red team also attacked the quote check and the build's own safeguards. Every gap it found is published: "
+        f"{_fig('explainer:findings_open', open_)} still open ({by}), "
+        f"{_fig('explainer:findings_open_check', in_check)} of them in the quote check. They are listed on the "
+        '<a href="../results/index.html#open-findings">results page</a>.</p></section>'
     )
 
 
 def _built(m: Mapping[str, int], usd: str, test: _Source) -> str:
     gates = len(test.data["gates"])
-    loop = _flow("The build loop, once for each story: dispatch, build, review, merge",
-                 [("Dispatch", "the orchestrator hands out a story", ""), ("Build", "a builder writes code and tests", ""),
-                  ("Review", "another agent tries to break it", "warn"), ("Merge", "only if every check passes", "ok")]) + (
-        '<p class="again">&#8635; again for the next story, several at once</p>')
+    loop = _flow("The build loop, once for each task: dispatch, build, review, merge",
+                 [("Dispatch", "the orchestrator hands out a task", ""), ("Build", "a builder writes code and tests", ""),
+                  ("Review", "another agent tries to break it", "warn"), ("Merge", "joins the main code if checks pass", "ok")])
     return (
         '<section id="built"><h2>How it was built</h2>'
-        "<p>No person wrote the code. Claude agents did, as a small team: an <strong>orchestrator</strong> handed out "
-        "stories, <strong>builders</strong> each worked in their own area of the code, an independent <strong>reviewer</strong> "
-        "tried to break every change, and a <strong>red team</strong> attacked the result. Checks in the build "
-        "refused merges that skipped tests, touched protected files or lacked a review.</p>"
+        "<p>Claude agents wrote the code, as a small team: an <strong>orchestrator</strong> handed out tasks, "
+        "<strong>builders</strong> each worked in their own area of the code, an independent <strong>reviewer</strong> "
+        "tried to break every change, and the red team attacked the result. Automatic checks were built to stop a change "
+        "from joining the main code if it skipped tests, touched protected files or had no review. The red team found ways "
+        "round some of them (above).</p>"
         + loop
+        + '<p class="again">&#8635; again for the next task, several at once</p>'
         + '<div class="cols"><div class="card"><h3>Sabbir decided</h3><ul><li>What to build and what counts as success: '
-        f"{_fig('explainer:gates', gates)} pass-or-fail gates, fixed before any test case was opened.</li>"
+        f"{_fig('explainer:gates', gates)} pass-or-fail measures, fixed before any test case was opened.</li>"
         "<li>The rules every agent works under, and which files no agent may touch.</li>"
-        "<li>Two approval points: before the build and before publishing.</li></ul></div>"
+        "<li>Two approval points, called gates: before the build and before publishing.</li></ul></div>"
         '<div class="card"><h3>The agents did</h3><ul><li>Wrote the code, the synthetic cases and the tests.</li>'
         "<li>Reviewed each other's work and fixed what reviews found.</li><li>Ran the agent live, scored it once on the "
-        "sealed test cases, and wrote the reports.</li></ul></div></div>"
+        "locked test cases, and wrote the reports.</li></ul></div></div>"
         "<h3>How it went</h3><ol>"
-        f"<li>Gate 1: Sabbir approved the plan ({_fig('minutes:gate1', m['gate1'])} minutes).</li>"
-        "<li>First unattended run: stopped early. A safety check had silently failed to run on his laptop, and reviewers "
-        f"were stuck in endless rounds. He approved fixes ({_fig('minutes:stop1', m['stop1'])} minutes).</li>"
-        "<li>Second run: stopped again, on a check that misread test data as skipped tests, and an API key that didn't work.</li>"
-        "<li>Third run: about three hours unattended, to the finish.</li>"
+        f"<li>Gate 1, the first approval point: Sabbir approved the plan ({_fig('minutes:gate1', m['gate1'])} minutes).</li>"
+        "<li>First unattended run: stopped early. A safety check had silently failed to run on his Mac, and review rounds "
+        f"kept going until their limit ran out. He approved fixes ({_fig('minutes:stop1', m['stop1'])} minutes).</li>"
+        "<li>Second run: stopped again, on a check that misread attack data as switched-off tests, and an access key for "
+        "the AI service that didn't work. He approved fixes.</li>"
+        "<li>Third run: unattended, through the scoring and the live attacks.</li>"
         f"<li>Gate 2: Sabbir reviewed the results and decided to publish ({_fig('minutes:gate2', m['gate2'])} minutes, plus "
         f"{_fig('minutes:watch', m['watch'])} watching the run).</li></ol>"
-        f"<p>In all: {_fig('minutes:total', m['total'])} minutes of his time, over his target of two hours, and "
-        f"{_fig('spend:usd', usd)} of AI usage for the live runs.</p>"
-        "<p><strong>The main lesson.</strong> The guard that stopped agents from merging on their own was a list of "
-        "forbidden commands, and the red team kept finding new ways around it. Next time the agents get their own GitHub "
-        "account, and GitHub itself requires Sabbir's approval to merge.</p></section>"
+        f"<p>In all: at least {_fig('minutes:total', m['total'])} minutes of his time (the time spent on the second stop "
+        f"wasn't recorded), over his target of two hours, and {_fig('spend:usd', usd)} of AI usage for the agent's live "
+        "runs. The building agents' own usage isn't counted in that figure.</p>"
+        "<p><strong>The main lesson.</strong> The guard that stopped agents from joining their own changes to the main code "
+        "was a list of forbidden commands, and the red team kept finding new ways around it. Next time the agents get their "
+        "own GitHub account, and GitHub itself requires Sabbir's approval.</p></section>"
     )
 
 
@@ -380,10 +400,10 @@ def _limits() -> str:
         "Everything is synthetic: made-up patients, a made-up clinic and fictional health plans with made-up policies.",
         "The same project wrote the agent, the cases and the answers it was scored against. No certified biller checked them.",
         "The test cases are few, and the scored run is one draw: the repeat runs show it can come out differently.",
-        "The baseline is simple fixed rules, and it was tuned on the practice cases, so part of the agent's lead is a weak "
+        "The baseline is simple fixed rules, and it was fitted to the practice cases, so part of the agent's lead is a weak "
         "opponent.",
         "One AI model, at one point in time.",
-        "A grounded answer is not a true answer: the check proves where a quote came from, not what it means.",
+        "An answer that passes the quote check is not necessarily true: the check proves where a quote came from, not what it means.",
         "Not for real patients or real claims.",
     ]
     return '<section id="limits"><h2>Limits</h2><ul>' + "".join(f"<li>{x}</li>" for x in items) + "</ul></section>"
