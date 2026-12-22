@@ -272,7 +272,7 @@ def harness_problems(text: str) -> list[str]:
         "Hard-gate failures on main": ["every results file", *(f"run {r['run']}" for r in var["runs"])],
         "Product or test defects found after merge": ["Not measured", "RT-32"],
         "Unplanned stops for the architect": ["3 blocked issues", "2 stops"],
-        "Gate 1 to publish-ready": ["not known"],
+        "Gate 1 to publish-ready": ["PR #151", "18 Dec, 20:36Z", "went public"],
     }
     for m, parts in wanted.items():
         row = " ".join(table.get(m, []))
@@ -298,7 +298,7 @@ def test_harness_matches_its_sources() -> None:
 def test_harness_check_notices_edits() -> None:
     text = _text(HARNESS)
     assert harness_problems(text.replace(f"{_spend()['attempts']}", "999", 1))
-    assert harness_problems(text.replace("not known", "met", 1))
+    assert harness_problems(text.replace("18 Dec, 20:36Z", "18 Dec, 09:00Z", 1))
     assert harness_problems(text.replace("| Guardrails loosened |", "| Guardrails kept |", 1))
     assert harness_problems(text.replace("Not measured", "0"))
 
@@ -341,7 +341,7 @@ def test_the_connection_claim_names_uv_sync_and_the_story_108_109_count_is_five_
 
 def test_harness_says_where_each_unknown_stands() -> None:
     low = _text(HARNESS).lower()
-    for phrase in ("second run's blocks", "time of publish-ready", "may not be complete"):
+    for phrase in ("second run's blocks", "may not be complete"):
         assert phrase in low, phrase
 
 
